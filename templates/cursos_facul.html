@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Cursos e Faculdades - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+
+{% endblock %}
+
+{% block conteudo %}
+
+<!--Header da página-->
+<header class="sea-hero-header">
+    <div class="sea-hero-container">
+        <!-- Tag Superior -->
+        <div class="sea-hero-tag color-purple">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"></path>
+                <path d="M6 12H4a2 2 0 0 0-2 2v8"></path>
+                <path d="M18 12h2a2 2 0 0 1 2 2v8"></path>
+                <path d="M10 6h4"></path>
+                <path d="M10 10h4"></path>
+                <path d="M10 14h4"></path>
+                <path d="M10 18h4"></path>
+            </svg>
+            BIBLIOTECA SEA
+        </div>
+        <h1 class="sea-hero-title">Encontre um curso pela área de interesse</h1>
+        <p class="sea-hero-subtitle">Escolha a área, depois refine por estado, cidade, grau e modalidade para achar onde
+            estudar.</p>
+
+        <div class="sea-search-wrapper">
+            <svg class="sea-search-icon" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path
+                    d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+            </svg>
+            <input type="text" class="sea-search-input" placeholder="Buscar por nome do curso ou da universidade...">
+        </div>
+    </div>
+</header>
+
+<!-- LAYOUT PRINCIPAL -->
+<div class="sea-layout-container">
+
+    <!-- SIDEBAR DE FILTROS -->
+    <aside class="sea-sidebar">
+        <form action="/buscar_cursos" method="GET" id="form-filtros-cursos">
+
+            <div class="sea-filter-group">
+                <div class="sea-filter-title">ÁREA DE INTERESSE</div>
+                <div class="sea-filter-list">
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="" checked>
+                        <span class="sea-filter-btn color-blue">Todas as áreas</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="portugues">
+                        <span class="sea-filter-btn color-blue">Português</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="matematica">
+                        <span class="sea-filter-btn color-blue">Matemática</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="biologia">
+                        <span class="sea-filter-btn color-blue">Biologia</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="historia">
+                        <span class="sea-filter-btn color-blue">História</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="artes">
+                        <span class="sea-filter-btn color-blue">Artes</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="literatura">
+                        <span class="sea-filter-btn color-blue">Literatura</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="fisica">
+                        <span class="sea-filter-btn color-blue">Física</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="quimica">
+                        <span class="sea-filter-btn color-blue">Química</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="filosofia">
+                        <span class="sea-filter-btn color-blue">Filosofia</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="sociologia">
+                        <span class="sea-filter-btn color-blue">Sociologia</span>
+                    </label>
+                    <label class="sea-filter-label">
+                        <input type="checkbox" name="area" value="geografia">
+                        <span class="sea-filter-btn color-blue">Geografia</span>
+                    </label>
+                </div>
+            </div>
+        </form>
+    </aside>
+
+    <!-- ÁREA DE RESULTADOS -->
+    <main class="sea-results-area">
+        <div class="sea-filter-title">LOCALIZAÇÃO</div>
+        <!-- FILTROS SUPERIORES (Dropdowns em Pílula) -->
+        <div class="sea-top-filters">
+            <select class="sea-select-filter" name="estado">
+                <option value="">Todos os estados</option>
+                <option value="SP">São Paulo</option>
+                <option value="RJ">Rio de Janeiro</option>
+                <option value="DF">Distrito Federal</option>
+            </select>
+
+            <select class="sea-select-filter" name="cidade" disabled>
+                <option value="">Escolha um estado primeiro</option>
+            </select>
+
+            <select class="sea-select-filter" name="grau">
+                <option value="">Grau acadêmico</option>
+                <option value="bacharelado">Bacharelado</option>
+                <option value="licenciatura">Licenciatura</option>
+                <option value="tecnologo">Tecnólogo</option>
+            </select>
+
+            <select class="sea-select-filter" name="modalidade">
+                <option value="">Modalidade</option>
+                <option value="presencial">Presencial</option>
+                <option value="ead">EAD</option>
+            </select>
+
+            <select class="sea-select-filter" name="rede">
+                <option value="">Rede</option>
+                <option value="publica">Pública</option>
+                <option value="privada">Privada</option>
+            </select>
+
+            <button type="submit" form="form-filtros-cursos" class="sea-apply-filters">Aplicar filtros</button>
+            <button type="reset" form="form-filtros-cursos" class="sea-clear-filters">Limpar filtros</button>
+        </div>
+        <hr class="sea-divider">
+
+        <!-- CONTADOR DE RESULTADOS -->
+        <p class="sea-results-count"><strong>4395</strong> cursos encontrados em <strong>604</strong> instituições</p>
+
+        <!-- Card de Curso 1 -->
+        <div class="sea-course-card">
+            <h2 class="course-title">Letras - Língua de Sinais Brasileira/Português Como Segunda Língua</h2>
+            <p class="course-university"><strong>UNB</strong> · UNIVERSIDADE DE BRASÍLIA</p>
+
+            <div class="course-tags">
+                <span class="tag tag-area">PORTUGUÊS</span>
+                <span class="tag tag-rede">PÚBLICA</span>
+                <span class="tag tag-grau">LICENCIATURA</span>
+                <span class="tag tag-mod">PRESENCIAL</span>
+            </div>
+
+            <div class="course-footer">
+                <span class="footer-info">Brasília/DF · 50 vagas</span>
+                <a href="#" class="sea-btn-acessar">Ver detalhes</a>
+            </div>
+        </div>
+
+        <!-- Card de Curso 2 -->
+        <div class="sea-course-card">
+            <h2 class="course-title">Letras - Língua Portuguesa E Respectiva Literatura</h2>
+            <p class="course-university"><strong>UNB</strong> · UNIVERSIDADE DE BRASÍLIA</p>
+
+            <div class="course-tags">
+                <span class="tag tag-area">PORTUGUÊS</span>
+                <span class="tag tag-rede">PÚBLICA</span>
+                <span class="tag tag-grau">BACHARELADO</span>
+                <span class="tag tag-mod">PRESENCIAL</span>
+            </div>
+
+            <div class="course-footer">
+                <span class="footer-info">Brasília/DF · 8 vagas</span>
+                <a href="#" class="sea-btn-acessar">Ver detalhes</a>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="{{url_for('static', filename='js/cursos_facul.js')}}"></script>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Resultados da Busca - SEA</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/explorar.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="explorar-container">
+
+    <header class="explorar-header-novo">
+        <h1>Resultados da busca</h1>
+        <div class="busca-barra-grande">
+            <input type="search" placeholder="Buscar matérias, cursos ou tarefas..." class="input-busca-grande"> <button
+                class="btn-busca-preto" aria-label="Buscar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="explorar-layout">
+
+        <aside class="explorar-sidebar">
+            <div class="filtro-grupo">
+                <!--Atualizar estes filtros após o bd ser implantado e fazer verificação se é necessário-->
+                <h3>Matérias</h3>
+                <label><input type="checkbox" name="materia" value="ciencias_e">Ciências Exatas</label>
+                <label><input type="checkbox" name="materia" value="linguagens">Linguagens e Comunicação</label>
+                <label><input type="checkbox" name="materia" value="ciencias_h">Ciências Humanas</label>
+                <label><input type="checkbox" name="materia" value="ciencias_b">Ciências Biológicas</label>
+                <label><input type="checkbox" name="materia" value="tec">Tecnologia e Computação</label>
+                <label><input type="checkbox" name="materia" value="negocios">Negócios e Gestão</label>
+                <label><input type="checkbox" name="materia" value="engenharias">Engenharias</label>
+                <label><input type="checkbox" name="materia" value="artes">Artes e Design</label>
+            </div>
+            <div class="filtro-grupo">
+                <h3>Conteúdos</h3>
+                <label><input type="checkbox" name="conteudo" value="faculdade">Faculdades e Cursos</label>
+                <label><input type="checkbox" name="conteudo" value="estudo">Materiais de Estudo</label>
+            </div>
+            <div class="filtro-grupo">
+                <h3>Nível</h3>
+                <label><input type="checkbox" name="nivel" value="iniciante"> Iniciante</label>
+                <label><input type="checkbox" name="nivel" value="intermediario"> Intermediário</label>
+                <label><input type="checkbox" name="nivel" value="avancado"> Avançado</label>
+            </div>
+        </aside>
+
+        <div class="destaques-grid">
+            {% if conteudos %}
+            <!--Conteúdos fictícios para análise do site-->
+            {% for card in conteudos %}
+            <div class="card-destaque">
+                <div class="card-img-wrapper">
+                    <img src="{{ card.imagem }}" alt="{{ card.titulo }}" class="card-foto">
+                </div>
+                <div class="card-conteudo">
+                    <h3 class="card-manchete">{{ card.titulo }}</h3>
+                    <p class="card-resumo">{{ card.descricao }}</p>
+
+                    <div class="card-tags">
+                        <span class="tag-tempo">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            {{ card.duracao }}
+                        </span>
+                        <span class="tag-nivel nivel-{{ card.nivel_classe }}">{{ card.nivel }}</span>
+                    </div>
+
+                    <p class="card-origem">Plataforma: <span>{{ card.plataforma }}</span></p>
+
+                    <a href="{{ card.link }}" class="btn-acesso" target="_blank">
+                        Acessar conteúdo
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            {# Molde/Placeholder exibido caso a lista esteja VAZIA #}
+            {% for i in range(1, 4) %}
+            <div class="card-destaque">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600"
+                        alt="Exemplo de conteúdo" class="card-foto">
+                </div>
+                <div class="card-conteudo">
+                    <h3 class="card-manchete">[Nome do conteúdo] #{{ i }}</h3>
+                    <p class="card-resumo">[Descrição do conteúdo de exemplo] Lorem ipsum dolor sit amet, consectetur
+                        adipiscing elit. Explore os principais fundamentos práticos deste módulo técnico.</p>
+
+                    <div class="card-tags">
+                        <span class="tag-tempo">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            20h
+                        </span>
+                        {% if i==1%}
+                        <span class="tag-nivel nivel-iniciante">Iniciante
+                            {% elif i==3 %}
+                            <span class="tag-nivel nivel-avancado">Avançado
+                                {% else %}
+                                <span class="tag-nivel nivel-intermediario">Intermediário
+                                    {% endif %}
+                                </span>
+                    </div>
+
+                    <p class="card-origem">Plataforma: <span>[Nome da plataforma]</span></p>
+
+                    <a href="#" class="btn-acesso">
+                        Acessar conteúdo
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

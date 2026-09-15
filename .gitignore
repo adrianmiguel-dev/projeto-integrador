@@ -1,0 +1,61 @@
+# =========================
+# Python / Flask
+# =========================
+
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Arquivos de configuração locais
+.env
+.env.*
+!.env.example
+
+# Banco de dados local
+*.sqlite3
+*.db
+
+# Logs
+*.log
+
+# =========================
+# React / Node
+# =========================
+
+# Dependências
+node_modules/
+
+# Build
+dist/
+build/
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# =========================
+# IDE / Editor
+# =========================
+
+.vscode/
+.idea/
+
+# =========================
+# Sistema operacional
+# =========================
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
