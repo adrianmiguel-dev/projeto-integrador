@@ -1,0 +1,366 @@
+*,
+*::before,
+*::after {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+:root {
+--bg-top: #c9e4f7;
+--bg-bottom: #ffffff;
+--text-dark: #1e293b;
+--text-muted: #64748b;
+--border: #e2e8f0;
+--input-border: #cbd5e1;
+--yellow: #facc15;
+--yellow-hov: #eab308;
+--white: #ffffff;
+--radius-sm: 12px;
+--radius-md: 16px;
+--radius-lg: 24px;
+--radius-pill: 50px;
+}
+
+html,
+body {
+min-height: 100vh;
+font-family: 'Inter', 'Segoe UI', sans-serif;
+color: var(--text-dark);
+}
+
+body {
+background: linear-gradient(
+to bottom,
+var(--bg-top) 0px,
+var(--bg-bottom) 1000px
+) no-repeat;
+background-attachment: fixed;
+}
+
+.page {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 3rem 1.5rem;
+}
+
+.card {
+width: 100%;
+max-width: 470px;
+background-color: var(--white);
+border: 1px solid var(--border);
+border-radius: var(--radius-lg);
+padding: 2.75rem 3rem;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.card-title {
+font-size: 2rem;
+font-weight: 800;
+color: var(--text-dark);
+line-height: 1.15;
+letter-spacing: -0.04em;
+margin-bottom: 8px;
+}
+
+.card-sub {
+font-size: 15px;
+color: var(--text-muted);
+margin-bottom: 2rem;
+line-height: 1.5;
+}
+
+.field {
+margin-bottom: 1.15rem;
+}
+
+.field label {
+display: block;
+font-size: 13px;
+font-weight: 600;
+color: var(--text-dark);
+margin-bottom: 8px;
+}
+
+.input-wrap {
+position: relative;
+}
+
+.input-wrap input[type="email"],
+.input-wrap input[type="password"],
+.input-wrap input[type="text"],
+.input-wrap input[type="date"] {
+width: 100%;
+height: 48px;
+padding: 0 44px;
+border: 1px solid var(--input-border);
+border-radius: var(--radius-pill);
+background: var(--white);
+font-family: 'Inter', sans-serif;
+font-size: 14px;
+color: var(--text-dark);
+outline: none;
+transition: all 0.2s ease;
+}
+
+.input-wrap input[type="date"] {
+color: var(--text-dark);
+}
+
+.input-wrap input::placeholder {
+color: #9aa0a6;
+}
+
+.input-wrap input:focus {
+border-color: var(--text-dark);
+box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.input-wrap .input-icon {
+position: absolute;
+left: 16px;
+top: 50%;
+width: 18px !important;
+height: 18px !important;
+transform: translateY(-50%);
+color: #9aa0a6;
+pointer-events: none;
+transition: color 0.2s;
+}
+
+.input-wrap:focus-within .input-icon {
+color: var(--text-dark);
+}
+
+.input-wrap .senha-oculta {
+position: absolute;
+right: 14px;
+top: 50%;
+width: auto;
+height: auto;
+transform: translateY(-50%);
+background: none;
+border: none;
+cursor: pointer;
+color: #9aa0a6;
+padding: 4px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.input-wrap .senha-oculta svg {
+width: 17px !important;
+height: 17px !important;
+}
+
+.input-wrap .senha-oculta:hover {
+color: var(--text-dark);
+}
+
+.field.err input {
+border-color: #ef4444;
+}
+
+.field.ok input {
+border-color: #22c55e;
+}
+
+.field-msg {
+font-size: 12px;
+margin-top: 6px;
+display: none;
+font-weight: 500;
+}
+
+.field.err .field-msg {
+display: block;
+color: #dc2626;
+}
+
+.field.ok .field-msg {
+display: block;
+color: #16a34a;
+}
+
+.terms {
+margin: 0.25rem 0 1.5rem;
+}
+
+.checkbox-wrap {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+cursor: pointer;
+font-size: 12px;
+line-height: 1.5;
+color: var(--text-muted);
+}
+
+.checkbox-wrap input {
+position: absolute;
+opacity: 0;
+pointer-events: none;
+}
+
+.checkmark {
+width: 18px;
+height: 18px;
+min-width: 18px;
+border: 1px solid var(--input-border);
+border-radius: 5px;
+background: var(--white);
+transition: all 0.2s ease;
+margin-top: 1px;
+}
+
+.checkbox-wrap input:checked + .checkmark {
+background: var(--yellow);
+border-color: var(--yellow-hov);
+}
+
+.checkbox-wrap input:checked + .checkmark::after {
+content: "✓";
+display: flex;
+align-items: center;
+justify-content: center;
+height: 100%;
+color: var(--text-dark);
+font-size: 13px;
+font-weight: 800;
+}
+
+.terms-text a {
+color: var(--text-dark);
+font-weight: 600;
+text-decoration: none;
+}
+
+.terms-text a:hover {
+text-decoration: underline;
+}
+
+.btn-submit {
+width: 100%;
+height: 50px;
+border: none;
+border-radius: var(--radius-pill);
+background-color: var(--yellow);
+color: var(--text-dark);
+font-family: 'Inter', sans-serif;
+font-size: 15px;
+font-weight: 700;
+cursor: pointer;
+transition: background-color 0.2s ease, transform 0.15s ease;
+margin-bottom: 1.5rem;
+position: relative;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.btn-submit:hover {
+background-color: var(--yellow-hov);
+transform: translateY(-2px);
+}
+
+.btn-submit:active {
+transform: translateY(0);
+}
+
+.btn-submit.loading {
+pointer-events: none;
+opacity: 0.8;
+}
+
+.btn-submit .spinner {
+display: none;
+width: 18px;
+height: 18px;
+border: 2.5px solid rgba(30, 41, 59, 0.25);
+border-top-color: var(--text-dark);
+border-radius: 50%;
+animation: spin 0.7s linear infinite;
+margin-right: 8px;
+}
+
+.btn-submit.loading .spinner {
+display: inline-block;
+}
+
+.card-footer {
+text-align: center;
+font-size: 14px;
+color: var(--text-muted);
+}
+
+.card-footer a {
+font-weight: 700;
+color: var(--text-dark);
+text-decoration: none;
+transition: color 0.2s;
+}
+
+.card-footer a:hover {
+text-decoration: underline;
+}
+
+.btn-final {
+display: block;
+margin-top: 24px;
+text-decoration: none;
+font-size: 14px;
+font-weight: 600;
+color: var(--text-muted);
+transition: color 0.2s, transform 0.2s;
+text-align: center;
+}
+
+.btn-final:hover {
+color: var(--text-dark);
+transform: translateY(-2px);
+}
+
+.toast {
+position: fixed;
+bottom: 2rem;
+left: 50%;
+transform: translateX(-50%) translateY(80px);
+background: var(--text-dark);
+color: var(--white);
+padding: 12px 24px;
+border-radius: var(--radius-pill);
+font-size: 14px;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 8px;
+z-index: 999;
+transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 520px) {
+.page {
+padding: 2rem 1rem;
+}
+
+
+.card {
+    padding: 2.25rem 1.5rem;
+}
+
+.card-title {
+    font-size: 1.8rem;
+}
+
+
+}
+
+@keyframes spin {
+to {
+transform: rotate(360deg);
+}
+}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>S.E.A - Desenvolvimento Web (Censo da Educação Superior)</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/conteudo.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+<main class="page-curso">
+  <div class="container-curso top-spacing">
+    <a href="/" class="btn-voltar">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+      </svg>
+      Voltar para resultados
+    </a>
+  </div>
+
+  <section class="curso-hero"
+    style="background: linear-gradient(rgba(62, 71, 66, 0.75), rgba(62, 71, 66, 0.75)), url('https://images.unsplash.com/photo-1461749280684-dccba630e2f6?q=80&w=2000&auto=format&fit=crop') center/cover;">
+    <div class="container-curso hero-conteudo">
+      <span class="tag-categoria">Computação e Tecnologias da Informação e Comunicação (TIC)</span>
+      <h1 class="curso-titulo">Desenvolvimento Web</h1>
+    </div>
+  </section>
+
+  <div class="container-curso layout-grid">
+    <div class="main-conteudo">
+
+      <div class="info-tags-rapidas">
+        <span class="info-tag tag-amarela">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5h-2v12h2V2z" />
+          </svg> Tecnológico
+        </span>
+        <span class="info-tag">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z" />
+            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z" />
+          </svg> EaD
+        </span>
+        <span class="info-tag">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path
+              d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z" />
+          </svg> Censo 2024
+        </span>
+        <span class="info-tag">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path
+              d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z" />
+          </svg> 5.000 vagas
+        </span>
+      </div>
+
+      <section class="bloco-sessao">
+        <h2>Sobre o curso</h2>
+        <p>O curso de <strong>Desenvolvimento Web</strong> está registrado no Censo da Educação Superior 2024 sob o
+          rótulo Cine Brasil "Sistemas para internet", pertencente à área geral "Computação e Tecnologias da Informação
+          e Comunicação (TIC)" e à área detalhada "Análise e desenvolvimento de algoritmos e aplicações". É ofertado
+          inteiramente na modalidade EaD, em nível de graduação tecnológica, por uma instituição privada com fins
+          lucrativos (código INEP da IES: 242).</p>
+      </section>
+
+      <section class="bloco-sessao">
+        <h2>Classificação Cine Brasil</h2>
+        <div class="grid-disciplinas">
+          <div class="disciplina-pill"><svg width="16" height="16" fill="#7C9186" viewBox="0 0 16 16">
+              <path
+                d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.156 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z" />
+            </svg> Rótulo Cine: Sistemas para internet</div>
+          <div class="disciplina-pill"><svg width="16" height="16" fill="#7C9186" viewBox="0 0 16 16">
+              <path
+                d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.156 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z" />
+            </svg> Área geral: Computação e TIC</div>
+          <div class="disciplina-pill"><svg width="16" height="16" fill="#7C9186" viewBox="0 0 16 16">
+              <path
+                d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.156 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z" />
+            </svg> Área específica: Computação e TIC</div>
+          <div class="disciplina-pill"><svg width="16" height="16" fill="#7C9186" viewBox="0 0 16 16">
+              <path
+                d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.156 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z" />
+            </svg> Área detalhada: Análise e desenvolvimento de algoritmos e aplicações</div>
+        </div>
+      </section>
+
+      <section class="bloco-sessao">
+        <h2>Dados da oferta (Censo 2024)</h2>
+        <div class="grid-learn">
+          <div class="learn-item">
+            <svg width="20" height="20" fill="none" stroke="#7C9186" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+            </svg>
+            5.000 vagas totais oferecidas
+          </div>
+          <div class="learn-item">
+            <svg width="20" height="20" fill="none" stroke="#7C9186" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+            </svg>
+            5.000 vagas na modalidade EaD
+          </div>
+          <div class="learn-item">
+            <svg width="20" height="20" fill="none" stroke="#7C9186" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+            </svg>
+            5.000 vagas novas
+          </div>
+          <div class="learn-item">
+            <svg width="20" height="20" fill="none" stroke="#7C9186" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+            </svg>
+            118 inscritos no total
+          </div>
+        </div>
+      </section>
+
+      <section class="bloco-sessao">
+        <h2>Situação institucional</h2>
+        <p>Curso ofertado por instituição da rede privada, classificada na categoria administrativa "Privada com fins
+          lucrativos", organizada academicamente como Centro Universitário. O curso não é gratuito (código IN_GRATUITO =
+          0 no Censo).</p>
+      </section>
+
+    </div>
+
+    <aside class="sidebar-curso">
+      <div class="sidebar-card">
+        <div class="card-header-amarelo">
+          <svg width="40" height="40" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+          <h3>Censo da Educação Superior</h3>
+          <div class="rating">Ano-base 2024</div>
+        </div>
+
+        <div class="card-body">
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">VAGAS TOTAIS</span>
+              <span class="meta-value">5.000</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">INSCRITOS</span>
+              <span class="meta-value">118</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">MODALIDADE</span>
+              <span class="meta-value">EaD</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">GRAU ACADÊMICO</span>
+              <span class="meta-value">Tecnológico</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">REDE</span>
+              <span class="meta-value">Privada</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">GRATUITO</span>
+              <span class="meta-value">Não</span>
+            </div>
+          </div>
+
+          <div class="meta-area">
+            <span class="meta-label">ÁREA CINE GERAL</span>
+            <span class="meta-value">Computação e Tecnologias da Informação e Comunicação (TIC)</span>
+          </div>
+
+          <div class="card-actions">
+            <a href="https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-da-educacao-superior"
+              class="btn-acesso-curso" target="_blank" rel="noopener">
+              Ver microdados no Inep
+              <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+            <a href="#" class="btn-secundario-curso">
+              Código do curso: 1582601
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+{% endblock %}
