@@ -1,5 +1,4 @@
-/*Index.css*/
-/* -----RESETS E CONFIGURAÇÕES GERAIS */
+
 * {
     box-sizing: border-box;
 }
@@ -12,7 +11,6 @@ body {
     min-height: 100vh; 
 }
 
-/* ------CONTAINER PRINCIPAL (CORREÇÃO DO LAYOUT) */
 .container-principal {
     display: flex;
     justify-content: space-between;
@@ -29,6 +27,7 @@ body {
 
 .header {
     width: 100%;
+    margin-bottom: 20px;
 }
 
 .h1-header {
@@ -49,6 +48,12 @@ body {
     color: #4a4a4a;
     line-height: 1.35;
     margin-bottom: 35px;        
+}
+.color-baby-blue{
+    background-color: lightblue;
+}
+.color-baby-green{
+    background-color: rgb(182, 238, 182);
 }
 
 .busca {
@@ -107,7 +112,6 @@ body {
     stroke: #ffffff;            
 }
 
-/* ---CARROSSEL HERO */
 .carrossel {
     flex: 1;
     align-items: flex-end;
@@ -140,8 +144,6 @@ body {
     cursor: pointer;   
 }
 
-/* ---------SEÇÃO DE CATEGORIAS (CÓDIGO UNIFICADO) */
-/* ---------SEÇÃO DE CATEGORIAS */
 .categorias {
     padding: 60px 0;
     width: 100%;
@@ -226,7 +228,7 @@ body {
     color: inherit;
 }
 
-/* CORES DAS CATEGORIAS */
+
 .card-matematica { background-color: #eadcf8; }
 .card-matematica svg { color: #9333ea; }
 .card-matematica:hover { background-color: #dbc0f5; }
@@ -271,17 +273,16 @@ body {
 .card-artes svg { color: #db2777; }
 .card-artes:hover { background-color: #fbcfe8; }
 
-/* BOTÕES MOSTRAR MAIS / MOSTRAR MENOS */
+
 .card-mostrar-mais,
 .card-mostrar-menos {
     cursor: pointer;
     background-color: var(--branco);
 }
 
-/* ----CONTEÚDOS EM DESTAQUE= */
+
 .destaques-grid {
     display: grid;
-    /* Ajusta automaticamente de 1 a 3 colunas conforme o tamanho da tela */
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 30px;
     width: 100%;
@@ -300,9 +301,9 @@ body {
     flex-direction: column;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    width: 100%; /* Respeita a coluna atribuída pelo Grid */
+    width: 100%; 
 }
-/* ---- MATERIAIS MAIS ACESSADOS ---- */
+
 .materiais-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -429,4 +430,40 @@ body {
 
 .btn-acesso:hover svg {
     transform: translate(2px, -2px);
+}
+
+.container-btn-mais {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 2.5rem 0;
+  width: 100%;
+}
+
+.btn-ver-mais {
+  background-color: #facc15;
+  color: #1e293b;
+  padding: 10px 24px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-ver-mais:hover {
+  background-color: #eab308; 
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35);
+  color: #1e293b;
+}
+
+.btn-ver-mais:active {
+  transform: translateY(0);
+  box-shadow: none;
 }

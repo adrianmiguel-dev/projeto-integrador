@@ -8,10 +8,8 @@
 
 {% block conteudo %}
 
-<!--Header da página-->
 <header class="sea-hero-header">
     <div class="sea-hero-container">
-        <!-- Tag Superior -->
         <div class="sea-hero-tag color-purple">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -41,10 +39,8 @@
     </div>
 </header>
 
-<!-- LAYOUT PRINCIPAL -->
 <div class="sea-layout-container">
 
-    <!-- SIDEBAR DE FILTROS -->
     <aside class="sea-sidebar">
         <form action="{{ url_for('c_f') }}" method="GET" id="form-filtros-cursos">
 
@@ -68,10 +64,8 @@
         </form>
     </aside>
 
-    <!-- ÁREA DE RESULTADOS -->
     <main class="sea-results-area">
         <div class="sea-filter-title">LOCALIZAÇÃO</div>
-        <!-- FILTROS SUPERIORES (Dropdowns em Pílula) -->
         <div class="sea-top-filters">
             <select class="sea-select-filter" name="estado" form="form-filtros-cursos" id="select-estado">
                 <option value="">Todos os estados</option>
@@ -121,7 +115,6 @@
         </div>
         <hr class="sea-divider">
 
-        <!-- CONTADOR DE RESULTADOS -->
         <p class="sea-results-count">
             <strong>{{ cursos|length }}</strong> cursos encontrados
             em <strong>{{ cursos|map(attribute='ID_IES')|unique|list|length }}</strong> instituições

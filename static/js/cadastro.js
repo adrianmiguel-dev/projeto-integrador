@@ -78,7 +78,5 @@ document
             return;
         }
 
-        event.preventDefault();
-
         console.log("Cadastro válido!");
     });

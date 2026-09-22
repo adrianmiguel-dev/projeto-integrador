@@ -1,4 +1,4 @@
-/* --------01. RESETS E VARIÁVEIS GLOBAIS (:root) */
+
 
 *, 
 *::before, 
@@ -31,7 +31,6 @@ body {
     color: var(--text-dark);
 }
 
-/* ----02. ESTRUTURA BASE DA PÁGINA*/
 
 body {
     background: linear-gradient(to bottom, var(--bg-top) 0px, var(--bg-bottom) 900px) no-repeat;
@@ -47,7 +46,7 @@ body {
     padding: 3rem 1.5rem;
 }
 
-/* ---- ESTRUTURA DO CARD PRINCIPAL */
+
 
 .card {
     width: 100%;
@@ -75,7 +74,7 @@ body {
     line-height: 1.5;
 }
 
-/* ------ COMPONENTES DO FORMULÁRIO (Inputs e Linhas) */
+
 
 .field {
     margin-bottom: 1.25rem;
@@ -155,7 +154,7 @@ input:focus + .input-icon,
     color: var(--text-dark); 
 }
 
-/* =----------- VALIDAÇÕES, LINKS E BOTÕES DE ENVIO */
+
 
 .field.err input { border-color: #ef4444; }
 .field.ok  input { border-color: #22c55e; }
@@ -237,7 +236,7 @@ input:focus + .input-icon,
     display: inline-block; 
 }
 
-/*--------- DIVISORES E LOGIN SOCIAL*/
+
 
 .divider {
     display: flex;
@@ -295,7 +294,7 @@ input:focus + .input-icon,
     flex-shrink: 0; 
 }
 
-/* Rodapé do Card */
+
 .card-footer {
     text-align: center;
     font-size: 14px;
@@ -314,20 +313,59 @@ input:focus + .input-icon,
 }
 
 .btn-final {
-    display: block;
-    margin-top: 24px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-muted);
-    transition: color 0.2s, transform 0.2s;
-    text-align: center;
+    width: 100%; 
+    max-width: 470px; 
+    height: 50px;
+    border: none;
+    border-radius: var(--radius-pill, 9999px);
+    background-color: #c9e4f7; 
+    color: var(--text-dark, #1e293b);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none; 
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+    margin: 0 auto 3rem auto; 
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 .btn-final:hover {
-    color: var(--text-dark);
+    background-color: #b3d8f3;
     transform: translateY(-2px);
 }
+
+.btn-final:active { 
+    transform: translateY(0); 
+}
+
+
+.btn-final.loading { 
+    pointer-events: none; 
+    opacity: 0.8; 
+    cursor: wait;
+}
+
+.btn-final .spinner {
+    display: none;
+    width: 18px; 
+    height: 18px;
+    border: 2.5px solid rgba(30, 41, 59, 0.2);
+    border-top-color: var(--text-dark, #1e293b);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+
+.btn-final.loading .spinner { 
+    display: block; 
+}
+
+
 
 .toast {
     position: fixed;
@@ -346,9 +384,4 @@ input:focus + .input-icon,
     z-index: 999;
     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-
-@keyframes spin { 
-    to { transform: rotate(360deg); } 
 }

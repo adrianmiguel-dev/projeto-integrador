@@ -1,35 +1,29 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block head %}
+
 
     <title>SEA — Meu Perfil</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
-</head>
 
-<body>
+{% endblock %}
+
+{% block conteudo %}
 
     <div class="page">
 
-        <!-- Título -->
         <div class="page-heading">
             <h1>Meu Perfil</h1>
             <p>Gerencie suas informações pessoais</p>
         </div>
 
-        <!-- Card -->
         <div class="card">
 
-            <!-- Capa -->
             <div class="cover"></div>
 
-            <!-- Cabeçalho do perfil -->
             <div class="profile-header">
 
                 <div class="avatar">
@@ -71,10 +65,8 @@
                 </div>
             </div>
 
-            <!-- Conteúdo -->
             <div class="card-body">
 
-                <!-- Informações pessoais -->
                 <div class="section">
 
                     <h3 class="section-title">
@@ -83,7 +75,6 @@
 
                     <div class="form-grid">
 
-                        <!-- Nome -->
                         <div class="field">
 
                             <label>Nome Completo</label>
@@ -97,7 +88,6 @@
 
                         </div>
 
-                        <!-- E-mail -->
                         <div class="field">
 
                             <label>E-mail</label>
@@ -114,7 +104,7 @@
                     </div>
                 </div>
 
-                <!-- Estatísticas -->
+
                 <div class="section">
 
                     <h3 class="section-title">
@@ -158,6 +148,4 @@
 
     <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
 
-</body>
-
-</html>
+{% endblock %}

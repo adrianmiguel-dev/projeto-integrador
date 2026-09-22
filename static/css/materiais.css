@@ -1,4 +1,4 @@
-/* ----- ESTRUTURA GERAL DA PÁGINA ----- */
+
 
 .sea-page {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -14,7 +14,6 @@
 }
 
 
-/* ----- HERO & BARRA DE BUSCA ----- */
 
 .sea-hero {
     margin-bottom: 3rem;
@@ -22,7 +21,7 @@
 }
 
 .sea-hero-tag {
-    color: var(--texto);
+    color: #ecb91e;
     font-weight: 900;
     font-size: 1.125rem;
     letter-spacing: 0.05em;
@@ -65,7 +64,7 @@
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     font-size: 1rem;
     outline: none;
-    background: var(--branco-principal);
+    background: #ffffff;
     color: var(--texto);
 }
 
@@ -78,7 +77,7 @@
 }
 
 
-/* ----- LAYOUT E SIDEBAR DE FILTROS ----- */
+
 
 .sea-main-layout {
     display: flex;
@@ -133,28 +132,26 @@
     border-radius: 9999px;
     color: var(--texto-suave);
     font-weight: 500;
-    background: var(--branco-suave);
+    background: #f2faff;
     transition: all 0.2s;
     user-select: none;
     cursor: pointer;
 }
 
 .sea-filter-label:hover .sea-filter-btn {
-    background: var(--branco-cinza);
+    background: #e0f0fb;
 }
 
 
-/* ----- "TODAS" MATÉRIAS ----- */
+
 
 .sea-filter-label input[name="todas_materias"]:checked + .sea-filter-btn {
-    background: #000000;
-    color: #ffffff;
+    background: #ffcc33;
     font-weight: 700;
-    border: 1px solid #000000;
+
 }
 
 
-/* ----- CORES DAS MATÉRIAS SELECIONADAS ----- */
 
 .sea-filter-label input[value="Português"]:checked + .sea-filter-btn {
     background: #d3e1f4;
@@ -234,17 +231,15 @@
 }
 
 
-/* ----- "TODAS" MODALIDADE ----- */
 
 .sea-filter-label input[name="modalidade"][value=""]:checked + .sea-filter-btn {
-    background: #000000;
-    color: #ffffff;
+    background: #ffcc33;
     font-weight: 700;
-    border: 1px solid #000000;
+
 }
 
 
-/* ----- MODALIDADE SELECIONADA ----- */
+
 
 .sea-filter-label input[value="Gratuito"]:checked + .sea-filter-btn {
     background: #DCE7DF;
@@ -261,43 +256,42 @@
 }
 
 
-/* ----- BOTÃO FILTRAR ----- */
+
 
 .sea-filter-submit {
-    width: 100%;
-    padding: 0.75rem;
-    background: var(--texto);
-    color: var(--branco-principal);
+    background: #ffcc33;
     border: none;
+    padding: 0.6rem 1.35rem;
     border-radius: 9999px;
+    font-size: 0.875rem;
     font-weight: 700;
     cursor: pointer;
-    margin-top: 1rem;
-    transition: opacity 0.2s ease;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(88, 81, 234, 0.2);
 }
 
 .sea-filter-submit:hover {
-    opacity: 0.9;
+    background: #f8c327;
+    transform: translateY(-1px);
 }
 
 
-/* ----- LIMPAR FILTROS ----- */
-
 .sea-filter-clear {
-    display: block;
-    text-align: center;
-    margin-top: 0.75rem;
+    color: var(--text-muted);
     font-size: 0.875rem;
-    color: var(--texto-suave);
+    font-weight: 600;
     text-decoration: none;
+    padding: 0.5rem 0.75rem;
+    transition: color 0.2s ease;
+    display: block;
 }
 
 .sea-filter-clear:hover {
-    color: var(--texto);
+    color: #ffcc33;
 }
 
 
-/* ----- ÁREA DE RESULTADOS & CARDS DE MATERIAIS ----- */
+
 
 .sea-content {
     flex-grow: 1;
@@ -331,14 +325,14 @@
 }
 
 .material-card {
-    background: var(--branco-principal);
+    background: #f2fbfa;
     border: 1px solid var(--branco-gelo);
     border-radius: 1rem;
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 10px rgba(0, 0, 0, 0.1);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -370,7 +364,7 @@
 }
 
 
-/* ----- CORES DAS MATÉRIAS NOS CARDS ----- */
+
 
 .material-subject[href*="Portugu%C3%AAs"] {
     background: #d3e1f4;
@@ -450,7 +444,8 @@
     justify-content: center;
     gap: 0.5rem;
     padding: 0.75rem;
-    background: var(--branco-quente);
+    background: #c9e4f7;
+    text-decoration: none;
     color: var(--texto);
     font-weight: 700;
     font-size: 0.875rem;
@@ -461,11 +456,10 @@
 }
 
 .material-link:hover {
-    background: var(--branco-cinza);
+    background-color: #b6ddfb;
 }
 
 
-/* ----- ESTADO VAZIO ----- */
 
 .sea-empty {
     text-align: center;

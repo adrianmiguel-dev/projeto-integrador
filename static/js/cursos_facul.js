@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Seleciona todos os checkboxes do grupo de matérias (name="area")
     const areaCheckboxes = document.querySelectorAll('input[name="area"]');
     // Isola o checkbox "Todas as áreas" (aquele que tem o value vazio "")
     const checkboxTodas = document.querySelector('input[name="area"][value=""]');

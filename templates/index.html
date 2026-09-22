@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block head %}
@@ -21,10 +22,12 @@
 
         <div class="header">
 
-            <h1 class="h1-header">
-                Vá do questionamento ao entendimento
-            </h1>
 
+            <h1 class="h1-header">SEA - Sistemas de Estudos Acadêmicos</h1>
+            <h2 class="header">
+                Vá do <spam class="color-baby-green">questionamento</spam> ao <spam class="color-baby-blue">entendimento</spam>
+            </h2>
+            
             <p class="p-header">
                 O SEA é uma plataforma de compartilhamento de conhecimento onde milhões de estudantes
                 encontram conteúdos educacionais organizados e acessíveis.
@@ -93,7 +96,7 @@
 </div>
 
 
-<div class="categorias">
+<div class="categorias" id="categorias">
 
     <h2 class="categorias-titulo">
         Explore por categoria
@@ -597,7 +600,6 @@
 </div>
 
 
-<!-- SEÇÃO DE CONTEÚDOS EM DESTAQUE -->
 
 <h2 class="categorias-titulo">
     Conteúdos em destaque:
@@ -689,12 +691,11 @@
     {% endif %}
 </div>
 
-<!-- BOTÃO VER MAIS CURSOS -->
 
 <div class="container-btn-mais">
 
     <a
-        href="{{ url_for('cursos') }}"
+        href="{{ url_for('c_f') }}"
         class="btn-ver-mais"
     >
         Ver mais cursos
