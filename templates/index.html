@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block head %}
+
+<title>SEA - Sistemas de Estudos Acadêmicos</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+
+{% endblock %}
+
+{% block conteudo %}
+
+<!-- Pendente:
+- Novos conteúdos no lugar dos destaques
+-->
+
+<div class="container-principal">
+
+    <div class="inicio">
+
+        <div class="header">
+
+
+            <h1 class="h1-header">SEA - Sistemas de Estudos Acadêmicos</h1>
+            <h2 class="header"> Vá do <spam class="color-baby-green">questionamento</spam> ao <spam class="color-baby-blue">entendimento</spam></h2>
+
+            <p class="p-header">
+                O SEA é uma plataforma de compartilhamento de conhecimento onde milhões de estudantes encontram conteúdos educacionais organizados e acessíveis.</p>
+
+            <div class="busca">
+
+                <input type="search" class="busca_input" placeholder="Buscar matérias, cursos ou tarefas...">
+
+                <button class="botao_busca">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="carrossel">
+        <div class="carrossel-faixa" id="faixa">
+            <img src="{{ url_for('static', filename='uploads/site/carrossel/carrossel_1.webp') }}" alt="carrossel_1" class="slide">
+            <img src="{{ url_for('static', filename='uploads/site/carrossel/carrossel_2.jpg') }}" alt="carrossel_2" class="slide">
+        </div>
+    </div>
+</div>
+
+<div class="categorias" id="categorias">
+
+    <h2 class="categorias-titulo">Explore por categoria</h2>
+    <div class="categorias-grid" id="gridCategorias">
+
+        <!-- PORTUGUÊS -->
+        <a href="{{ url_for('materiais', macromateria='Português') }}" class="categoria-card card-portugues">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+
+            <span class="categoria-nome">Português</span>
+        </a>
+
+
+        <!-- MATEMÁTICA -->
+        <a href="{{ url_for('materiais', macromateria='Matemática') }}" class="categoria-card card-matematica">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                <rect x="8" y="6" width="8" height="4"></rect>
+
+                <circle cx="8" cy="14" r="1"></circle>
+                <circle cx="12" cy="14" r="1"></circle>
+                <circle cx="16" cy="14" r="1"></circle>
+
+                <circle cx="8" cy="18" r="1"></circle>
+                <circle cx="12" cy="18" r="1"></circle>
+                <circle cx="16" cy="18" r="1"></circle>
+                
+            </svg>
+            <span class="categoria-nome"> Matemática</span>
+        </a>
+
+
+        <!-- BIOLOGIA -->
+        <a href="{{ url_for('materiais', macromateria='Biologia') }}" class="categoria-card card-biologia">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+
+            </svg>
+            <span class="categoria-nome">Biologia</span>
+        </a>
+
+
+        <!-- HISTÓRIA -->
+        <a href="{{ url_for('materiais', macromateria='História') }}" class="categoria-card card-historia">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 22h18"></path>
+                <path d="M6 18v-7"></path>
+                <path d="M10 18v-7"></path>
+                <path d="M14 18v-7"></path>
+                <path d="M18 18v-7"></path>
+                <path d="M12 2l8 5H4z"></path>
+            </svg>
+
+            <span class="categoria-nome">História</span>
+        </a>
+
+
+        <!-- MOSTRAR MAIS -->
+        <button id="btnMostrarMais" class="categoria-card card-mostrar-mais" onclick="mostrarMais()">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+
+            <span class="categoria-nome">Mostrar mais </span>
+        </button>
+
+
+        <!-- CARDS OCULTOS -->
+        <a href="{{ url_for('materiais', macromateria='Artes') }}" class="categoria-card card-artes extra-card oculto">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                <circle cx="13.5" cy="6.5" r="1.5"></circle>
+                <circle cx="17.5" cy="10.5" r="1.5"></circle>
+                <circle cx="8.5" cy="7.5" r="1.5"></circle>
+                <circle cx="6.5" cy="12.5" r="1.5"></circle>
+            </svg>
+
+            <span class="categoria-nome">Artes</span>
+        </a>
+
+
+        <!-- LITERATURA -->
+        <a href="{{ url_for('materiais', macromateria='Literatura') }}"] class="categoria-card card-literatura extra-card oculto">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+
+            <span class="categoria-nome">Literatura</span>
+        </a>
+
+
+        <!-- FÍSICA -->
+        <a href="{{ url_for('materiais', macromateria='Física') }}" class="categoria-card card-fisica extra-card oculto">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="12" rx="9" ry="3" transform="rotate(30 12 12)"></ellipse>
+                <ellipse cx="12" cy="12" rx="9" ry="3" transform="rotate(150 12 12)"></ellipse>
+                <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+
+            <span class="categoria-nome">
+                Física
+            </span>
+
+        </a>
+
+
+        <!-- QUÍMICA -->
+
+        <a href="{{ url_for('materiais', macromateria='Química') }}" class="categoria-card card-quimica extra-card oculto">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 2v7.31L4.75 19.95A1 1 0 0 0 5.66 21.5h12.68a1 1 0 0 0 .91-1.55L14 9.31V2"></path>
+                <path d="M8.5 2h7"></path>
+                <path d="M7 16h10"></path>
+            </svg>
+
+            <span class="categoria-nome">Química</span>
+        </a>
+
+
+        <!-- FILOSOFIA -->
+        <a href="{{ url_for('materiais', macromateria='Filosofia') }}" class="categoria-card card-filosofia extra-card oculto">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"></path>
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+            </svg>
+
+            <span class="categoria-nome"> Filosofia </span>
+        </a>
+
+
+        <!-- SOCIOLOGIA -->
+        <a href="{{ url_for('materiais', macromateria='Sociologia') }}" class="categoria-card card-sociologia extra-card oculto">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+
+            <span class="categoria-nome"> Sociologia </span>
+        </a>
+
+
+        <!-- GEOGRAFIA -->
+        <a href="{{ url_for('materiais', macromateria='Geografia') }}" class="categoria-card card-geografia extra-card oculto">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+
+            <span class="categoria-nome"> Geografia </span>
+        </a>
+
+
+        <!-- MOSTRAR MENOS -->
+        <button id="btnMostrarMenos" class="categoria-card card-mostrar-menos oculto" onclick="mostrarMenos()">
+
+            <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+
+            <span class="categoria-nome">Mostrar menos</span>
+        </button>
+    </div>
+</div>
+
+
+<div class="como-funciona">
+    <h2 class="categorias-titulo">Como o SEA ajuda nos seus estudos?</h2>
+    
+    <div class="passos-grid">
+        <div class="passo-card">
+            <div class="passo-icone icone-azul">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+            <h3>1. Busque o tema</h3>
+            <p>Digite o assunto que você precisa entender e navegue por nosso catálogo organizado por disciplinas.</p>
+        </div>
+
+        <div class="passo-card">
+            <div class="passo-icone icone-verde">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </div>
+            <h3>2. Acesse os dados</h3>
+            <p>Encontre referências, conceitos e informações estruturadas de forma direta, sem perder tempo pesquisando.</p>
+        </div>
+
+        <div class="passo-card">
+            <div class="passo-icone icone-laranja">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+            </div>
+            <h3>3. Estude com foco</h3>
+            <p>Vá direto ao ponto. Utilize nosso acervo para tirar dúvidas rápidas e aprimorar seu conhecimento.</p>
+        </div>
+    </div>
+</div>
+
+<div class="estatisticas-plataforma">
+    <div class="stat-item">
+        <h4>+5.000</h4>
+        <span>Tópicos Catalogados</span>
+    </div>
+    <div class="stat-item">
+        <h4>+10k</h4>
+        <span>Acessos de Estudantes</span>
+    </div>
+    <div class="stat-item">
+        <h4>100%</h4>
+        <span>Gratuito e Organizado</span>
+    </div>
+</div>
+
+<div class="sobre-contato">
+    <h2 class="categorias-titulo">Conheça o SEA</h2>
+    <p class="sobre-texto">O SEA é um projeto focado em organizar e facilitar o acesso à informação para estudantes. Nosso objetivo é ser o seu catálogo confiável para consultas rápidas e diretas.</p>
+    <div class="sobre-botoes">
+        <a href="#" class="btn-outline">Sobre Nós</a>
+        <a href="#" class="btn-outline">Fale Conosco</a>
+    </div>
+</div>
+
+<div class="cta-final">
+    <h2>Encontre a informação que você precisa em segundos!</h2>
+    <p>O SEA foi criado para facilitar a sua jornada de estudos. Explore nosso catálogo completo, descubra novos conteúdos e foque apenas no que importa: aprender.</p>
+        Explorar o Catálogo
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+    </a>
+</div>
+
+<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+
+{% endblock %}

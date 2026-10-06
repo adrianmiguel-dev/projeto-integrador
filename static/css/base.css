@@ -1,0 +1,459 @@
+.nav_bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 10%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #c9e4f7;
+    transition: all 0.3s ease;
+    z-index: 9999;
+}
+
+.nav_bar.rolou {
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 8px 10%;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+
+.nav-left, .nav-center, .nav-right {
+    display: flex;
+    align-items: center;
+}
+
+.nav-left {
+    gap: 20px;
+    flex: 1; 
+}
+
+.nav-center {
+    flex: 2; 
+    justify-content: center;
+}
+
+.nav-right {
+    flex: 1; 
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.btn-perfil,
+.btn-sair {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    border-radius: 50px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-perfil svg,
+.btn-sair svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.btn-perfil {
+    color: #1e293b;
+
+}
+
+.btn-perfil:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+}
+
+/* Sair: vermelho, com o ícone de porta/seta */
+.btn-sair {
+    color: #b91c1c;
+    background-color: transparent;
+}
+
+.btn-sair:hover {
+    background-color: #b91c1c;
+    color: #ffffff;
+}
+
+.btn-sair svg {
+    transition: transform 0.2s ease;
+}
+
+.btn-sair:hover svg {
+    transform: translateX(2px);
+}
+
+.btn-perfil:focus-visible,
+.btn-sair:focus-visible {
+    outline: 3px solid #5851EA;
+    outline-offset: 3px;
+}
+
+.logo-site {
+    height: 50px;
+    width: auto;
+    display: inline-block;
+    vertical-align: middle;
+    object-fit: contain;
+    transition: height 0.3s ease;
+}
+
+.nav_bar.rolou .logo-site {
+    height: 50px;
+}
+
+
+.busca-nav {
+    max-width: 250px; 
+    width: 100%;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border-radius: 50px;
+    padding: 6px 6px 6px 18px;
+    border: 1px solid #cbd5e1;
+}
+
+.nav_bar.mostrar-busca .busca-nav {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.busca-nav .input-busca {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+.busca-nav .input-busca::placeholder {
+    color: #94a3b8;
+}
+
+.busca-nav .busca-nav-botao {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    transition: color 0.2s ease;
+}
+
+.busca-nav .busca-nav-botao:hover {
+    color: #1e293b;
+}
+
+.busca-nav .busca-nav-botao svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    display: block;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 35px; 
+}
+
+.nav-links li a.nav-link {
+    text-decoration: none;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s ease;
+}
+
+.nav-links li a.nav-link:hover {
+    color: #64748b;
+}   
+
+
+.dropdown {
+    position: relative;
+}
+
+.nav-links .dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%); 
+    background-color: #ffffff;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    border-radius: 8px;
+    padding: 10px 0;
+    min-width: 220px;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid #e2e8f0;
+    margin-top: 15px;
+    list-style: none ; 
+}
+
+.nav-links .dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: -15px;
+    left: 0;
+    width: 100%;
+    height: 15px;
+}
+
+.nav-links .dropdown:hover .dropdown-menu {
+    display: flex;
+}
+
+.nav-links .dropdown-menu li {
+    width: 100%;
+    list-style: none ; 
+    list-style-type: none ;
+}
+
+.nav-links .dropdown-menu li a {
+    padding: 10px 20px;
+    display: block;
+    width: 100%;
+    color: #475569;
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background-color 0.2s, color 0.2s, text-decoration-color 0.2s;
+}
+
+.nav-links .dropdown-menu li a:hover {
+    background-color: #f8fafc;
+    color: #0b1329;
+}
+
+.nav-links .dropdown-menu li a.materiaisx:hover {
+    color: #ecb91e;
+    text-decoration: underline;
+    text-decoration-color: #ecb91e;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+}
+
+.nav-links .dropdown-menu li a.cursos_facul:hover {
+    color: #5851EA;
+    text-decoration: underline;
+    text-decoration-color: #5851EA;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+}
+
+.btn-entrar {
+    text-decoration: none;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    transition: color 0.2s ease;
+}
+
+.btn-entrar:hover {
+    color: #64748b;
+}
+
+.btn-cadastrar {
+    background-color: #ecb91e; 
+    color: #1e293b;
+    padding: 10px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-cadastrar:hover {
+    background-color: #f8c733;
+    transform: translateY(-2px); 
+}
+
+
+.espaco_hr {
+    height: 50px;
+    background-color: #c9e4f7;
+    margin: 0;
+    border: none;     
+    display: block;   
+}
+.site-footer {
+    background-color: #F0F0F0; 
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    padding: 60px 0 30px 0;
+    width: 100%;
+    margin-top: 0px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; 
+    gap: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.footer-coluna {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-logo {
+    height: 45px;
+    width: auto;
+    object-fit: contain;
+    align-self: flex-start;
+    margin-bottom: 16px;
+}
+
+.footer-descricao {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #64748b;
+    margin: 0;
+    max-width: 260px;
+}
+
+.footer-titulo {
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 18px 0;
+    letter-spacing: -0.3px;
+}
+
+.footer-links {
+    list-style: none !important;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    list-style-type: none ;
+    margin-bottom: 10px;
+}
+
+.footer-links li a {
+    color: #475569;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.footer-links li a:hover {
+    color: #0f172a;
+}
+
+
+.email-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.email-link:hover {
+    color: #0f172a;
+}
+
+.footer-divisor {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    max-width: 1200px;
+    margin: 40px auto 25px auto;
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer-legal {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #64748b;
+    flex-wrap: wrap;
+}
+
+.footer-legal a {
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-legal a:hover {
+    color: #0f172a;
+}
+
+.divisor-vertical {
+    color: #cbd5e1;
+}
+
+.footer-redes-circulares {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.social-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #f1f5f9;
+    color: #334155;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.social-circle:hover {
+    background-color: #0b1329; 
+    color: #ffffff;
+    transform: translateY(-2px);
+}

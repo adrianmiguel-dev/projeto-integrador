@@ -1,0 +1,15 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: linear-gradient(to bottom, #c9e4f7 0px, #ffffff 900px) no-repeat;
+    min-height: 100vh;
+}
+
+.com-nav {
+    padding-top: 100px;
+}

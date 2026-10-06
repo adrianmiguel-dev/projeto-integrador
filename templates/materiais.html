@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block head %}
+
+<title>Materiais de estudo - SEA</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/materiais.css') }}">
+
+{% endblock %}
+
+{% block conteudo %}
+
+{% set lista_materias = ['Português', 'Matemática', 'Biologia', 'História', 'Artes', 'Literatura', 'Física', 'Química', 'Filosofia', 'Sociologia', 'Geografia'] %}
+
+<div class="sea-page">
+
+    <div class="sea-container">
+
+        <div class="sea-hero">
+
+            <div class="sea-hero-tag">
+
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="3" />
+                    <line x1="4" y1="17" x2="20" y2="17" />
+                    <path d="M9 2v10l3-3 3 3V2" />
+                </svg>
+
+                BIBLIOTECA SEA
+
+            </div>
+
+            <h1 class="sea-title">Materiais de Estudo</h1>
+            <p class="sea-subtitle"> Acervo de conteúdos educacionais para vestibulares, ENEM e apoio escolar. Filtre por matéria ou modalidade.</p>
+
+            <div class="sea-search-row">
+
+                <div class="sea-search">
+
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                    </svg>
+
+                    <input type="text" name="busca" value="{{ busca }}" placeholder="Busque por matéria ou assunto (ex.: álgebra, gramática, genética)..." form="form-filtros">
+
+                </div>
+
+                <button type="submit" form="form-filtros" class="sea-search-btn">Pesquisar</button>
+
+                <a href="{{ url_for('materiais') }}" class="sea-clear-btn">
+
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+
+                    Limpar filtros
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+
+        <div class="sea-main-layout">
+
+            <aside class="sea-sidebar">
+
+                <form action="{{ url_for('materiais') }}" method="GET" id="form-filtros">
+
+                    <div class="sea-filter-group">
+
+                        <div class="sea-filter-title">
+
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5v-2z" />
+                            </svg>
+
+                            Matéria
+
+                        </div>
+
+
+                        <div class="sea-filter-list">
+
+                            <!-- TODAS -->
+                            <label class="sea-filter-label">
+
+                                <input type="checkbox" name="todas_materias" value="1" {% if not macros_sel %}checked{% endif %}>
+                                <span class="sea-filter-btn filtro-todas">Todas</span>
+
+                            </label>
+
+                            <!-- PORTUGUÊS, MATEMÁTICA, BIOLOGIA, HISTÓRIA, ARTES, LITERATURA, FÍSICA, QUÍMICA, FILOSOFIA, SOCIOLOGIA, GEOGRAFIA -->
+                            {% for materia in lista_materias %}
+                            <label class="sea-filter-label">
+
+                                <input type="checkbox" name="macromateria" value="{{ materia }}" {% if materia in macros_sel %}checked{% endif %}>
+                                <span class="sea-filter-btn">{{ materia }}</span>
+
+                            </label>
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="sea-filter-group">
+
+                        <div class="sea-filter-title">
+                            Modalidade
+                        </div>
+
+                        <div class="sea-filter-list">
+
+                            <!-- TODAS -->
+                            <label class="sea-filter-label">
+
+                                <input type="radio" name="modalidade" value="" {% if not request.args.get('modalidade') %}checked{% endif %}>
+                                <span class="sea-filter-btn">Todas</span>
+
+                            </label>
+
+
+                            <!-- GRATUITO -->
+                            <label class="sea-filter-label">
+
+                                <input type="radio" name="modalidade" value="Gratuito" {% if request.args.get('modalidade', '')|trim|lower == 'gratuito' %}checked{% endif %}>
+                                <span class="sea-filter-btn">Gratuito</span>
+
+                            </label>
+
+
+                            <!-- PAGO -->
+                            <label class="sea-filter-label">
+
+                                <input type="radio" name="modalidade" value="Pago" {% if request.args.get('modalidade', '')|trim|lower == 'pago' %}checked{% endif %}>
+                                <span class="sea-filter-btn">Pago</span>
+
+                            </label>
+
+                        </div>
+                    </div>
+
+                </form>
+            </aside>
+
+            <main class="sea-content">
+                <div class="sea-results-header">
+
+                    <h2>{% if busca %}Resultados da busca{% else %}Materiais disponíveis{% endif %}</h2>
+                    <span>
+
+                        {{ materiais|length }}
+
+                        {% if materiais|length == 1 %}
+                            material
+                        {% else %}
+                            materiais
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+                {% if materiais %}
+
+                    <div class="sea-results">
+
+                        {% for material in materiais %}
+
+                            <article class="material-card">
+
+                                <div class="material-card-top">
+
+                                    <a href="{{ url_for('materiais', macromateria=material.macromateria) }}" class="material-subject"> {{ material.macromateria }}</a>
+
+                                    {% set mod = material.modalidade|default('', true)|trim|lower %}
+
+                                    {% if mod == "gratuito" %}
+
+                                        <span class="material-modality gratuito">Gratuito</span>
+
+                                    {% elif mod == "pago" %}
+
+                                        <span class="material-modality pago">Pago</span>
+
+                                    {% else %}
+
+                                        <span class="material-modality">{{ material.modalidade }}</span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <h3 class="material-title">{{ material.material }}</h3>
+
+
+                                <a href="{{ material.url }}" target="_blank" rel="noopener noreferrer" class="material-link">
+                                    Acessar material
+
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M4 4a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-1 0V5.707L4.854 10.854a.5.5 0 0 1-.708-.708L9.293 5H4.5A.5.5 0 0 1 4 4z"/>
+                                        <path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-5a.5.5 0 0 0-1 0v5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5h5a.5.5 0 0 0 0-1h-5z"/>
+                                    </svg>
+                                </a>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="sea-empty">
+
+                        <div class="sea-empty-icon">
+
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+
+                        </div>
+
+                        <h2>Nenhum material encontrado</h2>
+
+                        {% if busca %}
+                        <p>Não encontramos materiais para “{{ busca }}”.</p>
+                        {% else %}
+                        <p>Não encontramos materiais para os filtros selecionados.</p>
+                        {% endif %}
+
+                        <a href="{{ url_for('materiais') }}" class="sea-empty-link">Limpar filtros</a>
+
+                    </div>
+
+                {% endif %}
+
+            </main>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/materiais.js') }}"></script>
+
+{% endblock %}
+<!-- Fim do materiais.html-->

@@ -1,0 +1,515 @@
+.sea-page {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--texto);
+    background-color: var(--branco-neutro);
+    min-height: 100vh;
+}
+
+.sea-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+
+
+.sea-hero {
+    margin-bottom: 3rem;
+    padding-top: 2rem;
+}
+
+.sea-hero-tag {
+    color: #ecb91e;
+    font-weight: 900;
+    font-size: 1.125rem;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.sea-hero-tag svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.sea-title {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--texto);
+    margin: 0 0 1rem 0;
+}
+
+.sea-subtitle {
+    color: var(--texto-suave);
+    font-size: 1.125rem;
+    max-width: 600px;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+}
+
+.sea-search {
+    position: relative;
+    max-width: 600px;
+}
+
+.sea-search input {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    border-radius: 9999px;
+    border: 1px solid var(--branco-gelo);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    font-size: 1rem;
+    outline: none;
+    background: #ffffff;
+    color: var(--texto);
+}
+
+.sea-search svg {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--texto-suave);
+}
+
+.sea-search input:focus {
+    border-color: #ecb91e;
+}
+
+.sea-search-row {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    max-width: 900px;
+}
+
+.sea-search-row .sea-search {
+    flex: 1 1 320px;
+    max-width: none;
+}
+
+.sea-search-btn,
+.sea-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    box-sizing: border-box;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--texto);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sea-search-btn {
+    background: #ffcc33;
+    border: 1.5px solid #ffcc33;
+}
+
+.sea-search-btn:hover {
+    background: #f8c327;
+    border-color: #f8c327;
+    transform: translateY(-1px);
+}
+
+.sea-clear-btn {
+    background: #ffffff;
+    border: 1.5px solid #ecb91e;
+}
+
+.sea-clear-btn:hover {
+    background: #fff3cc;
+    transform: translateY(-1px);
+}
+
+
+
+
+.sea-main-layout {
+    display: flex;
+    gap: 3rem;
+    align-items: flex-start;
+}
+
+.sea-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+}
+
+.sea-filter-group {
+    margin-bottom: 2rem;
+}
+
+.sea-filter-title {
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sea-filter-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sea-filter-label {
+    display: block;
+    width: 100%;
+}
+
+.sea-filter-label input[type="checkbox"],
+.sea-filter-label input[type="radio"] {
+    display: none;
+}
+
+.sea-filter-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    color: var(--texto-suave);
+    font-weight: 500;
+    background: #f2faff;
+    transition: all 0.2s;
+    user-select: none;
+    cursor: pointer;
+}
+
+.sea-filter-label:hover .sea-filter-btn {
+    background: #e0f0fb;
+}
+
+
+
+
+.sea-filter-label input[name="todas_materias"]:checked + .sea-filter-btn {
+    background: #ffcc33;
+    font-weight: 700;
+
+}
+
+
+
+.sea-filter-label input[value="Português"]:checked + .sea-filter-btn {
+    background: #d3e1f4;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Matemática"]:checked + .sea-filter-btn {
+    background: #eadcf8;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Biologia"]:checked + .sea-filter-btn {
+    background: #c9f9d7;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="História"]:checked + .sea-filter-btn {
+    background: #f3f0ce;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Artes"]:checked + .sea-filter-btn {
+    background: #f4dbe9;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Literatura"]:checked + .sea-filter-btn {
+    background: #e0e7ff;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Física"]:checked + .sea-filter-btn {
+    background: #f3e8ff;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Química"]:checked + .sea-filter-btn {
+    background: #d1fae5;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Filosofia"]:checked + .sea-filter-btn {
+    background: #fef3c7;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Sociologia"]:checked + .sea-filter-btn {
+    background: #ffe4e6;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Geografia"]:checked + .sea-filter-btn {
+    background: #e0f2fe;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+
+
+.sea-filter-label input[name="modalidade"][value=""]:checked + .sea-filter-btn {
+    background: #ffcc33;
+    font-weight: 700;
+
+}
+
+
+
+
+.sea-filter-label input[value="Gratuito"]:checked + .sea-filter-btn {
+    background: #DCE7DF;
+    color: #4A5F4F;
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Pago"]:checked + .sea-filter-btn {
+    background: #EAD9CF;
+    color: #8A5A3E;
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+
+.sea-content {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.sea-results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.sea-results-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--texto);
+}
+
+.sea-results-header span {
+    font-weight: 600;
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.sea-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.material-card {
+    background: #f2fbfa;
+    border: 1px solid var(--branco-gelo);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: 0 10px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.material-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.material-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.material-subject {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--texto);
+    text-transform: uppercase;
+    text-decoration: none;
+    background: var(--branco-suave);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+}
+
+.material-subject:hover {
+    filter: brightness(0.95);
+}
+
+
+
+
+.material-subject[href*="Portugu%C3%AAs"] {
+    background: #d3e1f4;
+}
+
+.material-subject[href*="Matem%C3%A1tica"] {
+    background: #eadcf8;
+}
+
+.material-subject[href*="Biologia"] {
+    background: #c9f9d7;
+}
+
+.material-subject[href*="Hist%C3%B3ria"] {
+    background: #f3f0ce;
+}
+
+.material-subject[href*="Artes"] {
+    background: #f4dbe9;
+}
+
+.material-subject[href*="Literatura"] {
+    background: #e0e7ff;
+}
+
+.material-subject[href*="F%C3%ADsica"] {
+    background: #f3e8ff;
+}
+
+.material-subject[href*="Qu%C3%ADmica"] {
+    background: #d1fae5;
+}
+
+.material-subject[href*="Filosofia"] {
+    background: #fef3c7;
+}
+
+.material-subject[href*="Sociologia"] {
+    background: #ffe4e6;
+}
+
+.material-subject[href*="Geografia"] {
+    background: #e0f2fe;
+}
+
+.material-modality {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--branco-suave);
+    color: var(--texto-suave);
+}
+
+.material-modality.gratuito {
+    background: #DCE7DF;
+    color: #4A5F4F;
+}
+
+.material-modality.pago {
+    background: #EAD9CF;
+    color: #8A5A3E;
+}
+
+.material-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--texto);
+    line-height: 1.3;
+}
+
+.material-link {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: #c9e4f7;
+    text-decoration: none;
+    color: var(--texto);
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid var(--branco-gelo);
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.material-link:hover {
+    background-color: #b6ddfb;
+}
+
+
+
+.sea-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--branco-principal);
+    border-radius: 1rem;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-empty-icon {
+    color: var(--texto-suave);
+    margin-bottom: 1rem;
+}
+
+.sea-empty h2 {
+    font-size: 1.25rem;
+    color: var(--texto);
+    margin-bottom: 0.5rem;
+}
+
+.sea-empty p {
+    color: var(--texto-suave);
+    margin-bottom: 1.5rem;
+}
+
+.sea-empty-link {
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    background: var(--branco-quente);
+    color: var(--texto);
+    border-radius: 9999px;
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid var(--branco-gelo);
+}
