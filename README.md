@@ -21,7 +21,6 @@ Entre as principais funcionalidades planejadas estão:
 * Edição de informações pessoais;
 * Busca e filtros por cursos, faculdades, matérias e localização;
 * Informações sobre métodos de estudo;
-* Disponibilização de resumos, mapas mentais, textos e perguntas;
 * Salvamento do histórico de utilização;
 * Perfil com informações e estatísticas do usuário.
 
