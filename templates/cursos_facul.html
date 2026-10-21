@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Cursos e Faculdades - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+
+<!-- Pendente:
+- Adicionar mapa do google com a localização das universidades.
+- Mostrar o nome real das universidades nos resultados (os dados do banco vêm como "IES417 · IES 417").
+-->
+
+{# Card de curso (usado nos resultados e nas áreas relacionadas) #}
+{% macro card(curso) %}
+<div class="sea-course-card">
+    <h2 class="course-title">{{ curso.NOME_CURSO }}</h2>
+    <p class="course-university">
+        <strong>{{ curso.ies.SG_IES }}</strong> · {{ curso.ies.NOME_IES }}
+    </p>
+
+    <div class="course-tags">
+        <span class="tag tag-area">{{ curso.AREA_CURSO|upper }}</span>
+        <span class="tag tag-rede">{{ curso.ies.TP_REDE|upper }}</span>
+        <span class="tag tag-grau">{{ curso.GRAU_ACADEMICO|upper }}</span>
+        {% if curso.MODALIDADE %}
+        <span class="tag tag-mod">{{ curso.MODALIDADE|upper }}</span>
+        {% endif %}
+    </div>
+
+    <div class="course-footer">
+        <span class="footer-info">{{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
+        <a href="#" class="sea-btn-acessar">Ver detalhes</a>
+    </div>
+</div>
+{% endmacro %}
+
+<div class="sea-page">
+
+    <div class="sea-container">
+
+        <div class="sea-hero">
+
+            <div class="sea-hero-tag">
+
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"></path>
+                    <path d="M6 12H4a2 2 0 0 0-2 2v8"></path>
+                    <path d="M18 12h2a2 2 0 0 1 2 2v8"></path>
+                    <path d="M10 6h4"></path>
+                    <path d="M10 10h4"></path>
+                    <path d="M10 14h4"></path>
+                    <path d="M10 18h4"></path>
+                </svg>
+
+                BIBLIOTECA SEA
+
+            </div>
+
+            <h1 class="sea-title">Cursos e Faculdades</h1>
+            <p class="sea-subtitle">Escolha a área de interesse e refine por estado, cidade, grau e modalidade para encontrar onde estudar.</p>
+
+            <div class="sea-search-row">
+
+                <div class="sea-search">
+
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                    </svg>
+
+                    <input type="text" name="busca" value="{{ busca }}" placeholder="Busque por curso, área ou universidade (ex.: TI, medicina, direito)..." form="form-filtros-cursos">
+
+                </div>
+
+                <button type="submit" form="form-filtros-cursos" class="sea-search-btn">Pesquisar</button>
+
+            </div>
+
+        </div>
+
+
+        <div class="sea-main-layout">
+
+            <aside class="sea-sidebar">
+
+                <form action="{{ url_for('c_f') }}" method="GET" id="form-filtros-cursos">
+
+                    <div class="sea-filter-group">
+
+                        <div class="sea-filter-title">Área de interesse</div>
+
+                        <div class="sea-filter-list">
+
+                            <label class="sea-filter-label">
+                                <input type="checkbox" name="area" value="" {% if not areas_sel %}checked{% endif %}>
+                                <span class="sea-filter-btn filtro-todas">Todas as áreas</span>
+                            </label>
+
+                            {% for area_valor in areas %}
+                            <label class="sea-filter-label">
+                                <input type="checkbox" name="area" value="{{ area_valor }}" {% if area_valor in areas_sel %}checked{% endif %}>
+                                <span class="sea-filter-btn">{{ area_valor }}</span>
+                            </label>
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </aside>
+
+
+            <main class="sea-results-area">
+
+                <div class="sea-filter-title">Localização</div>
+
+                <div class="sea-top-filters">
+                    <select class="sea-select-filter" name="estado" form="form-filtros-cursos" id="select-estado">
+                        <option value="">Todos os estados</option>
+                        {% for uf in estados %}
+                        <option value="{{ uf }}" {% if request.args.get('estado') == uf %}selected{% endif %}>{{ uf }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select class="sea-select-filter" name="cidade" form="form-filtros-cursos" id="select-cidade" {% if not request.args.get('estado') %}disabled{% endif %}>
+                        {% if not request.args.get('estado') %}
+                        <option value="">Escolha um estado primeiro</option>
+                        {% else %}
+                        <option value="">Todas as cidades</option>
+                        {% for cidade_opt in cidades %}
+                        <option value="{{ cidade_opt }}" {% if request.args.get('cidade') == cidade_opt %}selected{% endif %}>{{ cidade_opt }}</option>
+                        {% endfor %}
+                        {% endif %}
+                    </select>
+
+                    <select class="sea-select-filter" name="grau" form="form-filtros-cursos">
+                        <option value="">Grau acadêmico</option>
+                        <option value="bacharelado" {% if request.args.get('grau') == 'bacharelado' %}selected{% endif %}>Bacharelado</option>
+                        <option value="licenciatura" {% if request.args.get('grau') == 'licenciatura' %}selected{% endif %}>Licenciatura</option>
+                        <option value="tecnologo" {% if request.args.get('grau') == 'tecnologo' %}selected{% endif %}>Tecnólogo</option>
+                    </select>
+
+                    <select class="sea-select-filter" name="modalidade" form="form-filtros-cursos">
+                        <option value="">Modalidade</option>
+                        <option value="presencial" {% if request.args.get('modalidade') == 'presencial' %}selected{% endif %}>Presencial</option>
+                        <option value="ead" {% if request.args.get('modalidade') == 'ead' %}selected{% endif %}>EAD</option>
+                    </select>
+
+                    <select class="sea-select-filter" name="rede" form="form-filtros-cursos">
+                        <option value="">Rede</option>
+                        <option value="publica" {% if request.args.get('rede') == 'publica' %}selected{% endif %}>Pública</option>
+                        <option value="privada" {% if request.args.get('rede') == 'privada' %}selected{% endif %}>Privada</option>
+                    </select>
+
+                    <a href="{{ url_for('c_f', busca=busca or None, area=areas_sel or None) }}" class="sea-clear-filters">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Remover filtros de localização
+                    </a>
+                </div>
+
+                <hr class="sea-divider">
+
+
+                {% if busca %}
+                <h2 class="sea-section-title">Resultados da busca</h2>
+                {% endif %}
+
+                <p class="sea-results-count">
+                    <strong>{{ cursos|length }}</strong> {% if cursos|length == 1 %}curso encontrado{% else %}cursos encontrados{% endif %}
+                    em <strong>{{ cursos|map(attribute='ID_IES')|unique|list|length }}</strong> {% if cursos|map(attribute='ID_IES')|unique|list|length == 1 %}instituição{% else %}instituições{% endif %}
+                </p>
+
+                {% for curso in cursos %}
+                    {{ card(curso) }}
+                {% else %}
+                    {% if relacionados %}
+                    <p class="sea-results-empty sea-results-empty--soft">
+                        Nenhum curso com “{{ busca }}” no nome. Veja abaixo os cursos das áreas relacionadas.
+                    </p>
+                    {% else %}
+                    <p class="sea-results-empty">Nenhum curso encontrado com esses filtros.</p>
+                    {% endif %}
+                {% endfor %}
+
+
+                {% if relacionados %}
+                <section class="sea-related">
+
+                    <h2 class="sea-section-title">Áreas relacionadas à sua busca</h2>
+                    <p class="sea-related-sub">
+                        Cursos de {{ areas_relacionadas|join(' · ') }} que podem te interessar.
+                    </p>
+
+                    <p class="sea-results-count">
+                        <strong>{{ relacionados|length }}</strong> {% if relacionados|length == 1 %}curso{% else %}cursos{% endif %}
+                        em <strong>{{ relacionados|map(attribute='ID_IES')|unique|list|length }}</strong> {% if relacionados|map(attribute='ID_IES')|unique|list|length == 1 %}instituição{% else %}instituições{% endif %}
+                    </p>
+
+                    {% for curso in relacionados %}
+                        {{ card(curso) }}
+                    {% endfor %}
+
+                </section>
+                {% endif %}
+
+            </main>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="{{url_for('static', filename='js/cursos_facul.js')}}"></script>
+{% endblock %}

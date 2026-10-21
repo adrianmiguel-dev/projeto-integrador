@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% set aba = aba|default('login') %}
+
+{% block head %}
+
+<title>{% if aba == 'cadastro' %}Cadastro{% else %}Login{% endif %} - SEA</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+
+{% endblock %}
+
+{% block conteudo %}
+
+<!-- Pendente:
+- Arrumar a função de editar o perfil do usuário
+-->
+
+{% macro campo(id, rotulo, tipo, nome, regra, auto, placeholder, msg, senha=False) %}
+<div class="auth-field">
+    <label for="{{ id }}">{{ rotulo }}</label>
+
+    <div class="auth-input">
+        <input type="{{ tipo }}" id="{{ id }}" name="{{ nome }}" data-regra="{{ regra }}"
+            autocomplete="{{ auto }}" placeholder="{{ placeholder }}">
+
+        {% if senha %}
+        <button type="button" class="auth-eye" data-toggle-senha="{{ id }}" aria-label="Mostrar senha">
+            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+        </button>
+        {% endif %}
+    </div>
+
+    <span class="auth-msg">{{ msg }}</span>
+</div>
+{% endmacro %}
+
+
+<div class="auth-page">
+    <div class="auth-wrap">
+
+        <a href="/" class="auth-logo" aria-label="Voltar para a página inicial">
+            <img src="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}" alt="Logo SEA">
+        </a>
+
+        <div class="auth-grid">
+
+            <div class="auth-art">
+                <img src="{{ url_for('static', filename='uploads/site/site/login_cadastro.png') }}" alt="" class="auth-art-img">
+            </div>
+
+            <div class="auth-side">
+
+                <h1 class="auth-title">Bem-vindo ao SEA</h1>
+
+                <div class="auth-tabs" role="tablist" data-aba="{{ aba }}">
+
+                    <a href="{{ url_for('login') }}" class="auth-tab{% if aba == 'login' %} is-active{% endif %}"
+                        id="tab-login" role="tab" data-aba="login" aria-controls="painel-login">Já tenho conta</a>
+
+                    <a href="{{ url_for('cadastro') }}" class="auth-tab{% if aba == 'cadastro' %} is-active{% endif %}"
+                        id="tab-cadastro" role="tab" data-aba="cadastro" aria-controls="painel-cadastro">Criar conta</a>
+
+                    <span class="auth-tab-indicator" aria-hidden="true"></span>
+                </div>
+
+                <div class="auth-forms">
+
+                    <!-- LOGIN -->
+                    <section class="auth-form{% if aba == 'login' %} is-active{% endif %}" id="painel-login"
+                        role="tabpanel" aria-labelledby="tab-login">
+
+                        <form method="POST" action="{{ url_for('login') }}" novalidate>
+
+                            {{ campo('l-email', 'E-mail', 'email', 'email', 'email', 'email',
+                                'Digite aqui o seu e-mail', 'Insira um e-mail válido.') }}
+
+                            {{ campo('l-pw', 'Senha', 'password', 'senha', 'senha', 'current-password',
+                                'Digite aqui a sua senha', 'Senha muito curta (mínimo 6 caracteres).', senha=True) }}
+
+                            <a href="#" class="auth-forgot">Esqueceu sua senha?</a>
+
+                            <button type="submit" class="auth-submit">
+                                <span class="auth-spinner" aria-hidden="true"></span>
+                                <span>Entrar</span>
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- CADASTRO -->
+                    <section class="auth-form{% if aba == 'cadastro' %} is-active{% endif %}" id="painel-cadastro"
+                        role="tabpanel" aria-labelledby="tab-cadastro">
+
+                        <form method="POST" action="{{ url_for('cadastro') }}" novalidate>
+
+                            {{ campo('c-nome', 'Nome', 'text', 'nome', 'nome', 'name',
+                                'Digite aqui o seu nome', 'Informe seu nome.') }}
+
+                            {{ campo('c-email', 'E-mail', 'email', 'email', 'email', 'email',
+                                'Digite aqui o seu e-mail', 'Insira um e-mail válido.') }}
+
+                            {{ campo('c-pw', 'Senha', 'password', 'senha', 'senha', 'new-password',
+                                'Crie uma senha', 'A senha deve possuir pelo menos 6 caracteres.', senha=True) }}
+
+                            {{ campo('c-pw2', 'Confirmar senha', 'password', 'confirmar_senha', 'confirmar', 'new-password',
+                                'Digite a senha novamente', 'As senhas precisam ser iguais.', senha=True) }}
+
+                            <button type="submit" class="auth-submit">
+                                <span class="auth-spinner" aria-hidden="true"></span>
+                                <span>Criar conta</span>
+                            </button>
+                        </form>
+                    </section>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="auth-toast" id="auth-toast" role="status" aria-live="polite">
+    <span id="auth-toast-text">Mensagem</span>
+</div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
+{% endblock %}

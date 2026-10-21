@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block head %}
+
+<title>Sobre Nós - SEA</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sobre.css') }}">
+
+{% endblock %}
+
+{% block conteudo %}
+
+{% macro ico(nome) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+    stroke-linejoin="round" aria-hidden="true">
+    {% if nome == 'livro' %}<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    {% elif nome == 'local' %}<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+    {% elif nome == 'pessoa' %}<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+    {% elif nome == 'raio' %}<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    {% elif nome == 'capelo' %}<path d="M22 10L12 5 2 10l10 5 10-5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" />
+    {% elif nome == 'camadas' %}<polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" />
+    {% elif nome == 'aviso' %}<circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+    {% elif nome == 'info' %}<circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
+    {% endif %}
+</svg>
+{%- endmacro %}
+
+<main class="sobre-page">
+    <div class="sb-container">
+
+        <header class="sb-hero">
+            <h1 class="sb-titulo">Sobre o <span>SEA</span></h1>
+            <p class="sb-subtitulo"> Acreditamos que informação acadêmica organizada ajuda estudantes a escolher melhor o próprio caminho e a estudar com mais facilidade. </p>
+        </header>
+
+        <section class="sb-destaque">
+            <div>
+                <h2>"S.E.A."</h2>
+                <p class="sb-destaque-frase">Significa Sistemas de Estudos Acadêmicos: informação acadêmica em um só lugar.</p>
+                <p> Durante a vida acadêmica, é comum pesquisar várias coisas ao mesmo tempo: conhecer uma faculdade, descobrir quais cursos ela oferece, entender uma área de formação e procurar materiais ou métodos de estudo. O SEA reúne tudo isso em um mesmo ambiente, para aproximar essas informações e tornar a busca mais prática.</p>
+            </div>
+            <div class="sb-destaque-icone">{{ ico('capelo') }}</div>
+        </section>
+
+        <section class="sb-bloco sb-dividido">
+            <div class="sb-texto">
+                <h2>Como surgiu a ideia?</h2>
+                <p> O SEA começou com duas ideias diferentes: uma plataforma voltada à organização de materiais de estudo e outra voltada à organização de informações sobre faculdades e cursos.</p>
+                <p> Ao comparar as duas, percebemos que não precisavam existir separadas. Ambas tratavam da mesma coisa: a busca por informações importantes para a vida acadêmica.</p>
+                <p> Juntamos as duas, e o resultado atende tanto quem está explorando possibilidades de formação quanto quem já estuda e procura recursos para os estudos.</p>
+            </div>
+
+            <div class="sb-ideias">
+                <article class="sb-ideia materiais">
+                    <div class="mesma_linha">
+                        <span class="sb-icone">{{ ico('livro') }}</span>
+                        <h3 class="linha">Materiais de estudo</h3>
+                    </div>
+                    <p>Facilitar o acesso dos estudantes a conteúdos das disciplinas e a recursos que ajudassem na aprendizagem.</p>
+                </article>
+
+                <article class="sb-ideia cursos">
+                    <div class="mesma_linha">
+                        <span class="sb-icone">{{ ico('local') }}</span>
+                        <h3 class="linha">Faculdades e cursos</h3>
+                    </div>
+                    <p>Ajudar estudantes a conhecer instituições de ensino, opções de formação e diferentes possibilidades para a trajetória acadêmica.</p>
+
+                </article>
+            </div>
+        </section>
+
+        <section class="sb-bloco sb-centro">
+            <h2>O problema que buscamos abordar</h2>
+            <p class="sb-centro-sub">Tanto para escolher um caminho quanto para estudar, o estudante precisa pesquisar em muitos lugares.</p>
+
+            <div class="sb-pilares duas">
+                <article class="sb-pilar">
+                    <div class="mesma_linha">
+                        <span class="sb-icone">{{ ico('aviso') }}</span>
+                        <h3 class="linha">Acesso às informações acadêmicas</h3>
+                    </div>
+                    <p>Quem ainda não sabe qual curso quer fazer precisa comparar opções, descobrir quais instituições oferecem a formação, conhecer as localizações e pesquisar a área. Com tudo espalhado, o processo fica confuso e demorado.</p>
+                </article>
+
+                <article class="sb-pilar">
+                    <div class="mesma_linha">
+                        <span class="sb-icone">{{ ico('camadas') }}</span>
+                    <h3 class="linha">Materiais de estudo sem organização</h3>
+                    </div>
+                    <p>Aulas, vídeos, textos e métodos de aprendizagem existem aos montes, mas encontrá-los exige pesquisar em várias fontes. O SEA reúne recursos e metodologias em uma proposta organizada.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="sb-bloco sb-centro">
+            <h2>Nossa proposta</h2>
+            <p class="sb-centro-sub">Três pontos guiam o que o SEA oferece.</p>
+
+            <div class="sb-pilares tres">
+                <article class="sb-pilar">
+                    <span class="sb-icone">{{ ico('livro') }}</span>
+                    <h3>Disseminação de metodologias</h3>
+                    <p>Apresentar diferentes métodos e ferramentas de estudo. A intenção não é determinar uma única maneira correta de estudar, e sim dar contato com várias alternativas.</p>
+                </article>
+
+                <article class="sb-pilar">
+                    <span class="sb-icone">{{ ico('pessoa') }}</span>
+                    <h3>Preferências do usuário</h3>
+                    <p>Cada estudante tem necessidades, interesses e objetivos diferentes. A organização das informações permite explorar o que é mais relevante para a própria trajetória.</p>
+                </article>
+
+                <article class="sb-pilar">
+                    <span class="sb-icone">{{ ico('raio') }}</span>
+                    <h3>Viabilização dos estudos</h3>
+                    <p>Reduzir as etapas necessárias para encontrar informações relevantes, deixando a consulta mais prática e acessível.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="sb-bloco sb-dividido">
+            <div class="sb-texto">
+                <h2>Para quem é</h2>
+                <p> Para estudantes que procuram informações relacionadas à sua formação acadêmica. </p>
+                <p> O SEA não se limita a um único momento da vida acadêmica: ele serve tanto para explorar possibilidades de formação quanto para buscar recursos de estudo. </p>
+            </div>
+
+            <ul class="sb-publico">
+                <li>
+                    <h3>Quem está decidindo o que estudar</h3>
+                    <p>Pesquisa faculdades e cursos antes de escolher o caminho a seguir.</p>
+                </li>
+                <li>
+                    <h3>Quem já tem uma área de interesse</h3>
+                    <p>Quer conhecer melhor as possibilidades disponíveis nessa área.</p>
+                </li>
+                <li>
+                    <h3>Quem quer estudar melhor</h3>
+                    <p>Procura recursos e metodologias para complementar os estudos.</p>
+                </li>
+            </ul>
+        </section>
+
+        <section class="sb-bloco sb-centro">
+            <h2>Uma plataforma simples</h2>
+            <p class="sb-centro-sub"> A interface foi planejada para ser prática, limpa e intuitiva, evitando excesso de informação de uma só vez. Categorias, seções, busca e filtros ajudam o usuário a navegar pelo conteúdo. </p>
+        </section>
+
+        <section class="sb-bloco sb-centro">
+            <h2>Principais recursos</h2>
+            <p class="sb-centro-sub">Algumas funcionalidades ainda estão em desenvolvimento.</p>
+
+            <div class="sb-grupos">
+                <div>
+                    <h3>Conta e perfil</h3>
+                    <dl>
+                        <div><dt>Cadastro e login</dt><dd>Uma conta própria dentro da plataforma.</dd></div>
+                        <div><dt>Recuperação de senha</dt><dd>Recupere o acesso caso não se lembre da senha.</dd></div>
+                        <div><dt>Perfil do usuário</dt><dd>Veja e edite suas informações pessoais depois do login.</dd></div>
+                    </dl>
+                </div>
+
+                <div>
+                    <h3>Pesquisa e estudo</h3>
+                    <dl>
+                        <div><dt>Busca e filtros</dt><dd>Localize informações de forma mais específica, com diferentes critérios.</dd></div>
+                        <div><dt>Cursos e instituições</dt><dd>Pesquise e conheça diferentes possibilidades de formação.</dd></div>
+                        <div><dt>Recursos e métodos de estudo</dt><dd>Alternativas que auxiliam no processo de aprendizagem.</dd></div>
+                        <div><dt>Histórico</dt><dd>Consulte depois informações que você pesquisou.</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <section class="sb-bloco sb-centro">
+            <h2>Como o projeto foi feito</h2>
+            <p class="sb-centro-sub">O SEA é um projeto escolar. Nele aplicamos o que aprendemos sobre planejamento, design, desenvolvimento web, banco de dados e organização de informações.</p>
+
+            <ol class="sb-etapas">
+                <li><strong>Tema e proposta.</strong> Definimos a ideia geral do projeto.</li>
+                <li><strong>Identidade visual e pesquisa.</strong> Criamos a identidade e pesquisamos os dados e as aplicações da plataforma.</li>
+                <li><strong>Planejamento.</strong> Estruturamos o front-end, o back-end e os requisitos do sistema.</li>
+                <li><strong>Implementação.</strong> Programamos as funcionalidades e integramos o banco de dados.</li>
+                <li><strong>Testes e correções.</strong> Procuramos problemas e melhoramos o funcionamento.</li>
+            </ol>
+        </section>
+
+        <section class="sb-bloco sb-centro">
+            <h2>Quem desenvolveu o SEA</h2>
+            <p class="sb-centro-sub">Três estudantes, trabalhando de forma colaborativa: cada um participou de várias
+                etapas, da proposta e da identidade visual até a implementação.</p>
+
+            <div class="sb-time">
+
+                <article class="sb-pessoa">
+                    <div class="sb-foto">
+                        <img alt="Foto de Adrian">
+                        <span class="sb-iniciais" aria-hidden="true">AE</span>
+                    </div>
+                    <h3>Adrian Miguel da Silva Evangelista</h3>
+                    <blockquote class="sb-frase">a</blockquote>
+                </article>
+
+                <article class="sb-pessoa">
+                    <div class="sb-foto">
+                        <img alt="Foto de Guilherme Nunes">
+                        <span class="sb-iniciais" aria-hidden="true">GN</span>
+                    </div>
+                    <h3>Guilherme de Sousa Nunes</h3>
+                    <blockquote class="sb-frase">b</blockquote>
+                </article>
+
+                <article class="sb-pessoa">
+                    <div class="sb-foto">
+                        <img src="{{ url_for('static', filename='uploads/site/site/bebe.jpg') }}" alt="Foto de Guilherme Sylvestre">
+                    </div>
+                    <h3>Guilherme Sylvestre Gussonato dos Santos</h3>
+                    <blockquote class="sb-frase">Que que é pra fala?</blockquote>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="sb-bloco sb-centro sb-objetivo">
+            <h2>Nosso objetivo</h2>
+            <p class="sb-centro-sub"> Facilitar o acesso e a organização de informações acadêmicas, aproximando a descoberta de possibilidades de formação e o acesso a recursos que ajudam nos estudos. O SEA mostra como a tecnologia pode organizar informações e facilitar o acesso ao conhecimento. </p>
+        </section>
+
+    </div>
+</main>
+
+{% endblock %}
