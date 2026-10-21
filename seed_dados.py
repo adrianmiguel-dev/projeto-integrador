@@ -54,7 +54,7 @@ def montar_ies(row_faculdade):
                            TP_REDE, TP_CATEGORIA_ADMINISTRATIVA,
                            IN_COMUNITARIA, IN_CONFESSIONAL)
     """
-    (nu_ano_censo, co_ies, tp_org, tp_rede,
+    (nu_ano_censo, co_ies, tp_org, tp_rede,     
      tp_categoria, in_comunitaria, in_confessional) = row_faculdade
 
     return Ies(
@@ -87,7 +87,7 @@ def montar_curso(row_curso, ies_ids_validos):
 
 
 def main(path_origem, limite_cursos=None):
-    app, *_ = estrutura()
+    app, *_ = estrutura()   
 
     with app.app_context():
         # zera as tabelas antes de popular de novo (evita duplicar em re-execuções)
