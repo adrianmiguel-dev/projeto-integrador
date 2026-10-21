@@ -17,7 +17,7 @@
 <div class="sea-course-card">
     <h2 class="course-title">{{ curso.NOME_CURSO }}</h2>
     <p class="course-university">
-        <strong>{{ curso.ies.SG_IES }}</strong> · {{ curso.ies.NOME_IES }}
+        {% if curso.ies.SG_IES %}<strong>{{ curso.ies.SG_IES }}</strong> · {% endif %}{{ curso.ies.NOME_IES }}
     </p>
 
     <div class="course-tags">
@@ -30,7 +30,7 @@
     </div>
 
     <div class="course-footer">
-        <span class="footer-info">{{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
+        <span class="footer-info"><a href="{{ curso.maps_url }}" target="_blank" rel="noopener noreferrer" title="Ver no Google Maps" style="color:inherit;text-decoration:underline">{{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}</a></span>
         <a href="#" class="sea-btn-acessar">Ver detalhes</a>
     </div>
 </div>
@@ -138,21 +138,22 @@
 
                     <select class="sea-select-filter" name="grau" form="form-filtros-cursos">
                         <option value="">Grau acadêmico</option>
-                        <option value="bacharelado" {% if request.args.get('grau') == 'bacharelado' %}selected{% endif %}>Bacharelado</option>
-                        <option value="licenciatura" {% if request.args.get('grau') == 'licenciatura' %}selected{% endif %}>Licenciatura</option>
-                        <option value="tecnologo" {% if request.args.get('grau') == 'tecnologo' %}selected{% endif %}>Tecnólogo</option>
+                        <option value="Bacharelado" {% if request.args.get('grau') == 'Bacharelado' %}selected{% endif %}>Bacharelado</option>
+                        <option value="Licenciatura" {% if request.args.get('grau') == 'Licenciatura' %}selected{% endif %}>Licenciatura</option>
+                        <option value="Tecnólogo" {% if request.args.get('grau') == 'Tecnólogo' %}selected{% endif %}>Tecnólogo</option>
+                        <option value="Área básica de ingresso" {% if request.args.get('grau') == 'Área básica de ingresso' %}selected{% endif %}>Área básica de ingresso</option>
                     </select>
 
                     <select class="sea-select-filter" name="modalidade" form="form-filtros-cursos">
                         <option value="">Modalidade</option>
-                        <option value="presencial" {% if request.args.get('modalidade') == 'presencial' %}selected{% endif %}>Presencial</option>
-                        <option value="ead" {% if request.args.get('modalidade') == 'ead' %}selected{% endif %}>EAD</option>
+                        <option value="Presencial" {% if request.args.get('modalidade') == 'Presencial' %}selected{% endif %}>Presencial</option>
+                        <option value="EAD" {% if request.args.get('modalidade') == 'EAD' %}selected{% endif %}>EAD</option>
                     </select>
 
                     <select class="sea-select-filter" name="rede" form="form-filtros-cursos">
                         <option value="">Rede</option>
-                        <option value="publica" {% if request.args.get('rede') == 'publica' %}selected{% endif %}>Pública</option>
-                        <option value="privada" {% if request.args.get('rede') == 'privada' %}selected{% endif %}>Privada</option>
+                        <option value="Pública" {% if request.args.get('rede') == 'Pública' %}selected{% endif %}>Pública</option>
+                        <option value="Privada" {% if request.args.get('rede') == 'Privada' %}selected{% endif %}>Privada</option>
                     </select>
 
                     <a href="{{ url_for('c_f', busca=busca or None, area=areas_sel or None) }}" class="sea-clear-filters">

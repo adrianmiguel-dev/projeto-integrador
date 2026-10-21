@@ -142,9 +142,10 @@ def c_f():
     cidade = (request.args.get("cidade") or None) if estado else None
     grau = request.args.get("grau")
     rede = request.args.get("rede")
+    modalidade = request.args.get("modalidade") or None
 
-    lista_estados = iesDAO.listar_estados()
-    lista_cidades = iesDAO.listar_cidades_por_estado(estado) if estado else []
+    lista_estados = cursosDAO.listar_estados()
+    lista_cidades = cursosDAO.listar_cidades_por_estado(estado) if estado else []
     lista_areas = cursosDAO.listar_areas()
 
     if busca:
@@ -158,6 +159,7 @@ def c_f():
             estado=estado,
             cidade=cidade,
             rede=rede,
+            modalidade=modalidade,
         )
 
         # 1) Resultados da busca: o texto aparece no nome do curso ou da
@@ -189,6 +191,7 @@ def c_f():
             estado=estado,
             cidade=cidade,
             rede=rede,
+            modalidade=modalidade,
         )
         relacionados = []
         areas_relacionadas = []
