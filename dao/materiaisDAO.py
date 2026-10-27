@@ -2,17 +2,11 @@ from modelo.materiais import Materiais
 
 
 class MateriaisDAO:
-
-    @staticmethod
-    def listar():
+    
+    def listar(self):
         return Materiais.query.all()
 
-    @staticmethod
-    def buscar(
-        busca=None,
-        macromateria=None,
-        modalidade=None
-    ):
+    def buscar(self, busca=None, macromateria=None, modalidade=None):
         query = Materiais.query
 
         if busca:

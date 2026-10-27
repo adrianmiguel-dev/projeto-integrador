@@ -16,9 +16,7 @@ class UsuarioDAO:
         return usuario
 
     def buscar_por_email(self, email):
-
-        return Usuario.query.filter_by(
-            EMAIL_USER=email).first()
+        return Usuario.query.filter_by(EMAIL_USER=email).first()
         
     def buscar_por_id(self, id_user):
         return Usuario.query.get(id_user)
