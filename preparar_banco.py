@@ -42,7 +42,7 @@ CREATE TABLE usuario (
     ID_USER     INTEGER PRIMARY KEY AUTOINCREMENT,
     NOME_USER   VARCHAR(50)  NOT NULL,
     EMAIL_USER  VARCHAR(100) NOT NULL UNIQUE,
-    SEN_USER    VARCHAR(255) NOT NULL,          -- hoje texto puro; passo 2 troca por hash
+    SEN_USER    VARCHAR(255) NOT NULL,          -- hoje texto puro; passo 2 troca por hash------------------------------------------------------------
     PAPEL       TEXT NOT NULL DEFAULT 'aluno' CHECK (PAPEL IN ('aluno', 'admin')),
     CRIADO_EM   TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -55,9 +55,7 @@ CREATE TABLE materiais (
     modalidade     TEXT NOT NULL CHECK (modalidade IN ('Gratuito', 'Pago')),
     url            TEXT NOT NULL CHECK (url LIKE 'http://%' OR url LIKE 'https://%'),
     ATIVO          INTEGER NOT NULL DEFAULT 1 CHECK (ATIVO IN (0, 1)),
-    STATUS_LINK    TEXT NOT NULL DEFAULT 'nao_verificado'
-                   CHECK (STATUS_LINK IN ('nao_verificado', 'ativo', 'quebrado')),
-    VERIFICADO_EM  TEXT,
+    STATUS_LINK    TEXT NOT NULL DEFAULT 'nao_verificado' CHECK (STATUS_LINK IN ('nao_verificado', 'ativo', 'quebrado')),VERIFICADO_EM  TEXT,
     UNIQUE (macromateria, material, modalidade)
 );
 CREATE INDEX ix_materiais_macro ON materiais (macromateria);
@@ -101,18 +99,17 @@ def verificar_banco(caminho):
     explicando o que fazer."""
     caminho = Path(caminho)
     if not caminho.exists():
-        return (f"Banco do site não encontrado: {caminho}\n"
-                "Crie-o com:  python preparar_banco.py   (veja dados/LEIA-ME.md)")
+        return (f"Banco do site não encontrado: {caminho}\n""Crie-o com:  python preparar_banco.py")
     con = sqlite3.connect(caminho)
     try:
-        v = versao_do_banco(con)
+        versao_atual = versao_do_banco(con)
     finally:
         con.close()
-    if v < VERSAO_ESPERADA:
-        return (f"O banco {caminho.name} está desatualizado (versão {v}, o código espera {VERSAO_ESPERADA}).\n"
+        if versao_atual < VERSAO_ESPERADA:
+            return (f"O banco {caminho.name} está desatualizado (versão {versao_atual}, o código espera {VERSAO_ESPERADA}).\n"
                 "Rode:  python preparar_banco.py")
-    if v > VERSAO_ESPERADA:
-        return (f"O banco {caminho.name} é mais novo (versão {v}) que o código ({VERSAO_ESPERADA}).\n"
+        if versao_atual > VERSAO_ESPERADA:
+            return (f"O banco {caminho.name} é mais novo (versão {versao_atual}) que o código ({VERSAO_ESPERADA}).\n"
                 "Atualize o código do projeto (git pull).")
     return None
 
@@ -128,35 +125,66 @@ def aplicar_migracoes(con):
         try:
             con.executescript(f"BEGIN;\n{sql}\nPRAGMA user_version = {numero};\nCOMMIT;")
         except sqlite3.Error as e:
-            con.execute("ROLLBACK") if con.in_transaction else None
+            if con.in_transaction:
+                con.execute("ROLLBACK")
             sys.exit(f"ERRO na migração {numero} ({titulo}): {e}\nO banco foi mantido como estava.")
         aplicadas.append(titulo)
     return atual, aplicadas
 
 
 def importar_usuarios(con, caminho):
+    """Copia usuários do banco antigo para o atual.
+
+    `con` é a conexão do banco que receberá as contas. `caminho` aponta para o
+    banco antigo, que é aberto somente para leitura.
+    """
     caminho = Path(caminho)
-    if not caminho.exists():
-        sys.exit(f"ERRO: não achei {caminho}")
+
+    if not caminho.exists(): sys.exit(f"ERRO: não achei {caminho}")
+
     antigo = sqlite3.connect(f"file:{caminho.as_posix()}?mode=ro", uri=True)
     try:
-        colunas = {r[1] for r in antigo.execute("PRAGMA table_info(usuario)")}
-        precisa = {"ID_USER", "NOME_USER", "EMAIL_USER", "SEN_USER"}
-        if not precisa <= colunas:
-            sys.exit(f"ERRO: {caminho.name} não tem a tabela 'usuario' com as colunas {sorted(precisa)}")
-        linhas = antigo.execute("SELECT ID_USER, NOME_USER, EMAIL_USER, SEN_USER FROM usuario").fetchall()
-    finally:
-        antigo.close()
-    antes = con.execute("SELECT COUNT(*) FROM usuario").fetchone()[0]
-    con.executemany("INSERT OR IGNORE INTO usuario (ID_USER, NOME_USER, EMAIL_USER, SEN_USER) VALUES (?,?,?,?)", linhas)
+        # Descobrir quais colunas existem na tabela antiga.
+        colunas = []
+        resultado_colunas = antigo.execute("PRAGMA table_info(usuario)")
+        for coluna in resultado_colunas:
+            colunas.append(coluna[1])
+
+        # Conferir se todas as colunas necessárias estão presentes.
+        colunas_necessarias = ["ID_USER", "NOME_USER", "EMAIL_USER", "SEN_USER"]
+        colunas_faltando = []
+        for nome_coluna in colunas_necessarias:
+            if nome_coluna not in colunas:
+                colunas_faltando.append(nome_coluna)
+
+        if colunas_faltando:
+            sys.exit( f"ERRO: {caminho.name} não tem a tabela 'usuario' "f"com as colunas {sorted(colunas_necessarias)}")
+
+        # Ler os dados que serão copiados para o banco atual.
+        consulta_usuarios = """SELECT ID_USER, NOME_USER, EMAIL_USER, SEN_USER FROM usuario """
+        linhas = antigo.execute(consulta_usuarios).fetchall()
+
+    finally: antigo.close()
+
+    quantidade_antes = con.execute("SELECT COUNT(*) FROM usuario").fetchone()[0]
+
+    comando_insercao = """
+        INSERT OR IGNORE INTO usuario
+            (ID_USER, NOME_USER, EMAIL_USER, SEN_USER)
+        VALUES (?, ?, ?, ?)
+    """
+    con.executemany(comando_insercao, linhas)
     con.commit()
-    depois = con.execute("SELECT COUNT(*) FROM usuario").fetchone()[0]
-    return len(linhas), depois - antes
+
+    quantidade_depois = con.execute("SELECT COUNT(*) FROM usuario").fetchone()[0]
+    quantidade_lida = len(linhas)
+    quantidade_nova = quantidade_depois - quantidade_antes
+    return quantidade_lida, quantidade_nova
 
 
 def ler_materiais_csv(caminho):
     if not caminho.exists():
-        print(f"   (aviso) {caminho.name} não existe: nenhum material foi carregado")
+        print(f"(aviso) {caminho.name} não existe: nenhum material foi carregado")
         return []
     linhas, vistos = [], set()
     with open(caminho, encoding="utf-8-sig", newline="") as f:
@@ -164,7 +192,7 @@ def ler_materiais_csv(caminho):
             chave = (r["macromateria"].strip(), r["material"].strip(), r["modalidade"].strip())
             url = r["url"].strip()
             if chave in vistos:
-                print(f"   (aviso) linha {n} do materiais.csv repetida, ignorada: {chave}")
+                print(f"(aviso) linha {n} do materiais.csv repetida, ignorada: {chave}")
                 continue
             if chave[2] not in ("Gratuito", "Pago"):
                 sys.exit(f"ERRO materiais.csv linha {n}: modalidade deve ser Gratuito ou Pago")
@@ -198,10 +226,8 @@ def carregar_materiais(con, atualizar):
 def principal():
     p = argparse.ArgumentParser(description="Cria/atualiza dados/app.db (usuários, materiais, favoritos, histórico).")
     p.add_argument("--saida", type=Path, default=ARQ_APP)
-    p.add_argument("--importar-usuarios", type=Path, metavar="USUARIOS.DB",
-                   help="copia as contas de um usuarios.db antigo")
-    p.add_argument("--atualizar-materiais", action="store_true",
-                   help="aplica no banco as URLs alteradas no materiais.csv (por padrão, só adiciona os novos)")
+    p.add_argument("--importar-usuarios", type=Path, metavar="USUARIOS.DB", help="copia as contas de um usuarios.db antigo")
+    p.add_argument("--atualizar-materiais", action="store_true", help="aplica no banco as URLs alteradas no materiais.csv (por padrão, só adiciona os novos)")
     args = p.parse_args()
 
     args.saida.parent.mkdir(parents=True, exist_ok=True)
@@ -230,8 +256,11 @@ def principal():
         problemas.append("integrity_check falhou")
     if con.execute("PRAGMA foreign_key_check").fetchall():
         problemas.append("foreign_key_check encontrou ligações quebradas")
-    resumo = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
-              for t in ("usuario", "materiais", "favorito", "acesso")}
+    resumo = {}
+    tabelas = ("usuario", "materiais", "favorito", "acesso")
+    for tabela in tabelas:
+        quantidade = con.execute(f"SELECT COUNT(*) FROM {tabela}" ).fetchone()[0]
+        resumo[tabela] = quantidade
     con.close()
     if problemas:
         sys.exit("FALHOU: " + "; ".join(problemas))

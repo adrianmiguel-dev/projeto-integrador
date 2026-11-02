@@ -8,3 +8,5 @@ class Usuario(db.Model):
     NOME_USER = db.Column(db.String(50), nullable=False)
     EMAIL_USER = db.Column(db.String(100), nullable=False, unique=True)
     SEN_USER = db.Column(db.String(255),nullable=False)
+
+    favoritos = db.relationship("Favorito", back_populates="usuario")

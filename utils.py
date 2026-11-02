@@ -2,6 +2,7 @@ from pathlib import Path
 
 from flask import Flask
 from conexao.db_sqlite import db
+from modelo.favorito import Favorito
 from modelo.usuario import Usuario
 from dao.usuarioDAO import UsuarioDAO
 from dao.cursosDAO import CursosDAO
@@ -21,15 +22,8 @@ def _uri(caminho):
 
 
 def estrutura():
-
-    # O esquema (as tabelas) é dono dos scripts, não do site. Se um banco faltar ou
-    # estiver desatualizado, avisamos com uma mensagem clara em vez de abrir o site
-    # vazio ou quebrado. (Por isso não há mais db.create_all().)
     if not ARQ_CATALOGO.exists():
-        raise RuntimeError(
-            f"Banco do catálogo não encontrado: {ARQ_CATALOGO}\n"
-            "Gere-o com:  python importar_dados.py   (veja dados/LEIA-ME.md)"
-        )
+        raise RuntimeError(f"Banco do catálogo não encontrado: {ARQ_CATALOGO}\n""Gere-o com:  python importar_dados.py")
     problema = verificar_banco(ARQ_APP)
     if problema:
         raise RuntimeError(problema)

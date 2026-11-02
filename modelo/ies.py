@@ -34,6 +34,8 @@ class Ies(db.Model):
     LONGITUDE = db.Column(db.Float)
     NOME_BUSCA = db.Column(db.Text, nullable=False)
 
+    cursos = db.relationship("Cursos", back_populates="ies")
+
     @property
     def maps_url(self):
         consulta = self.ENDERECO_COMPLETO or f"{self.NOME_IES}, {self.NO_MUNICIPIO_IES} - {self.SG_UF_IES}"
