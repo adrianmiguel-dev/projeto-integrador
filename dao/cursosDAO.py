@@ -19,6 +19,29 @@ class CursosDAO:
             .all()
         ]
 
+    # Estado e cidade são do LOCAL DO CURSO (em ~20% dos cursos presenciais isso
+    # é diferente da cidade da sede da faculdade).
+    @staticmethod
+    def listar_estados():
+        return [
+            uf[0] for uf in
+            Cursos.query.with_entities(Cursos.SG_UF_CURSO)
+            .distinct()
+            .order_by(Cursos.SG_UF_CURSO)
+            .all()
+        ]
+
+    @staticmethod
+    def listar_cidades_por_estado(estado):
+        return [
+            c[0] for c in
+            Cursos.query.with_entities(Cursos.NO_MUNICIPIO_CURSO)
+            .filter(Cursos.SG_UF_CURSO == estado)
+            .distinct()
+            .order_by(Cursos.NO_MUNICIPIO_CURSO)
+            .all()
+        ]
+
     @staticmethod
     def buscar(
         busca=None,
@@ -26,12 +49,14 @@ class CursosDAO:
         grau=None,
         estado=None,
         cidade=None,
-        rede=None
+        rede=None,
+        modalidade=None
     ):
         query = Cursos.query
 
-        if estado or cidade or rede:
+        if rede:
             query = query.join(Ies, Cursos.ID_IES == Ies.ID_IES)
+            query = query.filter(Ies.TP_REDE == rede)
 
         if busca:
             query = query.filter(
@@ -53,19 +78,19 @@ class CursosDAO:
                 Cursos.GRAU_ACADEMICO == grau
             )
 
+        if modalidade:
+            query = query.filter(
+                Cursos.MODALIDADE == modalidade
+            )
+
         if estado:
             query = query.filter(
-                Ies.SG_UF_IES == estado
+                Cursos.SG_UF_CURSO == estado
             )
 
         if cidade:
             query = query.filter(
-                Ies.NO_MUNICIPIO_IES == cidade
+                Cursos.NO_MUNICIPIO_CURSO == cidade
             )
 
-        if rede:
-            query = query.filter(
-                Ies.TP_REDE == rede
-            )
-
-        return query.all()
+        return query.order_by(Cursos.NOME_CURSO, Cursos.ID_CURSO).all()

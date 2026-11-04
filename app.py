@@ -1,6 +1,7 @@
 from flask import request, render_template, redirect, session, url_for
 from utils import estrutura
 from palavras_chave import areas_para_busca, corresponde, materias_para_busca
+from teste_vocacional import QUESTIONARIO, calcular_resultado
 import os
 
 
@@ -142,9 +143,10 @@ def c_f():
     cidade = (request.args.get("cidade") or None) if estado else None
     grau = request.args.get("grau")
     rede = request.args.get("rede")
+    modalidade = request.args.get("modalidade") or None
 
-    lista_estados = iesDAO.listar_estados()
-    lista_cidades = iesDAO.listar_cidades_por_estado(estado) if estado else []
+    lista_estados = cursosDAO.listar_estados()
+    lista_cidades = cursosDAO.listar_cidades_por_estado(estado) if estado else []
     lista_areas = cursosDAO.listar_areas()
 
     if busca:
@@ -158,6 +160,7 @@ def c_f():
             estado=estado,
             cidade=cidade,
             rede=rede,
+            modalidade=modalidade,
         )
 
         # 1) Resultados da busca: o texto aparece no nome do curso ou da
@@ -189,6 +192,7 @@ def c_f():
             estado=estado,
             cidade=cidade,
             rede=rede,
+            modalidade=modalidade,
         )
         relacionados = []
         areas_relacionadas = []
@@ -205,6 +209,28 @@ def c_f():
         cidades=lista_cidades,
         areas=lista_areas,
     )
+
+
+@app.route("/teste-vocacional", methods=["GET"])
+def teste_vocacional():
+    return render_template("teste_vocacional.html", questionario=QUESTIONARIO)
+
+
+@app.route("/teste-vocacional/resultado", methods=["POST"])
+def resultado_teste_vocacional():
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return {"erro": "Não foi possível ler suas respostas. Tente novamente."}, 400
+
+    try:
+        resultado = calcular_resultado(dados.get("respostas"), cursosDAO)
+    except ValueError as erro:
+        return {"erro": str(erro)}, 400
+
+    for area in resultado["areas"]:
+        area["url_cursos"] = url_for("c_f", area=area["nome"])
+
+    return resultado
 
 
 @app.route("/cadastro", methods=["GET", "POST"])

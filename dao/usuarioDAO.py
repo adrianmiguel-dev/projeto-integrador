@@ -28,5 +28,3 @@ class UsuarioDAO:
         usuario.NOME_USER = nome
         usuario.EMAIL_USER = email
         db.session.commit()
-
-    

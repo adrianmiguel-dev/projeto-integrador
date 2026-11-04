@@ -1,4 +1,5 @@
-import os
+from pathlib import Path
+
 from flask import Flask
 from conexao.db_sqlite import db
 from modelo.usuario import Usuario
@@ -6,19 +7,39 @@ from dao.usuarioDAO import UsuarioDAO
 from dao.cursosDAO import CursosDAO
 from dao.materiaisDAO import MateriaisDAO
 from dao.iesDAO import IesDAO
+from preparar_banco import verificar_banco
+
+
+RAIZ = Path(__file__).resolve().parent
+PASTA_DADOS = RAIZ / "dados"
+ARQ_CATALOGO = PASTA_DADOS / "catalogo.db"
+ARQ_APP = PASTA_DADOS / "app.db"
+
+
+def _uri(caminho):
+    return "sqlite:///" + caminho.as_posix()
+
 
 def estrutura():
+
+    # O esquema (as tabelas) é dono dos scripts, não do site. Se um banco faltar ou
+    # estiver desatualizado, avisamos com uma mensagem clara em vez de abrir o site
+    # vazio ou quebrado. (Por isso não há mais db.create_all().)
+    if not ARQ_CATALOGO.exists():
+        raise RuntimeError(
+            f"Banco do catálogo não encontrado: {ARQ_CATALOGO}\n"
+            "Gere-o com:  python importar_dados.py   (veja dados/LEIA-ME.md)"
+        )
+    problema = verificar_banco(ARQ_APP)
+    if problema:
+        raise RuntimeError(problema)
+
     app = Flask(__name__)
     app.secret_key = "chave-do-sea"
-
-    basedir = os.path.abspath(os.path.dirname(__file__))
-    pasta_bancos = os.path.join(basedir, 'var', 'utils-instance')
-
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(pasta_bancos, "_default.db")
+    app.config["SQLALCHEMY_DATABASE_URI"] = _uri(ARQ_APP)
     app.config["SQLALCHEMY_BINDS"] = {
-        "usuarios": "sqlite:///" + os.path.join(pasta_bancos, "usuarios.db"),
-        "materiais": "sqlite:///" + os.path.join(pasta_bancos, "materiais_didaticos.db"),
-        "cursos_faculdades": "sqlite:///" + os.path.join(pasta_bancos, "cursos_faculdades_app.db"),
+        "app": _uri(ARQ_APP),
+        "catalogo": _uri(ARQ_CATALOGO),
     }
 
     db.init_app(app)
