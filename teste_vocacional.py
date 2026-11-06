@@ -477,7 +477,27 @@ def _somar_respostas(respostas, perguntas, pontuacao):
             pontuacao[area_id] += pontos
 
 
-def _top_ids(pontuacao, quantidade):
+def _descontar_acaso(pontuacao, perguntas_vistas):
+    """Pontuação de cada área menos o que ela somaria, em média, ao acaso.
+
+    Algumas áreas aparecem como ponto secundário em mais opções que outras
+    (ex.: "sociais" e "ciencias"), então somam mais mesmo com respostas
+    aleatórias. Descontar esse valor esperado deixa as áreas comparáveis.
+    O resultado é guardado em milésimos (inteiros) para que o servidor e o
+    JavaScript comparem exatamente os mesmos números, sem erro de decimais.
+    """
+    ajustada = {}
+    for area_id, pontos in pontuacao.items():
+        esperado = 0
+        for pergunta in perguntas_vistas:
+            soma = sum(opcao["pontos"].get(area_id, 0) for opcao in pergunta["opcoes"])
+            esperado += soma / len(pergunta["opcoes"])
+        ajustada[area_id] = round((pontos - esperado) * 1000)
+    return ajustada
+
+
+def _top_ids(pontuacao, quantidade, perguntas_vistas):
+    pontuacao = _descontar_acaso(pontuacao, perguntas_vistas)
     ordenadas = _ordenar_areas(pontuacao)
     # Não cria afinidade artificial: se as respostas apontarem para apenas
     # duas áreas, a próxima etapa terá duas perguntas personalizadas.
@@ -497,13 +517,14 @@ def calcular_resultado(respostas, cursos_dao):
     _somar_respostas(respostas, PERGUNTAS_INICIAIS, pontuacao)
 
     # Etapa 2: as três perguntas escolhidas conforme as respostas iniciais.
-    selecionadas_2 = _top_ids(pontuacao, 3)
+    selecionadas_2 = _top_ids(pontuacao, 3, PERGUNTAS_INICIAIS)
     perguntas_2 = [PERGUNTAS_ADAPTATIVAS[area_id]["aprofundar"] for area_id in selecionadas_2]
     ids_esperados.update(pergunta["id"] for pergunta in perguntas_2)
     _somar_respostas(respostas, perguntas_2, pontuacao)
 
     # Etapa 3: duas perguntas diferentes, selecionadas depois do aprofundamento.
-    selecionadas_3 = _top_ids(pontuacao, 2)
+    vistas_ate_2 = PERGUNTAS_INICIAIS + perguntas_2
+    selecionadas_3 = _top_ids(pontuacao, 2, vistas_ate_2)
     perguntas_3 = [PERGUNTAS_ADAPTATIVAS[area_id]["refinar"] for area_id in selecionadas_3]
     ids_esperados.update(pergunta["id"] for pergunta in perguntas_3)
     _somar_respostas(respostas, perguntas_3, pontuacao)
@@ -511,10 +532,13 @@ def calcular_resultado(respostas, cursos_dao):
     if set(respostas.keys()) != ids_esperados:
         raise ValueError("As perguntas apresentadas não correspondem às respostas recebidas. Reinicie o teste para continuar.")
 
-    ids_melhores = _top_ids(pontuacao, 3)
+    vistas_todas = vistas_ate_2 + perguntas_3
+    ids_melhores = _top_ids(pontuacao, 3, vistas_todas)
     melhores = [area for area in AREAS if area["id"] in ids_melhores]
-    melhores.sort(key=lambda area: (-pontuacao[area["id"]], ids_melhores.index(area["id"])))
-    soma_melhores = sum(pontuacao[area["id"]] for area in melhores) or 1
+    melhores.sort(key=lambda area: ids_melhores.index(area["id"]))
+    # A barra de afinidade usa a pontuação já descontada do acaso (nunca negativa).
+    ajustada = _descontar_acaso(pontuacao, vistas_todas)
+    soma_melhores = sum(max(ajustada[area["id"]], 0) for area in melhores) or 1
 
     resultado = []
     for area in melhores:
@@ -537,7 +561,7 @@ def calcular_resultado(respostas, cursos_dao):
             "nome": area["nome"],
             "descricao": area["descricao"],
             "pontuacao": pontuacao[area["id"]],
-            "afinidade_relativa": round(pontuacao[area["id"]] / soma_melhores * 100),
+            "afinidade_relativa": round(max(ajustada[area["id"]], 0) / soma_melhores * 100),
             "cursos": cursos_recomendados,
         })
 

@@ -25,6 +25,9 @@
         etapas.refinar,
     ]);
 
+    // Deve fazer a mesma conta de _descontar_acaso() em teste_vocacional.py:
+    // pontos somados menos o que a área somaria, em média, com respostas
+    // aleatórias, em milésimos (inteiros). Se uma conta mudar, a outra também.
     function pontuar(perguntas) {
         const pontos = Object.fromEntries(banco.areas.map((area) => [area.id, 0]));
 
@@ -38,7 +41,14 @@
             });
         });
 
-        return pontos;
+        return Object.fromEntries(banco.areas.map((area) => {
+            let esperado = 0;
+            perguntas.forEach((pergunta) => {
+                const soma = pergunta.opcoes.reduce((total, opcao) => total + (opcao.pontos[area.id] || 0), 0);
+                esperado += soma / pergunta.opcoes.length;
+            });
+            return [area.id, Math.round((pontos[area.id] - esperado) * 1000)];
+        }));
     }
 
     function ranking(pontos, quantidade) {
