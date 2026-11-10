@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>{{ curso.NOME_CURSO }} - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/curso_detalhe.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+
+{# 12345 vira 12.345 #}
+{% macro numero(valor) %}{{ "{:,}".format(valor).replace(",", ".") }}{% endmacro %}
+
+{% set ies = curso.ies %}
+{% set na_sede = curso.NO_MUNICIPIO_CURSO == ies.NO_MUNICIPIO_IES and curso.SG_UF_CURSO == ies.SG_UF_IES %}
+
+<div class="sea-page">
+    <div class="sea-container">
+
+        <a href="{{ url_for('c_f') }}" class="detalhe-voltar">&larr; Voltar para cursos</a>
+
+        <section class="detalhe-card">
+            <div class="course-tags">
+                <span class="tag tag-area">{{ curso.AREA_CURSO|upper }}</span>
+                <span class="tag tag-rede">{{ ies.TP_REDE|upper }}</span>
+                <span class="tag tag-grau">{{ curso.GRAU_ACADEMICO|upper }}</span>
+                <span class="tag tag-mod">{{ curso.MODALIDADE|upper }}</span>
+            </div>
+
+            <h1 class="detalhe-titulo">{{ curso.NOME_CURSO }}</h1>
+
+            <p class="course-university">
+                {% if ies.SG_IES %}<strong>{{ ies.SG_IES }}</strong> · {% endif %}{{ ies.NOME_IES }}
+            </p>
+            <p class="detalhe-local">{{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}</p>
+
+            <a href="{{ curso.maps_url }}" target="_blank" rel="noopener noreferrer" class="sea-btn-acessar">Ver no Google Maps</a>
+        </section>
+
+        <section class="detalhe-card">
+            <h2 class="detalhe-subtitulo">O curso em números</h2>
+
+            <div class="detalhe-numeros">
+                <div class="detalhe-numero">
+                    <span class="valor">{{ numero(curso.QT_VAGAS) }}</span>
+                    <span class="rotulo">Vagas</span>
+                </div>
+                <div class="detalhe-numero">
+                    <span class="valor">{{ numero(curso.QT_INSCRITOS) }}</span>
+                    <span class="rotulo">Inscritos</span>
+                </div>
+                <div class="detalhe-numero">
+                    <span class="valor">{{ numero(curso.QT_INGRESSANTES) }}</span>
+                    <span class="rotulo">Ingressantes</span>
+                </div>
+                <div class="detalhe-numero">
+                    <span class="valor">{{ numero(curso.QT_MATRICULADOS) }}</span>
+                    <span class="rotulo">Matriculados</span>
+                </div>
+                <div class="detalhe-numero">
+                    <span class="valor">{{ numero(curso.QT_CONCLUINTES) }}</span>
+                    <span class="rotulo">Concluintes</span>
+                </div>
+                {% if curso.MODALIDADE == "EAD" %}
+                <div class="detalhe-numero">
+                    <span class="valor">{{ numero(curso.QT_POLOS_EAD) }}</span>
+                    <span class="rotulo">Polos de apoio</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <p class="detalhe-nota">Dados do Censo da Educação Superior 2024 (INEP).</p>
+        </section>
+
+        <section class="detalhe-card">
+            <h2 class="detalhe-subtitulo">A faculdade</h2>
+
+            <dl class="detalhe-lista">
+                <dt>Nome</dt>
+                <dd>{{ ies.NOME_IES }}</dd>
+
+                <dt>Tipo</dt>
+                <dd>{{ ies.TP_ORG_ACADEMICA }} · {{ ies.TP_CATEGORIA }}</dd>
+
+                <dt>Sede</dt>
+                <dd>{{ ies.NO_MUNICIPIO_IES }}/{{ ies.SG_UF_IES }}</dd>
+
+                <dt>Endereço da sede</dt>
+                <dd>{{ ies.ENDERECO_COMPLETO or "Não informado" }}</dd>
+            </dl>
+
+            {% if curso.MODALIDADE == "EAD" %}
+            <p class="detalhe-nota">Curso a distância: o local mostrado é a sede da faculdade, e as aulas acontecem nos polos de apoio.</p>
+            {% elif not na_sede %}
+            <p class="detalhe-nota">Este curso é oferecido em {{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}, fora da cidade da sede. O endereço acima é o da sede.</p>
+            {% endif %}
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}

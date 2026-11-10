@@ -1,4 +1,4 @@
-from flask import request, render_template, redirect, session, url_for
+from flask import request, render_template, redirect, session, url_for, abort
 from utils import estrutura
 from palavras_chave import areas_para_busca, corresponde, materias_para_busca
 import os
@@ -209,6 +209,14 @@ def c_f():
         areas=lista_areas,
     )
 
+@app.route("/curso/<int:id_curso>")
+def curso_detalhe(id_curso):
+    curso = cursosDAO.buscar_por_id(id_curso)
+
+    if curso is None:
+        abort(404)
+
+    return render_template("curso_detalhe.html", curso=curso)
 
 @app.route("/cadastro", methods=["GET", "POST"])
 def cadastro():

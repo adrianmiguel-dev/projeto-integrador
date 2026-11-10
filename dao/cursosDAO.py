@@ -74,3 +74,6 @@ class CursosDAO:
             query = query.filter(Cursos.NO_MUNICIPIO_CURSO == cidade)
 
         return query.order_by(Cursos.NOME_CURSO, Cursos.ID_CURSO).all()
+    
+    def buscar_por_id(self, id_curso):
+        return Cursos.query.filter_by(ID_CURSO=id_curso).first()

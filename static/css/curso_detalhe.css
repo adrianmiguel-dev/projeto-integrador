@@ -1,0 +1,107 @@
+.detalhe-voltar {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+    color: var(--destaque);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.detalhe-voltar:hover {
+    color: var(--destaque-hover);
+}
+
+.detalhe-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.detalhe-titulo {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-title);
+    margin: 1rem 0 0.5rem 0;
+    letter-spacing: -0.01em;
+}
+
+.detalhe-local {
+    color: var(--text-muted);
+    margin: 0 0 1.5rem 0;
+}
+
+.detalhe-subtitulo {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-title);
+    margin: 0 0 1.25rem 0;
+}
+
+/* auto-fit: os quadros se ajustam sozinhos à largura da tela */
+.detalhe-numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+}
+
+.detalhe-numero {
+    background: var(--bg-pill);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+}
+
+.detalhe-numero .valor {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text-title);
+}
+
+.detalhe-numero .rotulo {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.detalhe-lista {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+}
+
+.detalhe-lista dt {
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.detalhe-lista dd {
+    margin: 0;
+    color: var(--text-title);
+    overflow-wrap: anywhere;
+}
+
+.detalhe-nota {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 1.25rem 0 0 0;
+}
+
+@media (max-width: 600px) {
+    .detalhe-titulo {
+        font-size: 1.5rem;
+    }
+
+    .detalhe-lista {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+    }
+
+    .detalhe-lista dd {
+        margin-bottom: 0.75rem;
+    }
+}

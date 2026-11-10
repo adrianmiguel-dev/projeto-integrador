@@ -31,7 +31,7 @@
 
     <div class="course-footer">
         <span class="footer-info">{{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
-        <a href="#" class="sea-btn-acessar">Ver detalhes</a>
+            <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}"class="sea-btn-acessar">Ver detalhes</a>
     </div>
 </div>
 {% endmacro %}
