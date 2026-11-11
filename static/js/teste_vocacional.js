@@ -5,7 +5,7 @@
     const respostas = {};
     let fluxo = [...banco.iniciais];
     let indiceAtual = 0;
-    let alternativaSelecionada = null;
+    let selecionadas = [];
     let enviando = false;
 
     const elemento = (id) => document.getElementById(id);
@@ -20,41 +20,39 @@
     const progresso = elemento("voc-progress-fill");
     const faixaProgresso = elemento("voc-progress-track");
 
-    const perguntasAdaptativas = Object.values(banco.adaptativas).flatMap((etapas) => [
-        etapas.aprofundar,
-        etapas.refinar,
-    ]);
+    const ESCALA = banco.escala;
 
-    // Deve fazer a mesma conta de _descontar_acaso() em teste_vocacional.py:
-    // pontos somados menos o que a área somaria, em média, com respostas
-    // aleatórias, em milésimos (inteiros). Se uma conta mudar, a outra também.
+    // Deve fazer a mesma conta de _somar_respostas() e _descontar_acaso() em
+    // teste_vocacional.py, em números inteiros: cada pergunta vale ESCALA no
+    // total (cada alternativa marcada vale ESCALA / quantidade marcada) e
+    // desconta-se o que a área somaria, em média, ao acaso. Se uma conta mudar,
+    // a outra também.
     function pontuar(perguntas) {
         const pontos = Object.fromEntries(banco.areas.map((area) => [area.id, 0]));
 
         perguntas.forEach((pergunta) => {
-            const resposta = respostas[pergunta.id];
-            const alternativa = pergunta.opcoes.find((opcao) => opcao.id === resposta);
-            if (!alternativa) return;
+            const marcadas = respostas[pergunta.id] || [];
+            const peso = marcadas.length ? ESCALA / marcadas.length : 0;
+            const escalaOpcoes = ESCALA / pergunta.opcoes.length;
 
-            Object.entries(alternativa.pontos).forEach(([areaId, valor]) => {
-                pontos[areaId] = (pontos[areaId] || 0) + valor;
+            banco.areas.forEach((area) => {
+                let soma = 0;
+                pergunta.opcoes.forEach((opcao) => {
+                    const valor = opcao.pontos[area.id] || 0;
+                    soma += valor;
+                    if (marcadas.includes(opcao.id)) pontos[area.id] += valor * peso;
+                });
+                pontos[area.id] -= soma * escalaOpcoes;
             });
         });
 
-        return Object.fromEntries(banco.areas.map((area) => {
-            let esperado = 0;
-            perguntas.forEach((pergunta) => {
-                const soma = pergunta.opcoes.reduce((total, opcao) => total + (opcao.pontos[area.id] || 0), 0);
-                esperado += soma / pergunta.opcoes.length;
-            });
-            return [area.id, Math.round((pontos[area.id] - esperado) * 1000)];
-        }));
+        return pontos;
     }
 
     function ranking(pontos, quantidade) {
-        return [...banco.areas]
-            .filter((area) => (pontos[area.id] || 0) > 0)
-            .sort((a, b) => (pontos[b.id] || 0) - (pontos[a.id] || 0))
+        return banco.areas
+            .filter((area) => pontos[area.id] > 0)
+            .sort((a, b) => pontos[b.id] - pontos[a.id]) // estável: empate segue a ordem das áreas
             .slice(0, quantidade)
             .map((area) => area.id);
     }
@@ -67,26 +65,23 @@
         });
     }
 
+    const respondida = (pergunta) => (respostas[pergunta.id] || []).length > 0;
+
     // Recalcula as etapas sempre que uma resposta muda. Isso permite voltar,
     // alterar uma escolha e receber outro conjunto de perguntas adaptativas.
     function reconstruirFluxo() {
         const novoFluxo = [...banco.iniciais];
-        const iniciaisRespondidas = banco.iniciais.every((pergunta) => Boolean(respostas[pergunta.id]));
 
-        if (iniciaisRespondidas) {
-            const rankingInicial = ranking(pontuar(banco.iniciais), 3);
-            const aprofundamento = rankingInicial.map((areaId) => banco.adaptativas[areaId].aprofundar);
-            const idsAprofundamento = new Set(aprofundamento.map((pergunta) => pergunta.id));
-            apagarRespostasAntigas("aprofundar_", idsAprofundamento);
+        if (banco.iniciais.every(respondida)) {
+            const aprofundamento = ranking(pontuar(banco.iniciais), banco.qtd_aprofundar)
+                .map((areaId) => banco.adaptativas[areaId].aprofundar);
+            apagarRespostasAntigas("aprofundar_", new Set(aprofundamento.map((pergunta) => pergunta.id)));
             novoFluxo.push(...aprofundamento);
 
-            const aprofundamentoRespondido = aprofundamento.every((pergunta) => Boolean(respostas[pergunta.id]));
-            if (aprofundamentoRespondido) {
-                const perguntasRespondidas = [...banco.iniciais, ...aprofundamento];
-                const rankingRefinamento = ranking(pontuar(perguntasRespondidas), 2);
-                const refinamento = rankingRefinamento.map((areaId) => banco.adaptativas[areaId].refinar);
-                const idsRefinamento = new Set(refinamento.map((pergunta) => pergunta.id));
-                apagarRespostasAntigas("refinar_", idsRefinamento);
+            if (aprofundamento.every(respondida)) {
+                const refinamento = ranking(pontuar([...banco.iniciais, ...aprofundamento]), banco.qtd_refinar)
+                    .map((areaId) => banco.adaptativas[areaId].refinar);
+                apagarRespostasAntigas("refinar_", new Set(refinamento.map((pergunta) => pergunta.id)));
                 novoFluxo.push(...refinamento);
             } else {
                 apagarRespostasAntigas("refinar_", new Set());
@@ -102,8 +97,8 @@
 
     function salvarRespostaAtual() {
         const pergunta = fluxo[indiceAtual];
-        if (!pergunta || !alternativaSelecionada) return false;
-        respostas[pergunta.id] = alternativaSelecionada;
+        if (!pergunta || !selecionadas.length) return false;
+        respostas[pergunta.id] = [...selecionadas];
         return true;
     }
 
@@ -116,9 +111,14 @@
         const pergunta = fluxo[indiceAtual];
         if (!pergunta) return;
 
-        alternativaSelecionada = respostas[pergunta.id] || null;
+        selecionadas = [...(respostas[pergunta.id] || [])];
+        const maximo = pergunta.multipla ? (pergunta.max || 1) : 1;
         titulo.textContent = pergunta.pergunta;
-        ajuda.textContent = pergunta.apoio || "";
+        ajuda.textContent = [
+            pergunta.apoio,
+            pergunta.multipla ? `Você pode marcar até ${maximo} alternativas.` : "Escolha uma alternativa.",
+        ].filter(Boolean).join(" ");
+        opcoes.dataset.tipo = pergunta.multipla ? "multipla" : "unica";
         opcoes.replaceChildren();
         limparErro();
 
@@ -137,21 +137,38 @@
         progresso.style.width = `${percentual}%`;
         faixaProgresso.setAttribute("aria-valuenow", String(indiceAtual));
 
-        pergunta.opcoes.forEach((opcao, numero) => {
+        const inputs = [];
+        const atualizarLimite = () => {
+            // Ao atingir o máximo, as demais ficam desabilitadas (desmarcar libera de novo).
+            inputs.forEach((input) => {
+                input.disabled = pergunta.multipla && selecionadas.length >= maximo && !input.checked;
+                input.closest("label").classList.toggle("is-disabled", input.disabled);
+            });
+            botaoAvancar.disabled = !selecionadas.length || enviando;
+        };
+
+        pergunta.opcoes.forEach((opcao) => {
             const label = document.createElement("label");
             label.className = "voc-option";
 
             const input = document.createElement("input");
-            input.type = "radio";
+            input.type = pergunta.multipla ? "checkbox" : "radio";
             input.name = pergunta.id;
             input.value = opcao.id;
-            input.checked = alternativaSelecionada === opcao.id;
+            input.checked = selecionadas.includes(opcao.id);
             input.id = `${pergunta.id}_${opcao.id}`;
             input.addEventListener("change", () => {
-                alternativaSelecionada = opcao.id;
-                botaoAvancar.disabled = false;
+                if (pergunta.multipla) {
+                    selecionadas = input.checked
+                        ? [...selecionadas, opcao.id]
+                        : selecionadas.filter((id) => id !== opcao.id);
+                } else {
+                    selecionadas = [opcao.id];
+                }
+                atualizarLimite();
                 limparErro();
             });
+            inputs.push(input);
 
             const texto = document.createElement("span");
             texto.textContent = opcao.texto;
@@ -159,9 +176,9 @@
             label.append(input, texto);
             opcoes.append(label);
         });
+        atualizarLimite();
 
         botaoVoltar.hidden = indiceAtual === 0;
-        botaoAvancar.disabled = !alternativaSelecionada || enviando;
         botaoAvancar.textContent = indiceAtual === fluxo.length - 1
             ? "Ver meu resultado"
             : "Continuar";
@@ -231,6 +248,10 @@
             });
 
             const dados = await resposta.json();
+            if (resposta.status === 401 && dados.login) {
+                window.location.href = dados.login; // sessão expirou: volta ao login
+                return;
+            }
             if (!resposta.ok) {
                 throw new Error(dados.erro || "Não foi possível calcular o resultado.");
             }
@@ -266,7 +287,7 @@
         Object.keys(respostas).forEach((chave) => delete respostas[chave]);
         fluxo = [...banco.iniciais];
         indiceAtual = 0;
-        alternativaSelecionada = null;
+        selecionadas = [];
         enviando = false;
         resultados.hidden = true;
         quiz.hidden = false;

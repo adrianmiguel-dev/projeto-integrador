@@ -1,3 +1,6 @@
+from functools import wraps
+from urllib.parse import urlsplit
+
 from flask import request, render_template, redirect, session, url_for
 from utils import estrutura
 from palavras_chave import areas_para_busca, corresponde, materias_para_busca
@@ -6,6 +9,34 @@ import os
 
 
 app, usuarioDAO, cursosDAO, materiaisDAO, iesDAO = estrutura()
+
+
+def usuario_logado():
+    """Usuário da sessão, ou None. Confere no banco (sessão de conta apagada não vale)."""
+    id_user = session.get("usuario_id")
+    return usuarioDAO.buscar_por_id(id_user) if id_user else None
+
+
+def destino_seguro(destino):
+    """Aceita só caminhos internos do site (evita redirecionar para outro domínio)."""
+    partes = urlsplit(destino or "")
+    if destino and destino.startswith("/") and not destino.startswith("//") and not partes.netloc:
+        return destino
+    return None
+
+
+def login_obrigatorio(rota):
+    """Protege uma rota no servidor: visitante vai para o login (ou recebe 401 em JSON)."""
+    @wraps(rota)
+    def protegida(*args, **kwargs):
+        if usuario_logado() is None:
+            session.pop("usuario_id", None)
+            if request.is_json or request.method != "GET":
+                return {"erro": "Faça login para continuar.",
+                        "login": url_for("login", next=url_for("teste_vocacional"))}, 401
+            return redirect(url_for("login", next=request.path))
+        return rota(*args, **kwargs)
+    return protegida
 
 
 @app.route("/")
@@ -25,11 +56,12 @@ def login():
 
         if usuario and usuario.SEN_USER == senha:
             session["usuario_id"] = usuario.ID_USER
-            return redirect("/perfil")
+            return redirect(destino_seguro(request.form.get("next")) or "/perfil")
 
         return "E-mail ou senha incorretos."
 
-    return render_template("auth.html", aba="login")
+    return render_template("auth.html", aba="login",
+                           proximo=destino_seguro(request.args.get("next")))
 
 @app.route("/logout")
 def logout():
@@ -212,11 +244,13 @@ def c_f():
 
 
 @app.route("/teste-vocacional", methods=["GET"])
+@login_obrigatorio
 def teste_vocacional():
     return render_template("teste_vocacional.html", questionario=QUESTIONARIO)
 
 
 @app.route("/teste-vocacional/resultado", methods=["POST"])
+@login_obrigatorio
 def resultado_teste_vocacional():
     dados = request.get_json(silent=True)
     if not isinstance(dados, dict):

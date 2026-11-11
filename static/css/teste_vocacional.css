@@ -471,3 +471,13 @@
         width: 100%;
     }
 }
+
+/* Perguntas de seleção múltipla: limite de alternativas atingido */
+.voc-option.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.voc-option.is-disabled input {
+    cursor: not-allowed;
+}

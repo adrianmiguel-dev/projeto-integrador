@@ -66,7 +66,7 @@
                     <ul class="dropdown-menu">
                         <li><a class="materiaisx" href="/materiais">MATERIAIS</a></li>
                         <li><a class="cursos_facul" href="/cursos_facul">CURSOS E FACULDADES</a></li>
-                        <li><a href="/teste-vocacional">TESTE VOCACIONAL</a></li>
+                        <li><a href="{{ '/teste-vocacional' if session.get('usuario_id') else url_for('login', next='/teste-vocacional') }}">TESTE VOCACIONAL{% if not session.get('usuario_id') %} <small>(requer login)</small>{% endif %}</a></li>
                     </ul>
                 </li>
                 <li><a href="/sobre" class="nav-link">SOBRE NÓS</a></li>
@@ -128,7 +128,7 @@
                     <li><a href="/">Início</a></li>
                     <li><a class="materiai" href="/materiais">Materiais</a></li>
                     <li><a class="cursos_facu" href="/cursos_facul">Cursos e Faculdades</a></li>
-                    <li><a href="/teste-vocacional">Teste Vocacional</a></li>
+                    <li><a href="{{ '/teste-vocacional' if session.get('usuario_id') else url_for('login', next='/teste-vocacional') }}">Teste Vocacional</a></li>
                 </ul>
             </div>
 
