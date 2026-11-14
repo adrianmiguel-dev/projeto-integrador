@@ -1,6 +1,8 @@
+/* Página de detalhe do curso. As cores vêm do cursos_facul.css (classe .sea-page). */
+
 .detalhe-voltar {
     display: inline-block;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
     color: var(--destaque);
     font-weight: 700;
     text-decoration: none;
@@ -10,98 +12,182 @@
     color: var(--destaque-hover);
 }
 
-.detalhe-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 2rem;
-    margin-bottom: 1.5rem;
-    box-shadow: var(--shadow-sm);
+/* ---------- topo ---------- */
+.detalhe-topo {
+    margin-bottom: 2.5rem;
 }
 
 .detalhe-titulo {
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 2.6rem;
+    font-weight: 900;
+    line-height: 1.15;
     color: var(--text-title);
-    margin: 1rem 0 0.5rem 0;
-    letter-spacing: -0.01em;
+    margin: 0 0 0.75rem 0;
+    max-width: 900px;
 }
 
-.detalhe-local {
+.detalhe-instituicao {
+    font-size: 1.1rem;
     color: var(--text-muted);
-    margin: 0 0 1.5rem 0;
+    margin: 0;
 }
 
-.detalhe-subtitulo {
-    font-size: 1.2rem;
-    font-weight: 800;
+.detalhe-instituicao strong {
     color: var(--text-title);
-    margin: 0 0 1.25rem 0;
 }
 
-/* auto-fit: os quadros se ajustam sozinhos à largura da tela */
-.detalhe-numeros {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 1rem;
+/* ---------- números ---------- */
+.detalhe-dados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 4rem;
+    padding: 1.75rem 0;
+    margin-bottom: 3rem;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
 }
 
-.detalhe-numero {
-    background: var(--bg-pill);
-    border-radius: 12px;
-    padding: 1.1rem 1.25rem;
-}
-
-.detalhe-numero .valor {
+.detalhe-dado .valor {
     display: block;
-    font-size: 1.6rem;
-    font-weight: 800;
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 1.1;
     color: var(--text-title);
 }
 
-.detalhe-numero .rotulo {
+.detalhe-dado .rotulo {
+    display: block;
+    margin-top: 0.35rem;
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
 }
 
-.detalhe-lista {
+/* ---------- texto ---------- */
+.detalhe-secao {
+    max-width: 760px;
+    margin-bottom: 3rem;
+}
+
+.detalhe-subtitulo {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-title);
+    margin: 0 0 1rem 0;
+}
+
+.detalhe-texto {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #334155;
+    margin: 0 0 1rem 0;
+}
+
+/* ---------- endereço + mapa (um bloco só) ---------- */
+.detalhe-onde {
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.75rem 1.5rem;
-    margin: 0;
+    grid-template-columns: minmax(250px, 1fr) 3fr;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
 }
 
-.detalhe-lista dt {
-    font-weight: 700;
+.detalhe-endereco {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    background: rgba(88, 81, 234, 0.05);
+}
+
+.detalhe-eyebrow {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--destaque);
+}
+
+.detalhe-faculdade {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text-title);
+    margin: 0 0 0.25rem 0;
+}
+
+.detalhe-tipo {
+    color: var(--text-muted);
+    margin: 0 0 1.5rem 0;
+}
+
+.detalhe-rotulo {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     color: var(--text-muted);
 }
 
-.detalhe-lista dd {
-    margin: 0;
+.detalhe-endereco-texto {
+    margin: 0 0 1rem 0;
+    line-height: 1.5;
     color: var(--text-title);
     overflow-wrap: anywhere;
 }
 
-.detalhe-nota {
+.detalhe-aviso {
+    margin: 0 0 1rem 0;
     font-size: 0.85rem;
+    line-height: 1.5;
     color: var(--text-muted);
-    margin: 1.25rem 0 0 0;
 }
 
-@media (max-width: 600px) {
+.detalhe-link-mapa {
+    margin-top: auto;
+    color: var(--destaque);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.detalhe-link-mapa:hover {
+    color: var(--destaque-hover);
+}
+
+.detalhe-mapa {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    border: 0;
+}
+
+.detalhe-nota {
+    margin: 1.5rem 0 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* ---------- celular e tela pequena ---------- */
+@media (max-width: 900px) {
     .detalhe-titulo {
-        font-size: 1.5rem;
+        font-size: 2rem;
     }
 
-    .detalhe-lista {
+    .detalhe-dados {
+        gap: 1.5rem 2.5rem;
+    }
+
+    .detalhe-onde {
         grid-template-columns: 1fr;
-        gap: 0.25rem;
     }
 
-    .detalhe-lista dd {
-        margin-bottom: 0.75rem;
+    .detalhe-mapa {
+        min-height: 320px;
     }
 }

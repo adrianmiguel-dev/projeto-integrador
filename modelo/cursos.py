@@ -1,6 +1,6 @@
 from conexao.db_sqlite import db
 from modelo.ies import url_google_maps
-
+from urllib.parse import quote_plus
 
 class Cursos(db.Model):
     """Um curso (um registro por CO_CURSO do INEP). Gerada por importar_dados.py."""
@@ -28,10 +28,10 @@ class Cursos(db.Model):
     ies = db.relationship("Ies", back_populates="cursos", lazy="joined")
 
     @property
-    def maps_url(self):
-
+    def maps_embed_url(self):
         ies = self.ies
-        na_sede = (self.NO_MUNICIPIO_CURSO == ies.NO_MUNICIPIO_IES and self.SG_UF_CURSO == ies.SG_UF_IES)
-        if na_sede and ies.ENDERECO_COMPLETO:
-            return url_google_maps(ies.ENDERECO_COMPLETO)
-        return url_google_maps(f"{ies.NOME_IES}, {self.NO_MUNICIPIO_CURSO} - {self.SG_UF_CURSO}")
+        if self.NO_MUNICIPIO_CURSO == ies.NO_MUNICIPIO_IES and self.SG_UF_CURSO == ies.SG_UF_IES and ies.ENDERECO_COMPLETO:
+            busca = ies.ENDERECO_COMPLETO
+        else:
+            busca = f"{ies.NOME_IES}, {self.NO_MUNICIPIO_CURSO} - {self.SG_UF_CURSO}"
+        return "https://maps.google.com/maps?q=" + quote_plus(busca) + "&hl=pt-BR&z=15&output=embed"
