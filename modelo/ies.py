@@ -1,5 +1,6 @@
 from urllib.parse import quote_plus
 
+
 from conexao.db_sqlite import db
 
 

@@ -8,6 +8,24 @@ class CursosDAO:
     def listar(self):
         return Cursos.query.all()
 
+    def buscar_por_ids(self, ids):
+        if not ids:
+            return []
+        return Cursos.query.filter(Cursos.ID_CURSO.in_(ids)).order_by(Cursos.NOME_CURSO).all()
+
+    def contar(self):
+        return Cursos.query.count()
+
+    def contar_por_area(self):
+        """Lista de (área, quantidade de cursos), em ordem alfabética."""
+        pesquisa = (
+            Cursos.query.with_entities(Cursos.AREA_CURSO, db.func.count(Cursos.ID_CURSO))
+            .group_by(Cursos.AREA_CURSO)
+            .order_by(Cursos.AREA_CURSO)
+            .all()
+        )
+        return [(area, quantidade) for area, quantidade in pesquisa]
+
     def listar_areas(self):
         pesquisa = (
             Cursos.query.with_entities(Cursos.AREA_CURSO)

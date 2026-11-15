@@ -513,3 +513,99 @@
     font-weight: 600;
     border: 1px solid var(--branco-gelo);
 }
+
+/* Link do material e botão de salvar na mesma linha, no pé do card */
+.material-acoes {
+    margin-top: auto;
+    justify-content: space-between;
+}
+
+.material-acoes .material-link {
+    flex: 1;
+    margin-top: 0;
+}
+
+/* Chamada para a parceria com o Squad United, depois da lista de materiais */
+.chamada-squad {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding: 1.5rem 1.75rem;
+    background: #e7f2fb;
+    border: 1px solid #c9e4f7;
+    border-radius: 20px;
+}
+
+.chamada-squad-logo {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    object-fit: contain;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.chamada-squad h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+    color: #16263a;
+}
+
+.chamada-squad p {
+    margin: 0;
+    color: #55657a;
+    line-height: 1.5;
+}
+
+.chamada-squad .botao {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+    .chamada-squad {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .chamada-squad .botao {
+        margin-left: 0;
+    }
+}
+
+/* ---------- movimento ---------- */
+
+.material-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 28px rgba(22, 38, 58, 0.12);
+}
+
+/* botão "Acessar material": a setinha sai para o canto */
+.material-link {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.material-link svg {
+    transition: transform 0.25s ease;
+}
+
+.material-link:hover {
+    transform: translateY(-1px);
+}
+
+.material-link:hover svg {
+    transform: translate(3px, -3px);
+}
+
+.material-link:active {
+    transform: scale(0.97);
+}
+
+.sea-filter-btn {
+    transition: all 0.2s ease, transform 0.15s ease;
+}
+
+.sea-filter-label:hover .sea-filter-btn {
+    transform: translateX(4px);
+}

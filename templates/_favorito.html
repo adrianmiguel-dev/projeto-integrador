@@ -1,0 +1,17 @@
+{# Botão de salvar/remover dos favoritos (só ícone). Só aparece para quem está logado.
+   Uso: {{ botao_favorito("curso", curso.ID_CURSO, curso.ID_CURSO in favoritos) }} #}
+{% macro botao_favorito(tipo, id_item, salvo) %}
+{% if session.get('usuario_id') %}
+<button type="button"
+        class="btn-favorito{% if salvo %} ativo{% endif %}"
+        data-tipo="{{ tipo }}"
+        data-id="{{ id_item }}"
+        aria-pressed="{{ 'true' if salvo else 'false' }}"
+        aria-label="{{ 'Remover dos salvos' if salvo else 'Salvar' }}"
+        title="{{ 'Remover dos salvos' if salvo else 'Salvar' }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+    </svg>
+</button>
+{% endif %}
+{% endmacro %}

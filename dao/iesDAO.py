@@ -7,6 +7,9 @@ class IesDAO:
     def listar(self):
         return Ies.query.all()
 
+    def contar(self):
+        return Ies.query.count()
+
     def buscar_por_id(self, id_ies):
         return Ies.query.filter_by(ID_IES=id_ies).first()
 
@@ -24,4 +27,4 @@ class IesDAO:
             .all()
         )
 
-        return [cidade[0] for cidade in pesquisa]
+        return [cidade[0] for cidade in pesquisa]   

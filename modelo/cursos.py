@@ -28,10 +28,18 @@ class Cursos(db.Model):
     ies = db.relationship("Ies", back_populates="cursos", lazy="joined")
 
     @property
-    def maps_embed_url(self):
+    def busca_mapa(self):
         ies = self.ies
         if self.NO_MUNICIPIO_CURSO == ies.NO_MUNICIPIO_IES and self.SG_UF_CURSO == ies.SG_UF_IES and ies.ENDERECO_COMPLETO:
             busca = ies.ENDERECO_COMPLETO
         else:
             busca = f"{ies.NOME_IES}, {self.NO_MUNICIPIO_CURSO} - {self.SG_UF_CURSO}"
-        return "https://maps.google.com/maps?q=" + quote_plus(busca) + "&hl=pt-BR&z=15&output=embed"
+        return busca
+
+    @property
+    def maps_url(self):
+        return url_google_maps(self.busca_mapa)
+
+    @property
+    def maps_embed_url(self):
+        return "https://maps.google.com/maps?q=" + quote_plus(self.busca_mapa) + "&hl=pt-BR&z=15&output=embed"

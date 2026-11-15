@@ -83,8 +83,14 @@ CREATE TABLE acesso (
 CREATE INDEX ix_acesso_user_data ON acesso (ID_USER, ACESSADO_EM DESC);
 """
 
+MIGRACAO_2 = """
+-- Foto de perfil: guarda só o nome do arquivo (a imagem fica em static/uploads/usuarios/).
+ALTER TABLE usuario ADD COLUMN FOTO TEXT;
+"""
+
 MIGRACOES = [
     ("v1: usuários, materiais, favoritos e histórico", MIGRACAO_1),
+    ("v2: foto de perfil", MIGRACAO_2),
 ]
 VERSAO_ESPERADA = len(MIGRACOES)
 

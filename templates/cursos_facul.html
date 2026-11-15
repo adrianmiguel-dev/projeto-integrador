@@ -3,6 +3,7 @@
 {% block head %}
 <title>Cursos e Faculdades - SEA</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
 {% endblock %}
 
 {% block conteudo %}
@@ -13,6 +14,7 @@
 -->
 
 {# Card de curso (usado nos resultados e nas áreas relacionadas) #}
+{% from "_favorito.html" import botao_favorito with context %}
 {% macro card(curso) %}
 <div class="sea-course-card">
     <h2 class="course-title">{{ curso.NOME_CURSO }}</h2>
@@ -31,7 +33,10 @@
 
     <div class="course-footer">
         <span class="footer-info">{{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
-            <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}"class="sea-btn-acessar">Ver detalhes</a>
+        <div class="favorito-acoes">
+            {{ botao_favorito("curso", curso.ID_CURSO, curso.ID_CURSO in favoritos) }}
+            <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}" class="sea-btn-acessar">Ver detalhes</a>
+        </div>
     </div>
 </div>
 {% endmacro %}
@@ -136,23 +141,24 @@
                         {% endif %}
                     </select>
 
+                    {# os valores abaixo são escritos igual ao banco de dados; se forem diferentes, o filtro não acha nada #}
                     <select class="sea-select-filter" name="grau" form="form-filtros-cursos">
                         <option value="">Grau acadêmico</option>
-                        <option value="bacharelado" {% if request.args.get('grau') == 'bacharelado' %}selected{% endif %}>Bacharelado</option>
-                        <option value="licenciatura" {% if request.args.get('grau') == 'licenciatura' %}selected{% endif %}>Licenciatura</option>
-                        <option value="tecnologo" {% if request.args.get('grau') == 'tecnologo' %}selected{% endif %}>Tecnólogo</option>
+                        <option value="Bacharelado" {% if request.args.get('grau') == 'Bacharelado' %}selected{% endif %}>Bacharelado</option>
+                        <option value="Licenciatura" {% if request.args.get('grau') == 'Licenciatura' %}selected{% endif %}>Licenciatura</option>
+                        <option value="Tecnólogo" {% if request.args.get('grau') == 'Tecnólogo' %}selected{% endif %}>Tecnólogo</option>
                     </select>
 
                     <select class="sea-select-filter" name="modalidade" form="form-filtros-cursos">
                         <option value="">Modalidade</option>
-                        <option value="presencial" {% if request.args.get('modalidade') == 'presencial' %}selected{% endif %}>Presencial</option>
-                        <option value="ead" {% if request.args.get('modalidade') == 'ead' %}selected{% endif %}>EAD</option>
+                        <option value="Presencial" {% if request.args.get('modalidade') == 'Presencial' %}selected{% endif %}>Presencial</option>
+                        <option value="EAD" {% if request.args.get('modalidade') == 'EAD' %}selected{% endif %}>EAD</option>
                     </select>
 
                     <select class="sea-select-filter" name="rede" form="form-filtros-cursos">
                         <option value="">Rede</option>
-                        <option value="publica" {% if request.args.get('rede') == 'publica' %}selected{% endif %}>Pública</option>
-                        <option value="privada" {% if request.args.get('rede') == 'privada' %}selected{% endif %}>Privada</option>
+                        <option value="Pública" {% if request.args.get('rede') == 'Pública' %}selected{% endif %}>Pública</option>
+                        <option value="Privada" {% if request.args.get('rede') == 'Privada' %}selected{% endif %}>Privada</option>
                     </select>
 
                     <a href="{{ url_for('c_f', busca=busca or None, area=areas_sel or None) }}" class="sea-clear-filters">
@@ -217,4 +223,5 @@
 </div>
 
 <script src="{{url_for('static', filename='js/cursos_facul.js')}}"></script>
+<script src="{{ url_for('static', filename='js/favoritos.js') }}"></script>
 {% endblock %}

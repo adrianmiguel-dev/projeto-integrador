@@ -431,3 +431,27 @@
 .sea-related .sea-course-card {
     border-left: 4px solid var(--destaque-suave);
 }
+
+/* ---------- movimento ---------- */
+
+.sea-course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 30px rgba(15, 23, 42, 0.1);
+}
+
+.sea-btn-acessar:active,
+.sea-search-btn:active {
+    transform: scale(0.97);
+}
+
+.tag {
+    transition: transform 0.2s ease;
+}
+
+.sea-course-card:hover .tag-area {
+    transform: translateY(-2px);
+}
+
+.sea-filter-label:hover .sea-filter-btn {
+    transform: translateX(4px);
+}

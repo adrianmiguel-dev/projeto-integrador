@@ -4,9 +4,11 @@
 <title>{{ curso.NOME_CURSO }} - SEA</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/curso_detalhe.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
 {% endblock %}
 
 {% block conteudo %}
+{% from "_favorito.html" import botao_favorito with context %}
 
 {# 12345 vira 12.345 #}
 {% macro numero(valor) %}{{ "{:,}".format(valor).replace(",", ".") }}{% endmacro %}
@@ -30,21 +32,37 @@
 {% endif %}
 
 <div class="sea-page">
-    <div class="sea-container">
+    <div class="sea-container detalhe">
 
         <a href="{{ url_for('c_f') }}" class="detalhe-voltar">&larr; Voltar para cursos</a>
 
         <header class="detalhe-topo">
-            <p class="sea-hero-tag">{{ curso.AREA_CURSO|upper }} · {{ curso.GRAU_ACADEMICO|upper }} · {{ curso.MODALIDADE|upper }}</p>
-            <h1 class="detalhe-titulo">{{ curso.NOME_CURSO }}</h1>
-            <p class="detalhe-instituicao">
-                {% if ies.SG_IES %}<strong>{{ ies.SG_IES }}</strong> · {% endif %}{{ ies.NOME_IES }}
-                &mdash; {{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}
-            </p>
+            <div class="detalhe-topo-texto">
+                <h1 class="detalhe-titulo">{{ curso.NOME_CURSO }}</h1>
+                <p class="detalhe-instituicao">
+                    {% if ies.SG_IES %}<strong>{{ ies.SG_IES }}</strong> · {% endif %}{{ ies.NOME_IES }}
+                </p>
+                <p class="detalhe-local">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    {{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}
+                </p>
+
+                {# mesmas informações das etiquetas da lista, aqui em texto simples #}
+                <dl class="detalhe-ficha">
+                    <div><dt>Área</dt><dd>{{ curso.AREA_CURSO }}</dd></div>
+                    <div><dt>Grau</dt><dd>{{ curso.GRAU_ACADEMICO }}</dd></div>
+                    <div><dt>Modalidade</dt><dd>{{ curso.MODALIDADE }}</dd></div>
+                    <div><dt>Rede</dt><dd>{{ ies.TP_REDE|capitalize }}</dd></div>
+                </dl>
+            </div>
+            {{ botao_favorito("curso", curso.ID_CURSO, curso.ID_CURSO in favoritos) }}
         </header>
 
         {% if curso.QT_VAGAS > 0 or curso.QT_MATRICULADOS > 0 %}
-        <section class="detalhe-dados">
+        <section class="detalhe-dados" aria-label="Números do curso">
             {% if curso.QT_VAGAS > 0 %}
             <div class="detalhe-dado">
                 <span class="valor">{{ numero(curso.QT_VAGAS) }}</span>
@@ -127,9 +145,10 @@
                 allowfullscreen></iframe>
         </section>
 
-        <p class="detalhe-nota">Dados do Censo da Educação Superior 2024 (INEP).</p>
+        <p class="detalhe-nota">Números do curso e dados da instituição: Censo da Educação Superior 2024 (INEP).</p>
 
     </div>
 </div>
 
+<script src="{{ url_for('static', filename='js/favoritos.js') }}"></script>
 {% endblock %}

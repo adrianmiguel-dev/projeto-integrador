@@ -6,9 +6,11 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/materiais.css') }}">
 
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
 {% endblock %}
 
 {% block conteudo %}
+{% from "_favorito.html" import botao_favorito with context %}
 
 {% set lista_materias = ['Português', 'Matemática', 'Biologia', 'História', 'Artes', 'Literatura', 'Física', 'Química', 'Filosofia', 'Sociologia', 'Geografia'] %}
 
@@ -201,6 +203,8 @@
 
                                 <h3 class="material-title">{{ material.material }}</h3>
 
+                                <div class="favorito-acoes material-acoes">
+                                {{ botao_favorito("material", material.ID_MATERIAL, material.ID_MATERIAL in favoritos) }}
 
                                 <a href="{{ material.url }}" target="_blank" rel="noopener noreferrer" class="material-link">
                                     Acessar material
@@ -210,12 +214,22 @@
                                         <path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-5a.5.5 0 0 0-1 0v5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5h5a.5.5 0 0 0 0-1h-5z"/>
                                     </svg>
                                 </a>
+                                </div>
 
                             </article>
 
                         {% endfor %}
 
                     </div>
+
+                    <aside class="chamada-squad">
+                        <img src="{{ url_for('static', filename='uploads/site/parcerias/squadunited.jpeg') }}" alt="Logo do Squad United" class="chamada-squad-logo">
+                        <div>
+                            <h2>Já estudou o conteúdo? Que tal testar seus conhecimentos?</h2>
+                            <p>O Squad United é uma plataforma de estudos parceira do SEA, voltada para alunos do Ensino Médio e criada para tornar a revisão mais leve e motivadora. Com uma conta lá, o estudante tem videoaulas, materiais de estudo e quizzes organizados por matéria, para aprender, praticar e acompanhar a própria evolução em um só lugar.</p>
+                        </div>
+                        <a href="{{ url_for('squad_united') }}" class="botao botao-contorno">Saber mais</a>
+                    </aside>
 
                 {% else %}
 
@@ -252,6 +266,7 @@
 </div>
 
 <script src="{{ url_for('static', filename='js/materiais.js') }}"></script>
+<script src="{{ url_for('static', filename='js/favoritos.js') }}"></script>
 
 {% endblock %}
 <!-- Fim do materiais.html-->

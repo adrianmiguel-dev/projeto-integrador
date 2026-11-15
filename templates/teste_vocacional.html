@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Teste Vocacional - S.E.A.</title>
+<meta name="description" content="Explore suas afinidades acadêmicas e encontre áreas e cursos que podem combinar com seus interesses.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teste_vocacional.css') }}">
+<script>
+    window.SEA_VOCACIONAL = {{ questionario|tojson }};
+</script>
+{% endblock %}
+
+{% block conteudo %}
+<main class="voc-page">
+    <section class="voc-hero">
+        <span class="voc-eyebrow">ORIENTAÇÃO ACADÊMICA · S.E.A.</span>
+        <h1>Descubra caminhos que combinam com você</h1>
+        <p>
+            Responda sobre seus interesses e preferências. O teste adapta parte das perguntas
+            ao que você responder (em algumas perguntas você pode marcar mais de uma alternativa) e relaciona seu resultado às áreas e aos cursos disponíveis no S.E.A.
+        </p>
+        <div class="voc-hero-info">
+            <span><strong>Perguntas adaptativas</strong> para cada estudante</span>
+            <span><strong>3 etapas</strong> de aprofundamento</span>
+            <span><strong>11 áreas</strong> do catálogo do S.E.A.</span>
+        </div>
+    </section>
+
+    <section class="voc-quiz-card" id="voc-quiz" aria-live="polite">
+        <div class="voc-quiz-top">
+            <div>
+                <span class="voc-step-label" id="voc-step-label">ETAPA 1 DE 3</span>
+                <p class="voc-step-name" id="voc-step-name">Perguntas iniciais</p>
+            </div>
+            <span class="voc-counter" id="voc-counter">1 de 5</span>
+        </div>
+
+        <div class="voc-progress-track" role="progressbar" aria-label="Progresso do teste" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="voc-progress-track">
+            <span class="voc-progress-fill" id="voc-progress-fill"></span>
+        </div>
+
+        <div class="voc-question-area">
+            <h2 id="voc-question-title">Carregando pergunta...</h2>
+            <p class="voc-question-help" id="voc-question-help"></p>
+            <div class="voc-options" id="voc-options"></div>
+        </div>
+
+        <p class="voc-error" id="voc-error" role="alert" hidden></p>
+
+        <div class="voc-actions">
+            <button type="button" class="voc-button voc-button-back" id="voc-back" hidden>Voltar</button>
+            <button type="button" class="voc-button voc-button-next" id="voc-next" disabled>Continuar</button>
+        </div>
+        <p class="voc-privacy-note">Suas respostas são usadas para calcular este resultado.</p>
+    </section>
+
+    <section class="voc-results" id="voc-results" hidden aria-live="polite">
+        <div class="voc-result-heading">
+            <span class="voc-eyebrow">SEU RESULTADO</span>
+            <h2>Áreas com maior afinidade</h2>
+            <p id="voc-result-message"></p>
+        </div>
+        <div class="voc-area-results" id="voc-area-results"></div>
+        <p class="voc-disclaimer" id="voc-disclaimer"></p>
+        <div class="voc-result-actions">
+            <button type="button" class="voc-button voc-button-back" id="voc-restart">Refazer teste</button>
+            <a href="{{ url_for('c_f') }}" class="voc-button voc-button-next">Explorar todos os cursos</a>
+        </div>
+    </section>
+
+    <aside class="voc-about">
+        <h2>Como o resultado é calculado?</h2>
+        <p>
+            As primeiras respostas identificam interesses mais amplos. A partir delas, o S.E.A.
+            seleciona perguntas específicas de algumas áreas e, depois, escolhe novas perguntas
+            para aprofundar as afinidades que se destacaram. Por isso, nem todo estudante verá as
+            mesmas perguntas.
+        </p>
+        <p>
+            O resultado indica temas para você explorar, não uma profissão definitiva. Leve em conta
+            também suas experiências, condições de estudo, objetivos e conversas com pessoas da área.
+        </p>
+    </aside>
+</main>
+
+<script src="{{ url_for('static', filename='js/teste_vocacional.js') }}" defer></script>
+{% endblock %}

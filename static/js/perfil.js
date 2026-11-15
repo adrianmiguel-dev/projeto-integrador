@@ -1,94 +1,133 @@
-let editing = false;
+// ---------------- abas ----------------
+function abrirAba(nome) {
+    const abas = document.querySelectorAll(".perfil-aba");
+    const paineis = document.querySelectorAll(".perfil-painel");
 
-const iconEdit = `
-    <svg
-        width="16"
-        height="16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        viewBox="0 0 24 24"
-    >
-        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-    </svg>
-`;
-
-const iconSave = `
-    <svg
-        width="16"
-        height="16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        viewBox="0 0 24 24"
-    >
-        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-        <polyline points="17 21 17 13 7 13 7 21"/>
-        <polyline points="7 3 7 8 15 8"/>
-    </svg>
-`;
-
-function toggleEdit() {
-
-    const btn = document.getElementById("btn-edit");
-
-    if (!editing) {
-
-        editing = true;
-
-        document.body.classList.add("editing");
-
-        btn.innerHTML =
-            iconSave +
-            '<span id="btn-label">Salvar</span>';
-
-    }else {
-        const name = document.getElementById("input-name").value.trim();
-        const email = document.getElementById("input-email").value.trim();
-
-        fetch("/perfil/editar", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nome: name, email: email })
-        })
-            .then(resposta => resposta.json().then(dados => ({ ok: resposta.ok, dados })))
-            .then(({ ok, dados }) => {
-                if (!ok) {
-                    alert(dados.erro);
-                    return;
-                }
-
-                document.getElementById("view-name").textContent = dados.nome;
-                document.getElementById("view-email").textContent = dados.email;
-                document.getElementById("display-name").textContent = dados.nome;
-                document.getElementById("display-email").textContent = dados.email;
-
-                editing = false;
-                document.body.classList.remove("editing");
-                btn.innerHTML = iconEdit + '<span id="btn-label">Editar Perfil</span>';
-            })
-            .catch(() => alert("Não foi possível salvar. Tente novamente."));
+    // se o nome não existir, volta para a primeira aba
+    let existe = false;
+    abas.forEach(function (aba) {
+        if (aba.dataset.aba === nome) {
+            existe = true;
+        }
+    });
+    if (!existe) {
+        nome = "visao";
     }
+
+    abas.forEach(function (aba) {
+        aba.classList.toggle("ativa", aba.dataset.aba === nome);
+    });
+    paineis.forEach(function (painel) {
+        painel.hidden = painel.dataset.painel !== nome;
+    });
 }
 
-function syncHeader() {
+document.querySelectorAll(".perfil-aba").forEach(function (aba) {
+    aba.addEventListener("click", function () {
+        abrirAba(aba.dataset.aba);
+    });
+});
 
-    const name = document
-        .getElementById("input-name")
-        .value;
+abrirAba(ABA_INICIAL);
 
-    const email = document
-        .getElementById("input-email")
-        .value;
+// atalhos da visão geral que levam para outra aba
+document.querySelectorAll("[data-ir-aba]").forEach(function (botao) {
+    botao.addEventListener("click", function () {
+        abrirAba(botao.dataset.irAba);
+        window.scrollTo({ top: 0 });
+    });
+});
 
-    document.getElementById("display-name").textContent =
-        name;
 
-    document.getElementById("display-email").textContent =
-        email;
+// ---------------- foto de perfil ----------------
+// avisa do tamanho antes de enviar (o servidor confere de novo)
+document.getElementById("form-foto").addEventListener("submit", function (evento) {
+    const arquivo = document.getElementById("campo-foto").files[0];
+    if (arquivo && arquivo.size > 2 * 1024 * 1024) {
+        evento.preventDefault();
+        alert("A imagem passa de 2 MB. Escolha um arquivo menor.");
+    }
+});
+
+
+// ---------------- editar nome e e-mail ----------------
+let editing = false;
+
+function toggleEdit() {
+    const rotulo = document.getElementById("btn-label");
+
+    if (!editing) {
+        editing = true;
+        document.body.classList.add("editing");
+        rotulo.textContent = "Salvar";
+        return;
+    }
+
+    const name = document.getElementById("input-name").value.trim();
+    const email = document.getElementById("input-email").value.trim();
+
+    fetch("/perfil/editar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome: name, email: email })
+    })
+        .then(resposta => resposta.json().then(dados => ({ status: resposta.status, dados })))
+        .then(({ status, dados }) => {
+            if (status === 401) {
+                window.location.href = dados.login;
+                return;
+            }
+            if (status !== 200) {
+                alert(dados.erro);
+                return;
+            }
+
+            document.getElementById("view-name").textContent = dados.nome;
+            document.getElementById("view-email").textContent = dados.email;
+            document.getElementById("display-name").textContent = dados.nome;
+            document.getElementById("display-email").textContent = dados.email;
+            // quem não tem foto mostra a inicial do nome, que pode ter mudado
+            const inicial = document.querySelector("#avatar-letra span.foto-usuario");
+            if (inicial) {
+                inicial.textContent = dados.nome.charAt(0).toUpperCase();
+            }
+
+            editing = false;
+            document.body.classList.remove("editing");
+            rotulo.textContent = "Editar";
+        })
+        .catch(() => alert("Não foi possível salvar. Tente novamente."));
+}
+
+
+// ---------------- excluir conta ----------------
+const formExcluir = document.getElementById("form-excluir");
+
+document.getElementById("btn-mostrar-excluir").addEventListener("click", function () {
+    formExcluir.hidden = false;
+    document.getElementById("senha-excluir").focus();
+});
+
+document.getElementById("btn-cancelar-excluir").addEventListener("click", function () {
+    formExcluir.hidden = true;
+});
+
+formExcluir.addEventListener("submit", function (evento) {
+    const certeza = confirm("Tem certeza? Sua conta e seus itens salvos serão apagados e isso não pode ser desfeito.");
+    if (!certeza) {
+        evento.preventDefault();
+    }
+});
+
+
+// ---------------- itens salvos ----------------
+// chamada pelo favoritos.js quando um item é removido da lista de salvos
+function aoRemoverSalvo(tipo, lista) {
+    const contador = document.getElementById(tipo === "curso" ? "total-cursos" : "total-materiais");
+    const restantes = lista.querySelectorAll("[data-item-salvo]").length;
+
+    contador.textContent = restantes;
+    if (restantes === 0) {
+        document.getElementById(lista.dataset.vazio).hidden = false;
+    }
 }

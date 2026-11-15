@@ -1,144 +1,257 @@
 {% extends "base.html" %}
 
 {% block head %}
-
-
     <title>SEA — Meu Perfil</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
 {% endblock %}
 
 {% block conteudo %}
+{% from "_favorito.html" import botao_favorito with context %}
+{% from "_avatar.html" import foto_usuario %}
 
-<!-- Pendente:
-- Adicionar as funções exclusivas dos usuários logados]
-- Reformular as estastísticas do usuário
--->
-    <div class="page">
-        <div class="page-heading">
-            <h1>Meu Perfil</h1>
-            <p>Gerencie suas informações pessoais</p>
+{% set total_cursos = cursos_salvos|length %}
+{% set total_materiais = materiais_salvos|length %}
+
+<div class="page">
+
+    <header class="perfil-topo">
+        <div id="avatar-letra">{{ foto_usuario(usuario, "foto-grande") }}</div>
+        <div>
+            <h1 class="profile-name" id="display-name">{{ usuario.NOME_USER }}</h1>
+            <p class="profile-email" id="display-email">{{ usuario.EMAIL_USER }}</p>
+            {% if membro_desde %}
+            <p class="perfil-desde">Conta criada em {{ membro_desde }}</p>
+            {% endif %}
         </div>
-        <div class="card">
+    </header>
 
-            <div class="cover"></div>
+    <nav class="perfil-abas" aria-label="Seções do perfil">
+        <button type="button" class="perfil-aba" data-aba="visao">Visão geral</button>
+        <button type="button" class="perfil-aba" data-aba="salvos">Salvos</button>
+        <button type="button" class="perfil-aba" data-aba="configuracoes">Configurações</button>
+    </nav>
 
-            <div class="profile-header">
+    {# ---------------- Visão geral ---------------- #}
+    <section class="perfil-painel" data-painel="visao">
+        <div class="stats-grid">
+            <button type="button" class="stat-card stat-purple" data-ir-aba="salvos">
+                <span class="stat-n" id="total-cursos">{{ total_cursos }}</span>
+                <span class="stat-l">Cursos salvos</span>
+            </button>
+            <button type="button" class="stat-card stat-blue" data-ir-aba="salvos">
+                <span class="stat-n" id="total-materiais">{{ total_materiais }}</span>
+                <span class="stat-l">Materiais salvos</span>
+            </button>
+        </div>
 
-                <div class="avatar">
-                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                    </svg>
+        <div class="visao-colunas">
+
+            <div class="visao-bloco">
+                <h2 class="section-title">Salvos por último</h2>
+                {% if salvos_recentes %}
+                <ul class="visao-lista">
+                    {% for salvo in salvos_recentes %}
+                    <li>
+                        {% if salvo.tipo == "curso" %}
+                        <a href="{{ url_for('curso_detalhe', id_curso=salvo.item.ID_CURSO) }}">{{ salvo.item.NOME_CURSO }}</a>
+                        <span>Curso · {{ salvo.item.ies.SG_IES or salvo.item.ies.NOME_IES }}</span>
+                        {% else %}
+                        <a href="{{ salvo.item.url }}" target="_blank" rel="noopener noreferrer">{{ salvo.item.material }}</a>
+                        <span>Material · {{ salvo.item.macromateria }}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                <button type="button" class="visao-ver-tudo" data-ir-aba="salvos">Ver todos os salvos</button>
+                {% else %}
+                <p class="visao-vazio">Você ainda não salvou nada. Toque no ícone de salvar em um <a href="{{ url_for('c_f') }}">curso</a> ou <a href="{{ url_for('materiais') }}">material</a>.</p>
+                {% endif %}
+            </div>
+
+            <div class="visao-bloco">
+                <h2 class="section-title">Cursos vistos por último</h2>
+                {% if cursos_vistos %}
+                <ul class="visao-lista">
+                    {% for curso in cursos_vistos %}
+                    <li>
+                        <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}">{{ curso.NOME_CURSO }}</a>
+                        <span>{{ curso.ies.SG_IES or curso.ies.NOME_IES }} · {{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="visao-vazio">Os cursos que você abrir aparecem aqui. <a href="{{ url_for('c_f') }}">Explorar cursos</a></p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% if areas_de_interesse %}
+        <div class="visao-bloco visao-areas">
+            <h2 class="section-title">Áreas dos cursos que você salvou</h2>
+            <div class="visao-chips">
+                {% for area, quantidade in areas_de_interesse %}
+                <a href="{{ url_for('c_f', area=area) }}">{{ area }} <span>{{ quantidade }}</span></a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="perfil-atalhos">
+            <a class="perfil-atalho" href="{{ url_for('c_f') }}">
+                <strong>Explorar cursos</strong>
+                <span>Encontre cursos e faculdades e salve os que interessam.</span>
+            </a>
+            <a class="perfil-atalho" href="{{ url_for('materiais') }}">
+                <strong>Materiais de estudo</strong>
+                <span>Veja os materiais por matéria.</span>
+            </a>
+            <a class="perfil-atalho" href="{{ url_for('teste_vocacional') }}">
+                <strong>Teste vocacional</strong>
+                <span>Descubra áreas que combinam com você.</span>
+            </a>
+            <a class="perfil-atalho" href="{{ url_for('conteudo') }}">
+                <strong>Pesquisar conteúdo</strong>
+                <span>Procure materiais e cursos de uma vez.</span>
+            </a>
+        </div>
+    </section>
+
+    {# ---------------- Salvos ---------------- #}
+    <section class="perfil-painel" data-painel="salvos">
+
+        <h2 class="section-title">Cursos</h2>
+        <div class="salvos-lista" data-vazio="vazio-cursos">
+            {% for curso in cursos_salvos %}
+            <article class="salvo-item" data-item-salvo>
+                <div class="salvo-texto">
+                    <a class="salvo-titulo" href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}">{{ curso.NOME_CURSO }}</a>
+                    <p class="salvo-detalhe">
+                        {% if curso.ies.SG_IES %}{{ curso.ies.SG_IES }} · {% endif %}{{ curso.ies.NOME_IES }}
+                        — {{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}
+                    </p>
                 </div>
+                {{ botao_favorito("curso", curso.ID_CURSO, true) }}
+            </article>
+            {% endfor %}
+        </div>
+        <div class="salvos-vazio" id="vazio-cursos" {% if total_cursos %}hidden{% endif %}>
+            <strong>Nenhum curso salvo ainda</strong>
+            <span>Toque no ícone de salvar na <a href="{{ url_for('c_f') }}">lista de cursos</a> para guardá-los aqui.</span>
+        </div>
 
-                <div class="profile-meta">
+        <h2 class="section-title salvos-titulo-2">Materiais</h2>
+        <div class="salvos-lista" data-vazio="vazio-materiais">
+            {% for material in materiais_salvos %}
+            <article class="salvo-item" data-item-salvo>
+                <div class="salvo-texto">
+                    <a class="salvo-titulo" href="{{ material.url }}" target="_blank" rel="noopener noreferrer">{{ material.material }}</a>
+                    <p class="salvo-detalhe">{{ material.macromateria }} · {{ material.modalidade }}</p>
+                </div>
+                {{ botao_favorito("material", material.ID_MATERIAL, true) }}
+            </article>
+            {% endfor %}
+        </div>
+        <div class="salvos-vazio" id="vazio-materiais" {% if total_materiais %}hidden{% endif %}>
+            <strong>Nenhum material salvo ainda</strong>
+            <span>Toque no ícone de salvar na <a href="{{ url_for('materiais') }}">página de materiais</a> para guardá-los aqui.</span>
+        </div>
+    </section>
 
-                    <div>
-                        <p class="profile-name" id="display-name">
-                            {{ usuario.NOME_USER }}
-                        </p>
+    {# ---------------- Configurações ---------------- #}
+    <section class="perfil-painel" data-painel="configuracoes">
+        {% set avisos_foto = {
+            "ok": "Foto atualizada.",
+            "removida": "Foto removida.",
+            "vazia": "Escolha uma imagem antes de enviar.",
+            "grande": "A imagem passa de 2 MB. Escolha um arquivo menor.",
+            "formato": "Formato não aceito. Envie uma imagem JPG, PNG ou WebP."
+        } %}
 
-                        <p class="profile-email" id="display-email">
-                            {{ usuario.EMAIL_USER }}
-                        </p>
+        <div class="config-grid">
+
+            <div class="config-coluna">
+            <div class="card card-body foto-card">
+                <h2 class="section-title">Foto de perfil</h2>
+
+                {% if aviso_foto in avisos_foto %}
+                <p class="foto-aviso {% if aviso_foto in ['ok', 'removida'] %}foto-aviso-ok{% endif %}" role="status">{{ avisos_foto[aviso_foto] }}</p>
+                {% endif %}
+
+                <div class="foto-linha">
+                    {{ foto_usuario(usuario, "foto-grande") }}
+
+                    <div class="foto-acoes">
+                        <form method="POST" action="{{ url_for('enviar_foto') }}" enctype="multipart/form-data" id="form-foto">
+                            <label for="campo-foto" class="so-leitor">Escolher imagem</label>
+                            <input type="file" id="campo-foto" name="foto" accept="image/jpeg,image/png,image/webp" required>
+                            <button type="submit" class="btn-edit">Enviar foto</button>
+                        </form>
+                        <p class="foto-dica">JPG, PNG ou WebP, até 2 MB.</p>
+
+                        {% if usuario.FOTO %}
+                        <form method="POST" action="{{ url_for('remover_foto') }}">
+                            <button type="submit" class="btn-excluir-link">Remover foto</button>
+                        </form>
+                        {% endif %}
                     </div>
+                </div>
+            </div>
 
+            <div class="card card-body">
+                <div class="config-cabecalho">
+                    <h2 class="section-title">Informações pessoais</h2>
                     <button class="btn-edit" id="btn-edit" onclick="toggleEdit()">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                        <span id="btn-label">Editar Perfil</span>
+                        <span id="btn-label">Editar</span>
                     </button>
+                </div>
 
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="input-name">Nome completo</label>
+                        <div class="field-value view-value" id="view-name">{{ usuario.NOME_USER }}</div>
+                        <input class="edit-input" type="text" id="input-name" value="{{ usuario.NOME_USER }}">
+                    </div>
+                    <div class="field">
+                        <label for="input-email">E-mail</label>
+                        <div class="field-value view-value" id="view-email">{{ usuario.EMAIL_USER }}</div>
+                        <input class="edit-input" type="email" id="input-email" value="{{ usuario.EMAIL_USER }}">
+                    </div>
                 </div>
             </div>
 
-            <div class="card-body">
-
-                <div class="section">
-
-                    <h3 class="section-title">
-                        Informações Pessoais
-                    </h3>
-
-                    <div class="form-grid">
-
-                        <div class="field">
-
-                            <label>Nome Completo</label>
-
-                            <div class="field-value view-value" id="view-name">
-                                {{ usuario.NOME_USER }}
-                            </div>
-
-                            <input class="edit-input" type="text" id="input-name" value="{{ usuario.NOME_USER }}"
-                                oninput="syncHeader()">
-
-                        </div>
-
-                        <div class="field">
-
-                            <label>E-mail</label>
-
-                            <div class="field-value view-value" id="view-email">
-                                {{ usuario.EMAIL_USER }}
-                            </div>
-
-                            <input class="edit-input" type="email" id="input-email" value="{{ usuario.EMAIL_USER }}"
-                                oninput="syncHeader()">
-
-                        </div>
-
-                    </div>
-                </div>
-
-
-                <div class="section">
-
-                    <h3 class="section-title">
-                        Estatísticas
-                    </h3>
-
-                    <div class="stats-grid">
-
-                        <div class="stat-card stat-purple">
-                            <span class="stat-n">12</span>
-                            <span class="stat-l">Conteúdos salvos</span>
-                        </div>
-
-                        <div class="stat-card stat-blue">
-                            <span class="stat-n">5</span>
-                            <span class="stat-l">Categorias exploradas</span>
-                        </div>
-
-                        <div class="stat-card stat-green">
-                            <span class="stat-n">28</span>
-                            <span class="stat-l">Buscas realizadas</span>
-                        </div>
-
-                        <div class="stat-card stat-yellow">
-                            <span class="stat-n">15</span>
-                            <span class="stat-l">Dias de atividade</span>
-                        </div>
-
-                    </div>
-                </div>
-
             </div>
+
+            <div class="zona-critica">
+                <h2 class="zona-titulo">Zona crítica</h2>
+                <p class="zona-texto">Excluir a conta é permanente. Seus dados e itens salvos são apagados.</p>
+
+                <a class="btn-sair" href="{{ url_for('logout') }}">Sair da conta</a>
+
+                <button type="button" class="btn-excluir-link" id="btn-mostrar-excluir">Excluir minha conta</button>
+
+                <form class="form-excluir" id="form-excluir" method="POST" action="{{ url_for('excluir_conta') }}" {% if not erro_excluir %}hidden{% endif %}>
+                    <label for="senha-excluir">Digite sua senha para confirmar</label>
+                    <input type="password" id="senha-excluir" name="senha" required autocomplete="current-password">
+                    {% if erro_excluir %}
+                    <p class="form-erro" role="alert">Senha incorreta. A conta não foi excluída.</p>
+                    {% endif %}
+                    <button type="submit" class="btn-excluir">Excluir definitivamente</button>
+                    <button type="button" class="btn-excluir-link" id="btn-cancelar-excluir">Cancelar</button>
+                </form>
+            </div>
+
         </div>
+    </section>
 
-    </div>
+</div>
 
-    <a href="/" class="btn-final">
-        ← Voltar para a página inicial
-    </a>
-
-
-    <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
-
+<script>
+    const ABA_INICIAL = {{ aba|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
+<script src="{{ url_for('static', filename='js/favoritos.js') }}"></script>
 {% endblock %}

@@ -1,5 +1,7 @@
 from conexao.db_sqlite import db
 from modelo.usuario import Usuario
+from modelo.favorito import Favorito
+from modelo.acesso import Acesso
 
 
 class UsuarioDAO:
@@ -25,4 +27,17 @@ class UsuarioDAO:
         usuario = self.buscar_por_id(id_user)
         usuario.NOME_USER = nome
         usuario.EMAIL_USER = email
+        db.session.commit()
+
+    def excluir(self, id_user):
+        # O site não liga a conferência de chaves estrangeiras do SQLite, então os
+        # favoritos e o histórico do usuário são apagados aqui, antes da conta.
+        Favorito.query.filter_by(ID_USER=id_user).delete()
+        Acesso.query.filter_by(ID_USER=id_user).delete()
+        Usuario.query.filter_by(ID_USER=id_user).delete()
+        db.session.commit()
+
+    def salvar_foto(self, id_user, nome_arquivo):
+        usuario = self.buscar_por_id(id_user)
+        usuario.FOTO = nome_arquivo
         db.session.commit()

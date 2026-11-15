@@ -12,77 +12,143 @@
     color: var(--destaque-hover);
 }
 
-/* ---------- topo ---------- */
+/* ---------- topo: cartão com etiquetas, nome do curso e botão de salvar ---------- */
+.detalhe {
+    max-width: 1100px;
+}
+
 .detalhe-topo {
-    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.detalhe-topo-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+/* dentro do cartão o botão de salvar fica no canto, sem a margem usada na lista */
+.detalhe-topo .btn-favorito {
+    margin-top: 0;
 }
 
 .detalhe-titulo {
-    font-size: 2.6rem;
+    font-size: 2.3rem;
     font-weight: 900;
     line-height: 1.15;
+    letter-spacing: -0.02em;
     color: var(--text-title);
-    margin: 0 0 0.75rem 0;
-    max-width: 900px;
+    margin: 0 0 0.6rem 0;
 }
 
 .detalhe-instituicao {
     font-size: 1.1rem;
     color: var(--text-muted);
-    margin: 0;
+    margin: 0 0 0.5rem 0;
 }
 
 .detalhe-instituicao strong {
     color: var(--text-title);
 }
 
-/* ---------- números ---------- */
-.detalhe-dados {
+.detalhe-local {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* ficha do curso: rótulo pequeno em cima, valor embaixo, separados por uma linha */
+.detalhe-ficha {
     display: flex;
     flex-wrap: wrap;
-    gap: 2rem 4rem;
-    padding: 1.75rem 0;
-    margin-bottom: 3rem;
+    gap: 1rem 2.5rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
+}
+
+.detalhe-ficha dt {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.detalhe-ficha dd {
+    margin: 0.15rem 0 0;
+    font-weight: 700;
+    color: var(--text-title);
+}
+
+/* ---------- números: um cartão para cada dado ---------- */
+.detalhe-dados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.detalhe-dado {
+    padding: 1.25rem 1.5rem;
+    background: #e7f2fb;
+    border: 1px solid #c9e4f7;
+    border-radius: 16px;
 }
 
 .detalhe-dado .valor {
     display: block;
-    font-size: 2.25rem;
+    font-size: 2rem;
     font-weight: 900;
     line-height: 1.1;
-    color: var(--text-title);
+    letter-spacing: -0.02em;
+    color: #16263a;
 }
 
 .detalhe-dado .rotulo {
     display: block;
     margin-top: 0.35rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3d4f66;
 }
 
 /* ---------- texto ---------- */
 .detalhe-secao {
-    max-width: 760px;
-    margin-bottom: 3rem;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
 }
 
 .detalhe-subtitulo {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: var(--text-title);
     margin: 0 0 1rem 0;
 }
 
 .detalhe-texto {
+    max-width: 75ch;
     font-size: 1.05rem;
     line-height: 1.7;
     color: #334155;
     margin: 0 0 1rem 0;
+}
+
+.detalhe-texto:last-child {
+    margin-bottom: 0;
 }
 
 /* ---------- endereço + mapa (um bloco só) ---------- */
@@ -176,11 +242,16 @@
 /* ---------- celular e tela pequena ---------- */
 @media (max-width: 900px) {
     .detalhe-titulo {
-        font-size: 2rem;
+        font-size: 1.8rem;
+    }
+
+    .detalhe-topo,
+    .detalhe-secao {
+        padding: 1.5rem;
     }
 
     .detalhe-dados {
-        gap: 1.5rem 2.5rem;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .detalhe-onde {
@@ -190,4 +261,28 @@
     .detalhe-mapa {
         min-height: 320px;
     }
+}
+/* ---------- movimento ---------- */
+
+.detalhe-dado {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.detalhe-dado:hover {
+    transform: translateY(-4px);
+    background: #dcedf9;
+    box-shadow: 0 12px 24px rgba(22, 38, 58, 0.1);
+}
+
+.detalhe-voltar,
+.detalhe-link-mapa {
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.detalhe-voltar:hover {
+    transform: translateX(-4px);
+}
+
+.detalhe-link-mapa:hover {
+    transform: translateX(4px);
 }

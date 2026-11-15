@@ -1,0 +1,9 @@
+{# Foto do usuário; sem foto, mostra a inicial do nome.
+   Uso: {{ foto_usuario(usuario_atual, "foto-pequena") }} #}
+{% macro foto_usuario(usuario, classe="") %}
+{% if usuario.FOTO %}
+<img class="foto-usuario {{ classe }}" src="{{ url_for('static', filename='uploads/usuarios/' ~ usuario.FOTO) }}" alt="">
+{% else %}
+<span class="foto-usuario {{ classe }}" aria-hidden="true">{{ usuario.NOME_USER[:1]|upper }}</span>
+{% endif %}
+{% endmacro %}

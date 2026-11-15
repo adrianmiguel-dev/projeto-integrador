@@ -10,49 +10,98 @@
 
 {% block conteudo %}
 
-<!-- Pendente:
-- Novos conteúdos no lugar dos destaques
--->
-
 <div class="container-principal">
 
     <div class="inicio">
 
-        <div class="header">
+        <h1 class="h1-header">SEA - Sistemas de Estudos Acadêmicos</h1>
+        <h2 class="inicio-slogan">Vá do <span class="color-baby-green">questionamento</span> ao <span class="color-baby-blue">entendimento</span></h2>
 
+        <p class="inicio-texto">Pesquise materiais de estudo para o ENEM e vestibulares e compare cursos de graduação de faculdades de todo o Brasil, em um só lugar.</p>
 
-            <h1 class="h1-header">SEA - Sistemas de Estudos Acadêmicos</h1>
-            <h2 class="header"> Vá do <spam class="color-baby-green">questionamento</spam> ao <spam class="color-baby-blue">entendimento</spam></h2>
+        <form class="busca" action="{{ url_for('conteudo') }}" method="GET" role="search" data-busca>
+            <label for="busca-inicio" class="busca-rotulo">Pesquisar no SEA</label>
+            <input id="busca-inicio" type="search" name="q" class="busca_input" placeholder="Matéria, assunto, curso ou faculdade" autocomplete="off">
+            <button type="submit" class="botao_busca" aria-label="Pesquisar">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </form>
 
-            <p class="p-header">
-                O SEA é uma plataforma de compartilhamento de conhecimento onde milhões de estudantes encontram conteúdos educacionais organizados e acessíveis.</p>
-
-            <div class="busca">
-
-                <input type="search" class="busca_input" placeholder="Buscar matérias, cursos ou tarefas...">
-
-                <button class="botao_busca">
-
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
+        <p class="inicio-atalho">
+            Ainda não sabe que curso escolher?
+            <a href="{{ url_for('teste_vocacional') }}">Faça o teste vocacional</a>
+        </p>
     </div>
 
     <div class="carrossel">
         <div class="carrossel-faixa" id="faixa">
-            <img src="{{ url_for('static', filename='uploads/site/carrossel/carrossel_1.webp') }}" alt="carrossel_1" class="slide">
-            <img src="{{ url_for('static', filename='uploads/site/carrossel/carrossel_2.jpg') }}" alt="carrossel_2" class="slide">
+            <img src="{{ url_for('static', filename='uploads/site/carrossel/carrossel_1.webp') }}" alt="" class="slide">
+            <img src="{{ url_for('static', filename='uploads/site/carrossel/carrossel_2.jpeg') }}" alt="" class="slide">
+            <img src="{{ url_for('static', filename='uploads/site/carrossel/carrossel_3.webp') }}" alt="" class="slide">
+
         </div>
+    </div>
+</div>
+
+{# Números contados direto do banco de dados (nada digitado à mão) #}
+<div class="numeros">
+    <dl class="numeros-lista">
+        <div><dt>{{ numeros.cursos }}</dt><dd>cursos de graduação</dd></div>
+        <div><dt>{{ numeros.instituicoes }}</dt><dd>instituições de ensino</dd></div>
+        <div><dt>{{ numeros.estados }}</dt><dd>estados</dd></div>
+        <div><dt>{{ numeros.materiais }}</dt><dd>materiais de estudo</dd></div>
+    </dl>
+    <p class="numeros-fonte">Cursos e instituições: Censo da Educação Superior 2024 (INEP).</p>
+</div>
+
+<div class="recursos">
+    <h2 class="categorias-titulo">O que você pode fazer no SEA</h2>
+
+    <div class="recursos-grid">
+        <a href="{{ url_for('c_f') }}" class="recurso-card">
+            <span class="recurso-icone">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 10L12 5 2 10l10 5 10-5z"></path>
+                    <path d="M6 12v5c3 2 9 2 12 0v-5"></path>
+                </svg>
+            </span>
+            <h3>Comparar cursos e faculdades</h3>
+            <p>Filtre por área, grau, estado, cidade, rede e modalidade. Cada curso tem página de detalhes com o endereço da instituição no mapa.</p>
+            <span class="recurso-link">Ver cursos</span>
+        </a>
+
+        <a href="{{ url_for('materiais') }}" class="recurso-card">
+            <span class="recurso-icone">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            </span>
+            <h3>Estudar com materiais organizados</h3>
+            <p>Links de estudo separados por matéria, com a indicação de quais são gratuitos e quais são pagos.</p>
+            <span class="recurso-link">Ver materiais</span>
+        </a>
+
+        <a href="{{ url_for('teste_vocacional') }}" class="recurso-card">
+            <span class="recurso-icone">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+            </span>
+            <h3>Descobrir áreas que combinam com você</h3>
+            <p>Responda ao teste vocacional e veja as áreas de curso mais próximas dos seus interesses.</p>
+            <span class="recurso-link">Fazer o teste</span>
+        </a>
     </div>
 </div>
 
 <div class="categorias" id="categorias">
 
-    <h2 class="categorias-titulo">Explore por categoria</h2>
+    <h2 class="categorias-titulo">Materiais de estudo por matéria</h2>
     <div class="categorias-grid" id="gridCategorias">
 
         <!-- PORTUGUÊS -->
@@ -145,7 +194,7 @@
 
 
         <!-- LITERATURA -->
-        <a href="{{ url_for('materiais', macromateria='Literatura') }}"] class="categoria-card card-literatura extra-card oculto">
+        <a href="{{ url_for('materiais', macromateria='Literatura') }}" class="categoria-card card-literatura extra-card oculto">
 
             <svg class="categoria-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
@@ -239,77 +288,29 @@
     </div>
 </div>
 
+<div class="areas">
+    <h2 class="categorias-titulo">Cursos de graduação por área</h2>
 
-<div class="como-funciona">
-    <h2 class="categorias-titulo">Como o SEA ajuda nos seus estudos?</h2>
-    
-    <div class="passos-grid">
-        <div class="passo-card">
-            <div class="passo-icone icone-azul">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-            </div>
-            <h3>1. Busque o tema</h3>
-            <p>Digite o assunto que você precisa entender e navegue por nosso catálogo organizado por disciplinas.</p>
-        </div>
-
-        <div class="passo-card">
-            <div class="passo-icone icone-verde">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                </svg>
-            </div>
-            <h3>2. Acesse os dados</h3>
-            <p>Encontre referências, conceitos e informações estruturadas de forma direta, sem perder tempo pesquisando.</p>
-        </div>
-
-        <div class="passo-card">
-            <div class="passo-icone icone-laranja">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-            </div>
-            <h3>3. Estude com foco</h3>
-            <p>Vá direto ao ponto. Utilize nosso acervo para tirar dúvidas rápidas e aprimorar seu conhecimento.</p>
-        </div>
-    </div>
-</div>
-
-<div class="estatisticas-plataforma">
-    <div class="stat-item">
-        <h4>+5.000</h4>
-        <span>Tópicos Catalogados</span>
-    </div>
-    <div class="stat-item">
-        <h4>+10k</h4>
-        <span>Acessos de Estudantes</span>
-    </div>
-    <div class="stat-item">
-        <h4>100%</h4>
-        <span>Gratuito e Organizado</span>
-    </div>
-</div>
-
-<div class="sobre-contato">
-    <h2 class="categorias-titulo">Conheça o SEA</h2>
-    <p class="sobre-texto">O SEA é um projeto focado em organizar e facilitar o acesso à informação para estudantes. Nosso objetivo é ser o seu catálogo confiável para consultas rápidas e diretas.</p>
-    <div class="sobre-botoes">
-        <a href="#" class="btn-outline">Sobre Nós</a>
-        <a href="#" class="btn-outline">Fale Conosco</a>
+    <div class="areas-grid">
+        {% for area, quantidade in areas %}
+        <a href="{{ url_for('c_f', area=area) }}" class="area-card">
+            <span class="area-nome">{{ area }}</span>
+            <span class="area-qtd">{{ quantidade }} {{ 'curso' if quantidade == 1 else 'cursos' }}</span>
+        </a>
+        {% endfor %}
     </div>
 </div>
 
 <div class="cta-final">
-    <h2>Encontre a informação que você precisa em segundos!</h2>
-    <p>O SEA foi criado para facilitar a sua jornada de estudos. Explore nosso catálogo completo, descubra novos conteúdos e foque apenas no que importa: aprender.</p>
-        Explorar o Catálogo
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-    </a>
+    {% if usuario_atual %}
+    <h2>Continue de onde parou</h2>
+    <p>Seus cursos e materiais salvos ficam reunidos no seu perfil.</p>
+    <a href="{{ url_for('perfil') }}" class="botao botao-cheio botao-grande">Abrir meu perfil</a>
+    {% else %}
+    <h2>Salve o que interessa para ver depois</h2>
+    <p>Com uma conta gratuita você guarda cursos e materiais e encontra tudo reunido no seu perfil.</p>
+    <a href="{{ url_for('cadastro') }}" class="botao botao-cheio botao-grande">Criar conta</a>
+    {% endif %}
 </div>
 
 <script src="{{ url_for('static', filename='js/index.js') }}"></script>

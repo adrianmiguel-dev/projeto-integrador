@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Parceria com o Squad United - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/squad_united.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="squad">
+
+    <section class="squad-topo">
+        <div class="squad-topo-texto">
+            <h1>Squad United: pratique o que você estudou</h1>
+            <p class="squad-resumo">O Squad United é uma plataforma de estudos voltada para alunos do Ensino Médio, criada para tornar a revisão dos conteúdos mais leve e motivadora.</p>
+            <blockquote class="squad-lema">“Aprender hoje. Evoluir para o futuro.”</blockquote>
+
+            {% if squad_united_url %}
+            <a href="{{ squad_united_url }}" target="_blank" rel="noopener noreferrer" class="botao botao-cheio botao-grande">Acessar o Squad United</a>
+            {% endif %}
+        </div>
+
+        <div class="squad-logo-caixa">
+            <img src="{{ url_for('static', filename='uploads/site/parcerias/squadunited.jpeg') }}" alt="Logo do Squad United">
+        </div>
+    </section>
+
+    <section class="squad-bloco">
+        <h2>O que o estudante encontra lá</h2>
+        <p class="squad-bloco-intro">Depois de criar uma conta no Squad United, o estudante tem acesso a conteúdos organizados por matéria:</p>
+
+        <div class="squad-grade">
+            <article class="squad-item">
+                <span class="squad-icone">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                        <polygon points="10 9 15 12 10 15 10 9"></polygon>
+                    </svg>
+                </span>
+                <h3>Videoaulas</h3>
+                <p>Aulas em vídeo para aprender ou rever cada assunto.</p>
+            </article>
+
+            <article class="squad-item">
+                <span class="squad-icone">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </span>
+                <h3>Materiais de estudo</h3>
+                <p>Conteúdos de apoio para acompanhar a revisão.</p>
+            </article>
+
+            <article class="squad-item">
+                <span class="squad-icone">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </span>
+                <h3>Quizzes</h3>
+                <p>Perguntas para praticar e testar o que foi aprendido.</p>
+            </article>
+        </div>
+
+        <p class="squad-bloco-fim">A proposta é ajudar o estudante a aprender, praticar e acompanhar a própria evolução em um só lugar.</p>
+    </section>
+
+    <section class="squad-bloco squad-juntos">
+        <h2>Como o SEA e o Squad United se completam</h2>
+
+        <div class="squad-duas">
+            <div>
+                <h3>No SEA</h3>
+                <p>Você encontra materiais de estudo por matéria, compara cursos e faculdades e faz o teste vocacional para pensar no que vem depois da escola.</p>
+                <a href="{{ url_for('materiais') }}">Ver materiais do SEA</a>
+            </div>
+            <div>
+                <h3>No Squad United</h3>
+                <p>Você revisa com videoaulas, pratica com quizzes e acompanha a sua evolução nas matérias do Ensino Médio.</p>
+                {% if squad_united_url %}
+                <a href="{{ squad_united_url }}" target="_blank" rel="noopener noreferrer">Abrir o Squad United</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
