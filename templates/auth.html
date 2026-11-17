@@ -82,7 +82,6 @@
                         <form method="POST" action="{{ url_for('login') }}" novalidate>
                             {% if proximo %}
                             <input type="hidden" name="next" value="{{ proximo }}">
-                            <p class="auth-aviso" role="status">Entre na sua conta para acessar esta página.</p>
                             {% endif %}
 
                             {{ campo('l-email', 'E-mail', 'email', 'email', 'email', 'email',

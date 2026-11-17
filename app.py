@@ -1,7 +1,7 @@
 from functools import wraps
 from urllib.parse import urlsplit
 
-from flask import request, render_template, redirect, session, url_for, abort
+from flask import request, render_template, redirect, session, url_for, abort, flash
 from utils import estrutura
 from palavras_chave import areas_para_busca, corresponde, materias_para_busca
 from teste_vocacional import QUESTIONARIO, calcular_resultado
@@ -19,6 +19,17 @@ acessoDAO = AcessoDAO()
 # nenhum botão que leve para fora (assim não existe link errado).
 SQUAD_UNITED_URL = ""
 
+# Parceiros mostrados em /parcerias. Para incluir outro: crie a página dele (template + rota)
+# e acrescente um item aqui com o nome da função da rota em "pagina".
+PARCEIROS = [
+    {
+        "nome": "Squad United",
+        "resumo": "Plataforma de estudos para alunos do Ensino Médio, com videoaulas, materiais e quizzes organizados por matéria.",
+        "logo": "uploads/site/parcerias/squadunited.jpeg",
+        "pagina": "squad_united",
+    },
+]
+
 # Fotos de perfil: ficam em static/uploads/usuarios/ e o banco guarda só o nome do arquivo.
 PASTA_FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "uploads", "usuarios")
 TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024
@@ -26,6 +37,8 @@ app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
 # Quantos cursos a página de pesquisa mostra (o restante fica em "Cursos e faculdades").
 LIMITE_CURSOS_PESQUISA = 12
+CURSOS_POR_PAGINA = 24
+LIMITE_RELACIONADOS = 12
 
 
 def usuario_logado():
@@ -53,6 +66,7 @@ def login_obrigatorio(rota):
                 origem = destino_seguro(urlsplit(request.referrer or "").path)
                 return {"erro": "Faça login para continuar.",
                         "login": url_for("login", next=origem)}, 401
+            flash("Entre na sua conta para acessar essa página.", "info")
             return redirect(url_for("login", next=request.path))
         return rota(*args, **kwargs)
     return protegida
@@ -115,6 +129,18 @@ def pesquisar(termo):
     return materiais, cursos, areas_ligadas
 
 
+def numeros_de_pagina(atual, ultima):
+    """Números mostrados na paginação: 1, vizinhas da atual e a última. None vira "…"."""
+    numeros = []
+    for numero in range(1, ultima + 1):
+        perto_da_atual = abs(numero - atual) <= 1
+        if numero == 1 or numero == ultima or perto_da_atual:
+            numeros.append(numero)
+        elif numeros[-1] is not None:
+            numeros.append(None)
+    return numeros
+
+
 def ids_favoritos(tipo):
     """Ids dos cursos (ou materiais) salvos por quem está logado; vazio para visitante."""
     id_user = session.get("usuario_id")
@@ -152,11 +178,16 @@ def login():
 
         usuario = usuarioDAO.buscar_por_email(email)
 
+        proximo = destino_seguro(request.form.get("next"))
+
         if usuario and usuario.SEN_USER == senha:
             session["usuario_id"] = usuario.ID_USER
-            return redirect(destino_seguro(request.form.get("next")) or "/perfil")
+            primeiro_nome = usuario.NOME_USER.split()[0]
+            flash("Boas-vindas, " + primeiro_nome + "!", "ok")
+            return redirect(proximo or "/perfil")
 
-        return "E-mail ou senha incorretos."
+        flash("E-mail ou senha incorretos.", "erro")
+        return redirect(url_for("login", next=proximo))
 
     return render_template("auth.html", aba="login",
                            proximo=destino_seguro(request.args.get("next")))
@@ -358,6 +389,11 @@ def squad_united():
     return render_template("squad_united.html")
 
 
+@app.route("/parcerias")
+def parcerias():
+    return render_template("parcerias.html", parceiros=PARCEIROS)
+
+
 @app.route("/materiais", methods=["GET"])
 def materiais():
 
@@ -428,6 +464,10 @@ def c_f():
     lista_cidades = cursosDAO.listar_cidades_por_estado(estado) if estado else []
     lista_areas = cursosDAO.listar_areas()
 
+    # página pedida no endereço (?pagina=3); qualquer coisa estranha vira 1
+    pagina = request.args.get("pagina", "1")
+    pagina = int(pagina) if pagina.isdigit() and int(pagina) >= 1 else 1
+
     if busca:
         # MODO BUSCA: o texto digitado manda. As áreas da lateral NÃO entram
         # (elas só valem quando não há texto), para os dois não se misturarem.
@@ -462,9 +502,24 @@ def c_f():
 
         areas_sel = []
 
+        # A busca por palavra é feita no Python, então a lista é fatiada aqui.
+        total = len(resultados)
+        total_ies = len({c.ID_IES for c in resultados})
+        ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
+        pagina = min(pagina, ultima_pagina)
+        inicio = (pagina - 1) * CURSOS_POR_PAGINA
+        resultados = resultados[inicio:inicio + CURSOS_POR_PAGINA]
+
+        # Os relacionados são um complemento: só na última página e poucos de cada vez.
+        total_relacionados = len(relacionados)
+        if pagina == ultima_pagina:
+            relacionados = relacionados[:LIMITE_RELACIONADOS]
+        else:
+            relacionados = []
+
     else:
-        # MODO ÁREAS: filtro pelos checkboxes da lateral.
-        resultados = cursosDAO.buscar(
+        # MODO ÁREAS: filtro pelos checkboxes da lateral. O banco devolve só a página pedida.
+        resultados, total, total_ies = cursosDAO.buscar(
             busca=None,
             area=areas,
             grau=grau,
@@ -472,15 +527,46 @@ def c_f():
             cidade=cidade,
             rede=rede,
             modalidade=modalidade,
+            pagina=pagina,
+            por_pagina=CURSOS_POR_PAGINA,
         )
+        ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
+
+        # pediu uma página depois da última: mostra a última
+        if pagina > ultima_pagina:
+            pagina = ultima_pagina
+            resultados, total, total_ies = cursosDAO.buscar(
+                busca=None,
+                area=areas,
+                grau=grau,
+                estado=estado,
+                cidade=cidade,
+                rede=rede,
+                modalidade=modalidade,
+                pagina=pagina,
+                por_pagina=CURSOS_POR_PAGINA,
+            )
+
         relacionados = []
+        total_relacionados = 0
         areas_relacionadas = []
         areas_sel = areas
+
+    # filtros atuais, para os links das páginas não perderem o que foi escolhido
+    filtros = request.args.to_dict(flat=False)
+    filtros.pop("pagina", None)
 
     return render_template(
         "cursos_facul.html",
         cursos=resultados,
+        total=total,
+        total_ies=total_ies,
+        pagina=pagina,
+        ultima_pagina=ultima_pagina,
+        paginas=numeros_de_pagina(pagina, ultima_pagina),
+        filtros=filtros,
         relacionados=relacionados,
+        total_relacionados=total_relacionados,
         areas_relacionadas=areas_relacionadas,
         busca=busca,
         areas_sel=areas_sel,
@@ -537,11 +623,21 @@ def cadastro():
         senha = request.form.get("senha")
         confirmar_senha = request.form.get("confirmar_senha")
 
+        if not nome or not email or not senha:
+            flash("Preencha nome, e-mail e senha.", "erro")
+            return redirect(url_for("cadastro"))
+
         if senha != confirmar_senha:
-            return "As senhas não são iguais."
+            flash("As senhas não são iguais.", "erro")
+            return redirect(url_for("cadastro"))
+
+        if usuarioDAO.buscar_por_email(email):
+            flash("Já existe uma conta com esse e-mail. Entre com ela.", "erro")
+            return redirect(url_for("login"))
 
         usuarioDAO.cadastrar(nome, email, senha)
 
+        flash("Conta criada! Entre com seu e-mail e senha.", "ok")
         return redirect(url_for("login"))
 
     return render_template("auth.html", aba="cadastro")

@@ -46,10 +46,6 @@
     flex-wrap: wrap;
 }
 
-.material-card .btn-favorito {
-    align-self: flex-start;
-}
-
 /* ---------- movimento ---------- */
 
 .btn-favorito:hover {

@@ -76,7 +76,7 @@
                         </div>
                     </div>
                 </li>
-                <li><a class="nav-link{% if request.endpoint == 'squad_united' %} atual{% endif %}" href="{{ url_for('squad_united') }}">Parceria</a></li>
+                <li><a class="nav-link{% if request.endpoint in ('parcerias', 'squad_united') %} atual{% endif %}" href="{{ url_for('parcerias') }}">Parcerias</a></li>
                 <li><a class="nav-link{% if request.endpoint == 'sobre' %} atual{% endif %}" href="{{ url_for('sobre') }}">Sobre nós</a></li>
             </ul>
 
@@ -125,6 +125,17 @@
 </header>
 {% endif %}
 
+{# Avisos rápidos (login, cadastro, páginas que pedem conta). Somem sozinhos depois de alguns segundos. #}
+{% with avisos = get_flashed_messages(with_categories=true) %}
+{% if avisos %}
+<div class="avisos{% if not com_layout %} avisos-sem-nav{% endif %}" role="status">
+    {% for categoria, texto in avisos %}
+    <p class="aviso aviso-{{ categoria }}">{{ texto }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
 {% block conteudo %}
 {% endblock %}
 
@@ -162,7 +173,7 @@
             <div>
                 <h2>O projeto</h2>
                 <a href="{{ url_for('sobre') }}">Sobre nós</a>
-                <a href="{{ url_for('squad_united') }}">Parcerias</a>
+                <a href="{{ url_for('parcerias') }}">Parcerias</a>
                 {% if usuario_atual %}
                 <a href="{{ url_for('perfil') }}">Meu perfil</a>
                 {% else %}

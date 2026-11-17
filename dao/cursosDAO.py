@@ -62,7 +62,9 @@ class CursosDAO:
         estado=None,
         cidade=None,
         rede=None,
-        modalidade=None
+        modalidade=None,
+        pagina=None,
+        por_pagina=24
     ):
         query = Cursos.query
 
@@ -91,7 +93,18 @@ class CursosDAO:
         if cidade:
             query = query.filter(Cursos.NO_MUNICIPIO_CURSO == cidade)
 
-        return query.order_by(Cursos.NOME_CURSO, Cursos.ID_CURSO).all()
+        query = query.order_by(Cursos.NOME_CURSO, Cursos.ID_CURSO)
+
+        # Sem página: devolve tudo (usado na pesquisa e no teste vocacional).
+        if pagina is None:
+            return query.all()
+
+        # Com página: conta o total e pede ao banco só os cursos daquela página.
+        total = query.count()
+        total_ies = query.with_entities(Cursos.ID_IES).distinct().count()
+        inicio = (pagina - 1) * por_pagina
+        cursos = query.offset(inicio).limit(por_pagina).all()
+        return cursos, total, total_ies
     
     def buscar_por_id(self, id_curso):
         return Cursos.query.filter_by(ID_CURSO=id_curso).first()

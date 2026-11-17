@@ -432,26 +432,85 @@
     border-left: 4px solid var(--destaque-suave);
 }
 
-/* ---------- movimento ---------- */
+/* ---------- hover ---------- */
 
+/* o cartão sobe só um pouco */
 .sea-course-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 16px 30px rgba(15, 23, 42, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
 }
 
-.sea-btn-acessar:active,
-.sea-search-btn:active {
-    transform: scale(0.97);
+/* ---------- paginação:  ‹ 1 2 … 5 › ---------- */
+
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 2rem;
 }
 
-.tag {
-    transition: transform 0.2s ease;
+.paginacao-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-title);
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-.sea-course-card:hover .tag-area {
+a.paginacao-item:hover {
+    border-color: var(--destaque);
+    color: var(--destaque);
     transform: translateY(-2px);
 }
 
-.sea-filter-label:hover .sea-filter-btn {
-    transform: translateX(4px);
+.paginacao-atual {
+    background: var(--destaque);
+    border-color: var(--destaque);
+    color: #fff;
+}
+
+.paginacao-desligado {
+    opacity: 0.4;
+}
+
+.paginacao-pontos {
+    padding: 0 0.25rem;
+    color: var(--text-muted);
+}
+
+/* ao trocar de página a tela para no começo da lista, sem ficar atrás da navbar */
+#lista-cursos {
+    scroll-margin-top: 110px;
+}
+
+.sea-results-count a {
+    color: var(--destaque);
+    font-weight: 700;
+}
+
+/* ---------- celular: os filtros ficam em cima da lista ---------- */
+@media (max-width: 800px) {
+    .sea-main-layout {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.5rem;
+    }
+
+    .sea-sidebar {
+        width: 100%;
+    }
+
+    .sea-title {
+        font-size: 2.2rem;
+    }
 }

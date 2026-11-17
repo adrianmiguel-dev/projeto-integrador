@@ -2,135 +2,125 @@
 
 {% block head %}
 <title>{% if termo %}{{ termo }} - Pesquisa{% else %}Pesquisar conteúdo{% endif %} - SEA</title>
+{# Mesmos estilos das páginas de Materiais e de Cursos, para os cards ficarem iguais aos de lá #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/materiais.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/conteudo.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
 {% endblock %}
 
 {% block conteudo %}
-{% from "_favorito.html" import botao_favorito with context %}
+{% from "_cards.html" import card_material, card_curso with context %}
 
-<div class="pesquisa">
+<div class="sea-page pesquisa">
 
-    <section class="pesquisa-topo">
-        <h1>
-            {% if termo %}
-                Resultados para “{{ termo }}”
-            {% else %}
-                O que você quer estudar hoje?
-            {% endif %}
-        </h1>
+    <div class="sea-container">
 
-        <form class="pesquisa-form" action="{{ url_for('conteudo') }}" method="GET" role="search" data-busca>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <label for="pesquisa-campo" class="so-leitor">Pesquisar</label>
-            <input id="pesquisa-campo" type="search" name="q" value="{{ termo }}" placeholder="Matéria, assunto, curso ou faculdade" autocomplete="off" {% if not termo %}autofocus{% endif %}>
-            <button type="submit" class="botao botao-cheio">
-                <span class="pesquisa-carregando" aria-hidden="true"></span>
-                Pesquisar
-            </button>
-        </form>
+        <div class="sea-hero">
 
-        {% if termo %}
-        <p class="pesquisa-resumo">
-            {{ materiais|length }} {{ 'material' if materiais|length == 1 else 'materiais' }}
-            e {{ total_cursos }} {{ 'curso' if total_cursos == 1 else 'cursos' }} encontrados.
-        </p>
-        {% endif %}
-    </section>
-
-    {% if not termo %}
-
-        <section class="pesquisa-vazia">
-            <p>Digite um termo acima ou comece por uma matéria:</p>
-            <div class="pesquisa-chips">
-                {% for materia in materias %}
-                <a href="{{ url_for('conteudo', q=materia) }}">{{ materia }}</a>
-                {% endfor %}
-            </div>
-        </section>
-
-    {% else %}
-
-        <section class="pesquisa-bloco" aria-labelledby="titulo-materiais">
-            <div class="pesquisa-bloco-topo">
-                <h2 id="titulo-materiais">Materiais de estudo</h2>
-                <a href="{{ url_for('materiais', busca=termo) }}">Abrir em Materiais</a>
+            <div class="sea-hero-tag">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="2" width="16" height="20" rx="3" />
+                    <line x1="4" y1="17" x2="20" y2="17" />
+                    <path d="M9 2v10l3-3 3 3V2" />
+                </svg>
+                BIBLIOTECA SEA
             </div>
 
-            {% if materiais %}
-            <div class="pesquisa-grade">
-                {% for material in materiais %}
-                <article class="resultado">
-                    <div class="resultado-topo">
-                        <a href="{{ url_for('materiais', macromateria=material.macromateria) }}" class="resultado-etiqueta">{{ material.macromateria }}</a>
-                        {% if material.modalidade %}
-                        <span class="resultado-detalhe">{{ material.modalidade }}</span>
-                        {% endif %}
-                    </div>
-                    <h3>{{ material.material }}</h3>
-                    <div class="resultado-pe">
-                        <a href="{{ material.url }}" target="_blank" rel="noopener noreferrer" class="resultado-link">Acessar material</a>
-                        {{ botao_favorito("material", material.ID_MATERIAL, material.ID_MATERIAL in favoritos_material) }}
-                    </div>
-                </article>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="pesquisa-nada">
-                <p>Nenhum material encontrado para “{{ termo }}”.</p>
-                <a href="{{ url_for('materiais') }}">Ver todos os materiais</a>
-            </div>
-            {% endif %}
-        </section>
-
-        <section class="pesquisa-bloco" aria-labelledby="titulo-cursos">
-            <div class="pesquisa-bloco-topo">
-                <h2 id="titulo-cursos">Cursos e universidades</h2>
-                {% if total_cursos > cursos|length %}
-                <a href="{{ url_for('c_f', busca=termo) }}">Ver todos os {{ total_cursos }} cursos</a>
+            <h1 class="sea-title">
+                {% if termo %}Resultados para “{{ termo }}”{% else %}Pesquisar conteúdo{% endif %}
+            </h1>
+            <p class="sea-subtitle">
+                {% if termo %}
+                    {{ materiais|length }} {{ 'material' if materiais|length == 1 else 'materiais' }}
+                    e {{ total_cursos }} {{ 'curso' if total_cursos == 1 else 'cursos' }} encontrados.
+                {% else %}
+                    Procure materiais de estudo, cursos e faculdades de uma vez só.
                 {% endif %}
-            </div>
+            </p>
 
-            {% if cursos %}
-            <div class="pesquisa-grade">
-                {% for curso in cursos %}
-                <article class="resultado">
-                    <div class="resultado-topo">
-                        <span class="resultado-etiqueta">{{ curso.AREA_CURSO }}</span>
-                        <span class="resultado-detalhe">{{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
-                    </div>
-                    <h3>{{ curso.NOME_CURSO }}</h3>
-                    <p class="resultado-ies"><strong>{{ curso.ies.SG_IES }}</strong> {{ curso.ies.NOME_IES }}</p>
-                    <div class="resultado-pe">
-                        <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}" class="resultado-link">Ver detalhes</a>
-                        {{ botao_favorito("curso", curso.ID_CURSO, curso.ID_CURSO in favoritos_curso) }}
-                    </div>
-                </article>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="pesquisa-nada">
-                <p>Nenhum curso ou faculdade com “{{ termo }}” no nome.</p>
-                <a href="{{ url_for('c_f') }}">Ver todos os cursos</a>
-            </div>
-            {% endif %}
+            <form class="sea-search-row" action="{{ url_for('conteudo') }}" method="GET" role="search" data-busca>
+                <div class="sea-search">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                    </svg>
+                    <input type="text" name="q" value="{{ termo }}" placeholder="Matéria, assunto, curso ou faculdade" aria-label="Pesquisar" autocomplete="off" {% if not termo %}autofocus{% endif %}>
+                </div>
 
-            {% if areas_ligadas %}
-            <div class="pesquisa-areas">
-                <p>Áreas relacionadas a “{{ termo }}”:</p>
+                <button type="submit" class="sea-search-btn">
+                    <span class="pesquisa-carregando" aria-hidden="true"></span>
+                    Pesquisar
+                </button>
+            </form>
+        </div>
+
+        {% if not termo %}
+
+            <section class="pesquisa-vazia">
+                <p>Digite um termo acima ou comece por uma matéria:</p>
                 <div class="pesquisa-chips">
-                    {% for area in areas_ligadas %}
-                    <a href="{{ url_for('c_f', area=area) }}">{{ area }}</a>
+                    {% for materia in materias %}
+                    <a href="{{ url_for('conteudo', q=materia) }}">{{ materia }}</a>
                     {% endfor %}
                 </div>
-            </div>
-            {% endif %}
-        </section>
+            </section>
 
-    {% endif %}
+        {% else %}
+
+            <section class="pesquisa-bloco" aria-labelledby="titulo-materiais">
+                <div class="pesquisa-bloco-topo">
+                    <h2 class="sea-section-title" id="titulo-materiais">Materiais de estudo</h2>
+                    <a href="{{ url_for('materiais', busca=termo) }}">Abrir em Materiais</a>
+                </div>
+
+                {% if materiais %}
+                <div class="sea-results">
+                    {% for material in materiais %}
+                    {{ card_material(material, favoritos_material) }}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="pesquisa-nada">
+                    <p>Nenhum material encontrado para “{{ termo }}”.</p>
+                    <a href="{{ url_for('materiais') }}">Ver todos os materiais</a>
+                </div>
+                {% endif %}
+            </section>
+
+            <section class="pesquisa-bloco" aria-labelledby="titulo-cursos">
+                <div class="pesquisa-bloco-topo">
+                    <h2 class="sea-section-title" id="titulo-cursos">Cursos e universidades</h2>
+                    {% if total_cursos > cursos|length %}
+                    <a href="{{ url_for('c_f', busca=termo) }}">Ver todos os {{ total_cursos }} cursos</a>
+                    {% endif %}
+                </div>
+
+                {% if cursos %}
+                    {% for curso in cursos %}
+                    {{ card_curso(curso, favoritos_curso) }}
+                    {% endfor %}
+                {% else %}
+                <div class="pesquisa-nada">
+                    <p>Nenhum curso ou faculdade com “{{ termo }}” no nome.</p>
+                    <a href="{{ url_for('c_f') }}">Ver todos os cursos</a>
+                </div>
+                {% endif %}
+
+                {% if areas_ligadas %}
+                <div class="pesquisa-areas">
+                    <p>Áreas relacionadas a “{{ termo }}”:</p>
+                    <div class="pesquisa-chips">
+                        {% for area in areas_ligadas %}
+                        <a href="{{ url_for('c_f', area=area) }}">{{ area }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+
+        {% endif %}
+
+    </div>
 
 </div>
 

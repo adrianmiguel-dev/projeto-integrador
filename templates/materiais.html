@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block conteudo %}
-{% from "_favorito.html" import botao_favorito with context %}
+{% from "_cards.html" import card_material with context %}
 
 {% set lista_materias = ['Português', 'Matemática', 'Biologia', 'História', 'Artes', 'Literatura', 'Física', 'Química', 'Filosofia', 'Sociologia', 'Geografia'] %}
 
@@ -176,47 +176,7 @@
 
                         {% for material in materiais %}
 
-                            <article class="material-card">
-
-                                <div class="material-card-top">
-
-                                    <a href="{{ url_for('materiais', macromateria=material.macromateria) }}" class="material-subject"> {{ material.macromateria }}</a>
-
-                                    {% set mod = material.modalidade|default('', true)|trim|lower %}
-
-                                    {% if mod == "gratuito" %}
-
-                                        <span class="material-modality gratuito">Gratuito</span>
-
-                                    {% elif mod == "pago" %}
-
-                                        <span class="material-modality pago">Pago</span>
-
-                                    {% else %}
-
-                                        <span class="material-modality">{{ material.modalidade }}</span>
-
-                                    {% endif %}
-
-                                </div>
-
-
-                                <h3 class="material-title">{{ material.material }}</h3>
-
-                                <div class="favorito-acoes material-acoes">
-                                {{ botao_favorito("material", material.ID_MATERIAL, material.ID_MATERIAL in favoritos) }}
-
-                                <a href="{{ material.url }}" target="_blank" rel="noopener noreferrer" class="material-link">
-                                    Acessar material
-
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                                        <path d="M4 4a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-1 0V5.707L4.854 10.854a.5.5 0 0 1-.708-.708L9.293 5H4.5A.5.5 0 0 1 4 4z"/>
-                                        <path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-5a.5.5 0 0 0-1 0v5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5h5a.5.5 0 0 0 0-1h-5z"/>
-                                    </svg>
-                                </a>
-                                </div>
-
-                            </article>
+                            {{ card_material(material, favoritos) }}
 
                         {% endfor %}
 

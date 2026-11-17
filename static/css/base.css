@@ -35,7 +35,6 @@
 
 .botao-cheio:hover {
     background: var(--sea-marinho-claro);
-    transform: translateY(-1px);
 }
 
 .botao-contorno {
@@ -125,6 +124,7 @@ input:focus-visible {
 .topo.rolou .nav {
     max-width: min(980px, calc(100% - 140px));
     padding: 6px 12px 6px 20px;
+
 }
 
 .topo {
@@ -167,10 +167,11 @@ input:focus-visible {
 .nav-conta { animation-delay: 0.43s; }
 
 .topo.rolou .nav {
-    background: rgba(255, 255, 255, 0.94);
-    border-color: rgba(22, 38, 58, 0.08);
+    background: rgba(255, 255, 255, 0.52);
+    border-color: rgba(255, 255, 255, 0.6);
     box-shadow: 0 10px 30px rgba(22, 38, 58, 0.12);
-    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(12px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
 }
 
 .nav-marca {
@@ -188,11 +189,6 @@ input:focus-visible {
 .topo.rolou .nav-marca img {
     transform: scale(0.85);
 }
-
-.nav-marca:hover img {
-    transform: scale(1.08) rotate(-6deg);
-}
-
 .nav-painel {
     display: flex;
     align-items: center;
@@ -773,15 +769,9 @@ form.buscando button {
 }
 /* ---------- movimento (vale para o site todo) ---------- */
 
-/* Botões: sobem um pouco no hover e "afundam" no clique */
-.botao:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(22, 38, 58, 0.16);
-}
-
+/* Botões: só "afundam" de leve no clique */
 .botao:active {
-    transform: translateY(0) scale(0.97);
-    box-shadow: none;
+    transform: scale(0.97);
 }
 
 /* Lupa das barras de pesquisa */
@@ -794,24 +784,6 @@ form.buscando button {
 .botao_busca:hover svg {
     transform: scale(1.18) rotate(-8deg);
 }
-
-/* Itens dos menus: o ícone cresce e o texto anda um pouco */
-.nav-menu-icone {
-    transition: background 0.2s ease, color 0.2s ease, transform 0.25s ease;
-}
-
-.nav-menu-item:hover .nav-menu-icone {
-    transform: scale(1.1) rotate(-4deg);
-}
-
-.conta-link {
-    transition: background 0.18s ease, padding-left 0.18s ease;
-}
-
-.conta-link:hover {
-    padding-left: 0.9rem;
-}
-
 
 /* Entrada ao rolar: o base.js põe a classe "revelar" e troca por "visivel"
    quando o elemento aparece na tela */
@@ -826,6 +798,67 @@ form.buscando button {
     transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+
+/* ---------- avisos rápidos (mensagens flash) ---------- */
+
+.avisos {
+    position: fixed;
+    top: 96px;
+    left: 50%;
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(480px, calc(100% - 32px));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* login e cadastro não têm navbar */
+.avisos-sem-nav {
+    top: 20px;
+}
+
+/* aparece, fica alguns segundos e some sozinho */
+.aviso {
+    margin: 0;
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid #c9e4f7;
+    background: #fff;
+    color: var(--sea-marinho);
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(22, 38, 58, 0.16);
+    animation: aviso-passar 6s ease forwards;
+}
+
+.aviso-ok {
+    border-color: #abefc6;
+    background: #ecfdf3;
+    color: #067647;
+}
+
+.aviso-erro {
+    border-color: #fecdca;
+    background: #fef3f2;
+    color: #b42318;
+}
+
+@keyframes aviso-passar {
+    0% {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    8%, 85% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
 
 /* Quem pede "menos movimento" no sistema (no Windows: Configurações > Acessibilidade >
    Efeitos visuais > Efeitos de animação desligado) continua vendo as transições,

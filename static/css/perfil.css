@@ -862,31 +862,19 @@ button.stat-card {
     }
 }
 
-/* ---------- movimento ---------- */
+/* ---------- hover ---------- */
 
+/* sem movimento: só a cor muda */
 .perfil-atalho,
-.visao-chips a,
-.salvo-item {
-    transition: border-color 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
+.visao-chips a {
+    transition: border-color 0.18s ease;
 }
 
-.perfil-atalho:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
-}
-
+.perfil-atalho:hover,
 .visao-chips a:hover {
-    transform: translateY(-2px);
-}
-
-.salvo-item:hover {
-    transform: translateX(4px);
+    transform: none;
 }
 
 .visao-lista a {
-    transition: color 0.18s ease, padding-left 0.18s ease;
-}
-
-.visao-lista a:hover {
-    padding-left: 0.35rem;
+    transition: color 0.18s ease;
 }

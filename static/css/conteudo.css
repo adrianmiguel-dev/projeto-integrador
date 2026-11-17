@@ -1,63 +1,8 @@
-/* Página de pesquisa (Conteúdo): resultados de materiais e de cursos. */
+/* Página de pesquisa (Conteúdo). O cabeçalho e os cards vêm de materiais.css e
+   cursos_facul.css; aqui fica só o que é próprio desta página. */
 
-.pesquisa {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 2.5rem 16px 1rem;
-    color: #16263a;
-}
-
-.so-leitor {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-}
-
-.pesquisa-topo h1 {
-    margin: 0 0 1.5rem;
-    font-size: clamp(1.9rem, 4vw, 2.8rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+.pesquisa .sea-title {
     overflow-wrap: anywhere;
-}
-
-.pesquisa-form {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    max-width: 720px;
-    padding: 6px 6px 6px 18px;
-    background: #fff;
-    border: 1.5px solid #dbe5ef;
-    border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(22, 38, 58, 0.08);
-}
-
-.pesquisa-form:focus-within {
-    border-color: #1f6fa8;
-}
-
-.pesquisa-form > svg {
-    flex-shrink: 0;
-    color: #55657a;
-}
-
-.pesquisa-form input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: none;
-    font-family: inherit;
-    font-size: 1rem;
-    color: #16263a;
-}
-
-.pesquisa-form input::-webkit-search-cancel-button {
-    cursor: pointer;
 }
 
 /* Enquanto a próxima página carrega, o botão mostra um círculo girando */
@@ -65,13 +10,13 @@
     display: none;
     width: 14px;
     height: 14px;
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    border-top-color: #fff;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    border-top-color: currentColor;
     border-radius: 50%;
     animation: girar 0.7s linear infinite;
 }
 
-.pesquisa-form.buscando .pesquisa-carregando {
+form.buscando .pesquisa-carregando {
     display: inline-block;
 }
 
@@ -81,47 +26,8 @@
     }
 }
 
-.pesquisa-resumo {
-    margin: 1rem 0 0 0.5rem;
-    color: #55657a;
-}
-
-.pesquisa-vazia,
-.pesquisa-areas {
-    margin-top: 2.5rem;
-}
-
-.pesquisa-vazia p,
-.pesquisa-areas p {
-    margin: 0 0 0.75rem;
-    color: #55657a;
-}
-
-.pesquisa-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.pesquisa-chips a {
-    padding: 0.5rem 1rem;
-    background: #fff;
-    border: 1px solid #dbe5ef;
-    border-radius: 999px;
-    color: #16263a;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.18s ease, border-color 0.18s ease;
-}
-
-.pesquisa-chips a:hover {
-    background: #e7f2fb;
-    border-color: #1f6fa8;
-}
-
 .pesquisa-bloco {
-    margin-top: 3rem;
+    margin-bottom: 3rem;
 }
 
 .pesquisa-bloco-topo {
@@ -131,165 +37,60 @@
     gap: 1rem;
     flex-wrap: wrap;
     margin-bottom: 1.25rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid #dbe5ef;
 }
 
-.pesquisa-bloco-topo h2 {
+.pesquisa-bloco-topo .sea-section-title {
     margin: 0;
-    font-size: 1.4rem;
-    font-weight: 800;
 }
 
-.pesquisa-bloco-topo a {
-    color: #1f6fa8;
+.pesquisa-bloco-topo a,
+.pesquisa-nada a {
+    color: var(--destaque);
     font-weight: 700;
     font-size: 0.92rem;
-    text-decoration: none;
 }
 
-.pesquisa-bloco-topo a:hover {
-    text-decoration: underline;
+.pesquisa-vazia p,
+.pesquisa-areas p {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
 }
 
-.pesquisa-grade {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1rem;
+.pesquisa-areas {
+    margin-top: 1.5rem;
 }
 
-.resultado {
+.pesquisa-chips {
     display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.25rem;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 18px;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.resultado:hover {
-    border-color: #c9d6e4;
-    box-shadow: 0 10px 24px rgba(22, 38, 58, 0.07);
-}
-
-.resultado-topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-.resultado-etiqueta {
-    padding: 0.25rem 0.7rem;
-    background: #e7f2fb;
+/* mesmas "pílulas" claras usadas nos filtros das outras páginas */
+.pesquisa-chips a {
+    padding: 0.5rem 1rem;
+    background: var(--destaque-suave);
     border-radius: 999px;
-    color: #16263a;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.resultado-detalhe {
-    flex-shrink: 0;
-    color: #55657a;
-    font-size: 0.8rem;
-}
-
-.resultado h3 {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.resultado-ies {
-    margin: 0;
-    color: #55657a;
-    font-size: 0.88rem;
-    line-height: 1.45;
-}
-
-.resultado-pe {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: auto;
-    padding-top: 0.5rem;
-}
-
-.resultado-link {
-    color: #1f6fa8;
-    font-weight: 700;
+    color: var(--destaque);
     font-size: 0.9rem;
+    font-weight: 700;
     text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease;
 }
 
-.resultado-link:hover {
-    text-decoration: underline;
+.pesquisa-chips a:hover {
+    background: var(--destaque);
+    color: #fff;
 }
 
 .pesquisa-nada {
     padding: 1.75rem;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px dashed #c9d6e4;
-    border-radius: 18px;
+    background: #fff;
+    border: 1px dashed var(--border-color);
+    border-radius: 1rem;
     text-align: center;
 }
 
 .pesquisa-nada p {
     margin: 0 0 0.5rem;
-}
-
-.pesquisa-nada a {
-    color: #1f6fa8;
-    font-weight: 700;
-}
-
-@media (max-width: 560px) {
-    .pesquisa-form {
-        padding-left: 14px;
-    }
-
-    .pesquisa-form > svg {
-        display: none;
-    }
-
-    .pesquisa-form .botao {
-        padding: 0.6rem 0.9rem;
-    }
-}
-/* ---------- movimento ---------- */
-
-.resultado {
-    transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.resultado:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 16px 28px rgba(22, 38, 58, 0.1);
-}
-
-.resultado-link::after {
-    content: "→";
-    display: inline-block;
-    margin-left: 0.35rem;
-    transition: transform 0.25s ease;
-}
-
-.resultado:hover .resultado-link::after {
-    transform: translateX(5px);
-}
-
-.pesquisa-chips a {
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-}
-
-.pesquisa-chips a:hover {
-    transform: translateY(-2px);
 }

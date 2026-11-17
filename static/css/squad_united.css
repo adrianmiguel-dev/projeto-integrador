@@ -175,3 +175,98 @@
 .squad-duas > div:last-child a {
     color: #fff;
 }
+
+
+/* ---------- link de volta e lista de parcerias ---------- */
+
+.squad-voltar {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    color: #1f6fa8;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.squad-voltar:hover {
+    text-decoration: underline;
+}
+
+.parcerias-topo h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.parcerias-topo p {
+    max-width: 60ch;
+    margin: 0 0 2rem;
+    color: #3d4f66;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+.parcerias-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.parceiro-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    color: #16263a;
+    text-decoration: none;
+    transition: border-color 0.18s ease;
+}
+
+.parceiro-card:hover {
+    border-color: #1f6fa8;
+}
+
+/* a logo aparece inteira, sem corte */
+.parceiro-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    border-radius: 16px;
+    background: #f1f6fb;
+}
+
+.parceiro-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.parceiro-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.parceiro-texto strong {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.parceiro-texto span {
+    color: #55657a;
+    line-height: 1.5;
+}
+
+.parceiro-texto em {
+    margin-top: 0.25rem;
+    color: #1f6fa8;
+    font-style: normal;
+    font-weight: 700;
+}

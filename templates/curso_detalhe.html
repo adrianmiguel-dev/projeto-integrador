@@ -118,6 +118,8 @@
             {% endif %}
         </section>
 
+        {# Endereço e mapa: só para quem está logado #}
+        {% if usuario_atual %}
         <section class="detalhe-onde">
             <div class="detalhe-endereco">
                 <p class="detalhe-eyebrow">Onde estudar</p>
@@ -144,6 +146,19 @@
                 referrerpolicy="no-referrer-when-downgrade"
                 allowfullscreen></iframe>
         </section>
+        {% else %}
+        <section class="detalhe-onde detalhe-onde-fechado">
+            <div>
+                <p class="detalhe-eyebrow">Onde estudar</p>
+                <h2 class="detalhe-faculdade">{{ ies.NOME_IES }}</h2>
+                <p class="detalhe-tipo">Entre na sua conta para ver o endereço da instituição e o mapa.</p>
+            </div>
+            <div class="detalhe-entrar">
+                <a href="{{ url_for('login', next=request.path) }}" class="botao botao-cheio">Entrar</a>
+                <a href="{{ url_for('cadastro') }}" class="botao botao-contorno">Criar conta</a>
+            </div>
+        </section>
+        {% endif %}
 
         <p class="detalhe-nota">Números do curso e dados da instituição: Censo da Educação Superior 2024 (INEP).</p>
 

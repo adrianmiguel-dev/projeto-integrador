@@ -286,3 +286,19 @@
 .detalhe-link-mapa:hover {
     transform: translateX(4px);
 }
+
+
+/* visitante: no lugar do endereço e do mapa, um convite para entrar */
+.detalhe-onde-fechado {
+    display: flex;
+    padding: 1.75rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.detalhe-entrar {
+    display: flex;
+    gap: 0.6rem;
+}
