@@ -220,6 +220,48 @@
     cursor: not-allowed;
 }
 
+/* Salvar no perfil: cor de destaque do site, para não competir com o botão escuro */
+.voc-button-salvar {
+    background: #5851ea;
+    color: #ffffff;
+}
+
+.voc-button-salvar:hover:not(:disabled) {
+    background: #4740d4;
+}
+
+.voc-button-salvar:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* o display do .voc-button venceria o atributo hidden */
+.voc-button[hidden],
+.voc-save-status[hidden] {
+    display: none;
+}
+
+.voc-save-status {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #c8efd9;
+    border-radius: 9px;
+    background: #f1fbf5;
+    color: #146c43;
+    font-size: 14px;
+}
+
+.voc-save-status a {
+    color: inherit;
+    font-weight: 700;
+}
+
+.voc-save-status.voc-save-erro {
+    border-color: #fecaca;
+    background: #fff7f7;
+    color: #a52828;
+}
+
 .voc-button-back {
     border-color: #d8dfeb;
     background: #ffffff;

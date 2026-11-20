@@ -1,55 +1,125 @@
-# S.E.A. — Sistema de Estudos Acadêmicos
+<div align="center">
+
+<img src="static/uploads/site/icon/sea_icon.png" alt="Logo do S.E.A." width="110">
+
+# S.E.A. – Sistema de Estudos Acadêmicos
+
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&pause=1200&color=1F6FA8&center=true&vCenter=true&width=560&lines=Cursos+e+faculdades+de+todo+o+Brasil;Dados+oficiais+do+Censo+da+Educa%C3%A7%C3%A3o+Superior;Teste+vocacional+e+compara%C3%A7%C3%A3o+de+cursos;Materiais+de+estudo+por+mat%C3%A9ria)](https://git.io/typing-svg)
+
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-banco-003B57?logo=sqlite&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
+
+</div>
+
+---
 
 ## Sobre o projeto
 
-O S.E.A. (Sistema de Estudos Acadêmicos) é uma aplicação web desenvolvida com o objetivo de auxiliar estudantes em sua trajetória acadêmica, principalmente aqueles que pretendem prestar provas, vestibulares ou ingressar em uma instituição de ensino superior.
+O S.E.A. é uma aplicação web que reúne, em um só lugar, **cursos superiores, instituições de ensino e materiais de estudo**. A ideia é ajudar quem está terminando o ensino médio, ou pensando em uma graduação, a pesquisar opções, comparar cursos e descobrir áreas que combinam com seus interesses.
 
-A proposta é reunir em um único lugar informações sobre faculdades, cursos, metodologias de estudo e diferentes recursos acadêmicos, facilitando a pesquisa e o planejamento dos estudantes.
+Os dados de cursos e instituições vêm dos **microdados do Censo da Educação Superior 2024 (INEP)**:
 
-## Objetivo
+| | |
+|---|---|
+| Cursos | **46.150** |
+| Instituições | **2.561** |
+| Materiais de estudo | lista própria, organizada por matéria |
 
-O projeto busca ajudar estudantes que ainda não conhecem as opções de faculdades e cursos disponíveis ou que procuram maneiras de organizar melhor seus estudos.
+<!--
+  DEMONSTRAÇÃO (opcional)
+  Grave GIFs curtos do site (ex.: com o ScreenToGif ou o Peek), salve na pasta docs/
+  e tire o comentário das linhas abaixo:
 
-A plataforma pretende disponibilizar recursos como resumos, mapas mentais, textos, perguntas e outros métodos de estudo, além de permitir a busca e filtragem de informações sobre cursos e instituições.
+<div align="center">
+  <img src="docs/busca.gif" alt="Busca de cursos com filtros" width="720">
+  <img src="docs/comparar.gif" alt="Comparação de cursos" width="720">
+</div>
+-->
 
 ## Funcionalidades
 
-Entre as principais funcionalidades planejadas estão:
+**Para todos os visitantes**
+- 🔎 Busca de cursos com filtros por área, grau, modalidade, rede, estado e cidade
+- 🎓 Página de cada curso, com vagas, inscritos, candidatos por vaga, matriculados, ingressantes e concluintes
+- 🏛️ Lista de instituições e página de cada uma, com os cursos separados por área
+- 🔁 "Outras instituições": quem mais oferece o mesmo curso
+- 📚 Materiais de estudo por matéria (Português, Matemática, Biologia, História e outras)
+- 📱 Páginas adaptadas para celular
 
-* Cadastro, login e logout de usuários;
-* Recuperação de senha;
-* Edição de informações pessoais;
-* Busca e filtros por cursos, faculdades, matérias e localização;
-* Informações sobre métodos de estudo;
-* Salvamento do histórico de utilização;
-* Perfil com informações e estatísticas do usuário.
+**Com conta criada**
+- ❤️ Salvar cursos e materiais nos favoritos
+- 🕘 Histórico dos cursos vistos por último
+- ⚖️ Comparar até três cursos lado a lado
+- 🧭 Teste vocacional, com o resultado salvo no perfil
+- 📍 Endereço e mapa da instituição
+- 👤 Perfil com foto, itens salvos e resultados do teste
 
-## Protótipo
+## Tecnologias
 
-O protótipo é organizado principalmente em quatro áreas:
+| Parte | Tecnologia |
+|---|---|
+| Servidor | Python + Flask |
+| Banco de dados | SQLite, acessado pelo Flask-SQLAlchemy |
+| Páginas | HTML (Jinja), CSS e JavaScript puro |
+| Senhas | hash com o Werkzeug (vem com o Flask) |
 
-**Página principal:** reúne a busca por matérias, cursos e tarefas, além de categorias e cursos em destaque.
+## Como rodar
 
-**Página de exploração:** permite encontrar e filtrar informações relacionadas a cursos e conteúdos.
+```bash
+# 1. ambiente virtual (opcional, mas recomendado)
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux / macOS
 
-**Página de perfil:** apresenta as informações do usuário e permite editar seus dados pessoais após o login.
+# 2. bibliotecas
+pip install -r requirements.txt
 
-**Página de login:** permite entrar ou criar uma conta e recuperar a senha.
+# 3. banco do site (contas, favoritos, histórico, materiais)
+python preparar_banco.py
 
-## Requisitos
+# 4. iniciar
+python app.py
+```
 
-O sistema tem como requisitos uma interface simples, prática e de fácil entendimento, além de responsividade, portabilidade, bom desempenho e segurança dos dados pessoais.
+Depois, abra **http://127.0.0.1:5000** no navegador.
 
-As funcionalidades consideradas essenciais são cadastro, login, logout, recuperação de senha e segurança. O histórico do usuário e a utilização dos métodos e ferramentas de estudo são considerados funcionalidades desejáveis.
+> O catálogo (`dados/catalogo_completo.db`) já vem no repositório. Para gerá-lo de novo a partir dos CSVs do INEP, use `python importar_dados.py` (veja `dados/LEIA-ME.md`).
 
-## Cronograma
+## Estrutura
 
-O desenvolvimento foi dividido em etapas. Inicialmente foram definidos o tema, a identidade visual e as aplicações que seriam utilizadas. Em seguida, foi realizado o planejamento do front-end e back-end e iniciado o desenvolvimento da aplicação e do banco de dados.
+```
+projeto-integrador/
+├── app.py               # rotas e regras de acesso
+├── utils.py             # cria o app e liga os bancos
+├── senhas.py            # hash e conferência das senhas
+├── teste_vocacional.py  # perguntas e cálculo do teste
+├── palavras_chave.py    # busca sem acento e por palavras parecidas
+├── preparar_banco.py    # cria/atualiza dados/app.db (migrações)
+├── importar_dados.py    # gera o catálogo a partir do INEP
+├── conexao/             # conexão com o banco
+├── modelo/              # tabelas (usuário, cursos, instituições...)
+├── dao/                 # consultas ao banco
+├── dados/               # bancos SQLite e CSVs
+├── templates/           # páginas HTML
+└── static/              # CSS, JavaScript e imagens
+```
 
-As etapas finais envolvem a implementação das funcionalidades, testes, correções e entrega do projeto.
+## Segurança
 
-## Projeto de Escrita Científica
+- Senhas guardadas como **hash**, nunca em texto puro
+- Favoritos, comparação e perfil protegidos no servidor: só funcionam com login
+- Cada usuário só altera a própria foto, com formato e tamanho conferidos
+- Redirecionamentos depois do login só aceitam páginas do próprio site
 
-O S.E.A. faz parte de um Projeto de Escrita Científica desenvolvido por **Adrian Miguel da Silva Evangelista, Guilherme Sylvestre e Guilherme de Sousa**.
+## Equipe
 
-A ideia é utilizar a tecnologia para facilitar o acesso a informações acadêmicas e métodos de estudo, ajudando estudantes a se prepararem para provas e vestibulares e a conhecerem melhor suas opções de ensino superior.
+Projeto de Escrita Científica desenvolvido por **Adrian Miguel da Silva Evangelista**, **Guilherme Sylvestre** e **Guilherme de Sousa**.
+
+## Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).

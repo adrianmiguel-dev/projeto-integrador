@@ -1,6 +1,7 @@
 from conexao.db_sqlite import db
 from modelo.ies import url_google_maps
 from urllib.parse import quote_plus
+import re
 
 class Cursos(db.Model):
     """Um curso (um registro por CO_CURSO do INEP). Gerada por importar_dados.py."""
@@ -26,6 +27,15 @@ class Cursos(db.Model):
     NOME_BUSCA = db.Column(db.Text, nullable=False)
 
     ies = db.relationship("Ies", back_populates="cursos", lazy="joined")
+
+    @property
+    def nome_exibicao(self):
+        """Nome sem o prefixo "Abi" que o INEP usa em Área Básica de Ingresso.
+
+        "Abi - Educação Física" vira "Educação Física"; o grau do curso já informa
+        que é área básica de ingresso. O nome original continua no banco e na busca.
+        """
+        return re.sub(r"^abi\s*-?\s*", "", self.NOME_CURSO, flags=re.IGNORECASE)
 
     @property
     def busca_mapa(self):

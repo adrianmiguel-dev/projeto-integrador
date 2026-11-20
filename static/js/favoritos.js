@@ -3,7 +3,8 @@
 
 document.addEventListener("click", function (evento) {
     const botao = evento.target.closest(".btn-favorito");
-    if (!botao) {
+    // sem botão, ou coração do visitante (é um link comum para o login)
+    if (!botao || botao.hasAttribute("data-entrar")) {
         return;
     }
 

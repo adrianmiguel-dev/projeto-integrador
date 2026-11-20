@@ -38,6 +38,18 @@ class Ies(db.Model):
     cursos = db.relationship("Cursos", back_populates="ies")
 
     @property
+    def sigla_exibicao(self):
+        """A sigla; se a instituição não tem (459 não têm), as iniciais do nome."""
+        if self.SG_IES:
+            return self.SG_IES
+        ignorar = {"de", "da", "do", "das", "dos", "e", "em", "a", "o"}
+        iniciais = ""
+        for palavra in self.NOME_IES.split():
+            if palavra.lower() not in ignorar and palavra[0].isalpha():
+                iniciais += palavra[0].upper()
+        return iniciais[:4]
+
+    @property
     def maps_url(self):
         consulta = self.ENDERECO_COMPLETO or f"{self.NOME_IES}, {self.NO_MUNICIPIO_IES} - {self.SG_UF_IES}"
         return url_google_maps(consulta)

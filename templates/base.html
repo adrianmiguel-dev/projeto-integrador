@@ -51,6 +51,12 @@
                                     </span>
                                     <span><strong>Cursos e faculdades</strong><small>Filtre por área, cidade, grau e modalidade.</small></span>
                                 </a>
+                                <a class="nav-menu-item" href="{{ url_for('instituicoes') }}">
+                                    <span class="nav-menu-icone">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M12 3 3 8h18z"/></svg>
+                                    </span>
+                                    <span><strong>Instituições</strong><small>Escolha a faculdade e veja os cursos dela.</small></span>
+                                </a>
                                 <a class="nav-menu-item" href="{{ url_for('teste_vocacional') }}">
                                     <span class="nav-menu-icone">
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
@@ -106,6 +112,10 @@
                             </div>
                             <a class="conta-link" href="{{ url_for('perfil') }}">Meu perfil</a>
                             <a class="conta-link" href="{{ url_for('perfil', aba='salvos') }}">Itens salvos</a>
+                            {# só aparece quando há cursos escolhidos; o comparar.js atualiza o número #}
+                            <a class="conta-link conta-comparar" href="{{ url_for('comparar') }}"{% if not comparando %} hidden{% endif %}>
+                                Comparar cursos <span class="conta-contador">{{ comparando|length }}</span>
+                            </a>
                             <a class="conta-link" href="{{ url_for('perfil', aba='configuracoes') }}">Configurações</a>
                             <a class="conta-link conta-sair" href="{{ url_for('logout') }}">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -151,24 +161,30 @@
 
         <div class="rodape-sobre">
             <img src="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}" alt="SEA" class="rodape-logo">
-            <p>Plataforma educacional que organiza e facilita o acesso à informação de faculdades e cursos de diversas áreas de estudo.</p>
+            <p>Cursos, faculdades e materiais de estudo em um só lugar. Pesquise e compare cursos de todo o Brasil, descubra a sua área no teste vocacional e estude por matéria.</p>
+            <a class="rodape-tudo" href="{{ url_for('inicio') }}#funcionalidades">Tudo o que o SEA oferece</a>
         </div>
 
         <nav class="rodape-links" aria-label="Rodapé">
             <div>
                 <h2>Explorar</h2>
                 <a href="{{ url_for('c_f') }}">Cursos e faculdades</a>
-                <a href="{{ url_for('materiais') }}">Materiais de estudo</a>
+                <a href="{{ url_for('instituicoes') }}">Instituições</a>
+                {# comparar e teste vocacional pedem conta: só aparecem para quem entrou #}
+                {% if usuario_atual %}
+                <a href="{{ url_for('comparar') }}">Comparar cursos</a>
                 <a href="{{ url_for('teste_vocacional') }}">Teste vocacional</a>
+                {% endif %}
                 <a href="{{ url_for('conteudo') }}">Pesquisar conteúdo</a>
             </div>
             <div>
-                <h2>Materiais por matéria</h2>
+                <h2>Estudar</h2>
+                <a href="{{ url_for('materiais') }}">Todos os materiais</a>
                 <a href="{{ url_for('materiais', macromateria='Português') }}">Português</a>
                 <a href="{{ url_for('materiais', macromateria='Matemática') }}">Matemática</a>
                 <a href="{{ url_for('materiais', macromateria='Biologia') }}">Biologia</a>
                 <a href="{{ url_for('materiais', macromateria='História') }}">História</a>
-                <a href="{{ url_for('inicio') }}#categorias">Todas as matérias</a>
+                <a href="{{ url_for('inicio') }}#categorias">Ver por matéria</a>
             </div>
             <div>
                 <h2>O projeto</h2>
@@ -176,6 +192,7 @@
                 <a href="{{ url_for('parcerias') }}">Parcerias</a>
                 {% if usuario_atual %}
                 <a href="{{ url_for('perfil') }}">Meu perfil</a>
+                <a href="{{ url_for('perfil', aba='salvos') }}">Itens salvos</a>
                 {% else %}
                 <a href="{{ url_for('login') }}">Entrar</a>
                 <a href="{{ url_for('cadastro') }}">Criar conta</a>
@@ -188,13 +205,24 @@
 
     <div class="rodape-fim">
         <div>
-            <p>© 2026 SEA, Sistemas de Estudos Acadêmicos. Projeto de Escrita Científica de Adrian Miguel da Silva Evangelista, Guilherme Sylvestre e Guilherme de Sousa.</p>
+            <p>© 2026 S.E.A. – Sistema de Estudos Acadêmicos. Projeto de Escrita Científica desenvolvido por <a href="{{ url_for('sobre') }}">Adrian Miguel da Silva Evangelista, Guilherme Sylvestre e Guilherme de Sousa</a>.</p>
             <p>Dados de cursos e instituições: Censo da Educação Superior 2024 (INEP).</p>
         </div>
     </div>
 </footer>
 
+{# seta sozinha; ao passar o mouse a seta sobe e aparece o texto (base.css / base.js) #}
+<button type="button" class="voltar-topo" id="voltar-topo" aria-label="Voltar ao topo da página">
+    <span class="voltar-topo-seta" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </span>
+    <span class="voltar-topo-texto" aria-hidden="true">Voltar ao topo</span>
+</button>
+
 <script src="{{ url_for('static', filename='js/base.js') }}"></script>
+{% if usuario_atual %}
+<script src="{{ url_for('static', filename='js/comparar.js') }}"></script>
+{% endif %}
 {% endif %}
 </body>
 

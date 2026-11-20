@@ -630,20 +630,30 @@ def _cursos_recomendados(area, cursos_dao, pontuacao_sub):
     Dentro de uma subárea, vêm primeiro os cursos mais ofertados no catálogo.
     Cada curso aparece uma vez (com uma instituição de exemplo).
     """
+    # O banco já devolve os cursos agrupados; não é preciso carregar a área inteira.
     grupos = {}
-    for curso in cursos_dao.buscar(area=area["nome"]):
-        chave = (curso.AREA_ESPECIFICA, curso.NOME_CURSO)
-        grupos.setdefault(chave, []).append(curso)
+    for sub, nome, quantidade in cursos_dao.resumo_por_area(area["nome"]):
+        grupos[(sub, nome)] = quantidade
 
     def prioridade(chave):
         sub, nome = chave
-        return (-pontuacao_sub.get(sub, 0), -len(grupos[chave]), nome)
+        return (-pontuacao_sub.get(sub, 0), -grupos[chave], nome)
 
     recomendados = []
-    for chave in sorted(grupos, key=prioridade)[:QTD_CURSOS]:
-        curso = grupos[chave][0]
+    instituicoes_usadas = set()
+    for sub, nome in sorted(grupos, key=prioridade)[:QTD_CURSOS]:
+        # Exemplo: a oferta mais procurada de uma instituição que ainda não apareceu,
+        # para os três cards não mostrarem sempre a mesma faculdade.
+        ofertas = cursos_dao.ofertas_do_curso(area["nome"], nome)
+        curso = ofertas[0]
+        for oferta in ofertas:
+            if oferta.ID_IES not in instituicoes_usadas:
+                curso = oferta
+                break
+        instituicoes_usadas.add(curso.ID_IES)
+
         recomendados.append({
-            "nome": curso.NOME_CURSO,
+            "nome": curso.nome_exibicao,
             "instituicao": curso.ies.NOME_IES,
             "cidade": curso.NO_MUNICIPIO_CURSO,
             "uf": curso.SG_UF_CURSO,

@@ -10,6 +10,7 @@
 {% endblock %}
 
 {% block conteudo %}
+{% from "_voltar.html" import voltar %}
 {% from "_cards.html" import card_material with context %}
 
 {% set lista_materias = ['Português', 'Matemática', 'Biologia', 'História', 'Artes', 'Literatura', 'Física', 'Química', 'Filosofia', 'Sociologia', 'Geografia'] %}
@@ -17,6 +18,8 @@
 <div class="sea-page">
 
     <div class="sea-container">
+
+        {{ voltar(url_for('inicio')) }}
 
         <div class="sea-hero">
 

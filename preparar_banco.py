@@ -19,7 +19,7 @@ USO (na pasta do projeto, com o site fechado):
     python preparar_banco.py --importar-usuarios caminho/do/usuarios.db   (copia as contas antigas)
     python preparar_banco.py --atualizar-materiais   (aplica mudanças de URL do materiais.csv)
 
-Rodar de novo é seguro. Só usa a biblioteca padrão do Python.
+Rodar de novo é seguro. Usa a biblioteca padrão do Python e, para as senhas, o Werkzeug (vem com o Flask).
 """
 
 import argparse
@@ -88,9 +88,22 @@ MIGRACAO_2 = """
 ALTER TABLE usuario ADD COLUMN FOTO TEXT;
 """
 
+MIGRACAO_3 = """
+-- Resultados do teste vocacional que o usuário salvou no perfil.
+-- AREAS guarda as 3 áreas do resultado em JSON: [{"id", "nome", "afinidade"}, ...]
+CREATE TABLE teste_vocacional (
+    ID_TESTE   INTEGER PRIMARY KEY AUTOINCREMENT,
+    ID_USER    INTEGER NOT NULL REFERENCES usuario (ID_USER) ON DELETE CASCADE,
+    AREAS      TEXT NOT NULL,
+    FEITO_EM   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX ix_teste_vocacional_user ON teste_vocacional (ID_USER);
+"""
+
 MIGRACOES = [
     ("v1: usuários, materiais, favoritos e histórico", MIGRACAO_1),
     ("v2: foto de perfil", MIGRACAO_2),
+    ("v3: resultados do teste vocacional", MIGRACAO_3),
 ]
 VERSAO_ESPERADA = len(MIGRACOES)
 
@@ -188,6 +201,24 @@ def importar_usuarios(con, caminho):
     return quantidade_lida, quantidade_nova
 
 
+def converter_senhas(con):
+    """Troca as senhas que ainda estão em texto puro pelo hash delas (ver senhas.py).
+    As contas continuam entrando com a mesma senha. Rodar de novo não muda nada."""
+    try:
+        from senhas import eh_hash, gerar_hash
+    except ImportError:
+        print("(aviso) Werkzeug não encontrado (ele vem com o Flask): senhas não convertidas")
+        return 0
+    contas = con.execute("SELECT ID_USER, SEN_USER FROM usuario").fetchall()
+    convertidas = 0
+    for id_user, senha in contas:
+        if senha and not eh_hash(senha):
+            con.execute("UPDATE usuario SET SEN_USER = ? WHERE ID_USER = ?", (gerar_hash(senha), id_user))
+            convertidas += 1
+    con.commit()
+    return convertidas
+
+
 def ler_materiais_csv(caminho):
     if not caminho.exists():
         print(f"(aviso) {caminho.name} não existe: nenhum material foi carregado")
@@ -251,8 +282,10 @@ def principal():
     if args.importar_usuarios:
         lidas, novas = importar_usuarios(con, args.importar_usuarios)
         print(f"  contas: {lidas} no arquivo antigo, {novas} copiadas, {lidas - novas} já existiam/ignoradas")
-        if novas:
-            print("  ATENÇÃO: as senhas foram copiadas como estavam (texto puro). O passo 2 do plano corrige isso.")
+
+    convertidas = converter_senhas(con)
+    if convertidas:
+        print(f"  senhas: {convertidas} conta(s) passaram a guardar o hash da senha")
 
     lidas, novas = carregar_materiais(con, args.atualizar_materiais)
     print(f"  materiais: {lidas} no materiais.csv, {novas} novos no banco")
@@ -263,7 +296,7 @@ def principal():
     if con.execute("PRAGMA foreign_key_check").fetchall():
         problemas.append("foreign_key_check encontrou ligações quebradas")
     resumo = {}
-    tabelas = ("usuario", "materiais", "favorito", "acesso")
+    tabelas = ("usuario", "materiais", "favorito", "acesso", "teste_vocacional")
     for tabela in tabelas:
         quantidade = con.execute(f"SELECT COUNT(*) FROM {tabela}" ).fetchone()[0]
         resumo[tabela] = quantidade

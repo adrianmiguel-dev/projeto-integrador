@@ -2,7 +2,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-filtros-cursos');
-    const campoBusca = document.querySelector('input[name="busca"]');
     const areaCheckboxes = document.querySelectorAll('input[name="area"]');
     // Isola o checkbox "Todas as áreas" (aquele que tem o value vazio "")
     const checkboxTodas = document.querySelector('input[name="area"][value=""]');
@@ -73,25 +72,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // 3. Filtra automaticamente. Escolher uma área é outro "modo" de
-            //    procurar, então o texto digitado é limpo para não se misturar.
+            // 3. Filtra automaticamente, mantendo o texto digitado e os outros filtros.
             if (deveFiltrar) {
-                if (campoBusca) campoBusca.value = '';
                 enviarFiltro();
             }
         });
-    });
-
-
-    /* ---------- PESQUISAR (botão ou Enter) ---------- */
-
-    // Quando há texto, a busca manda: as áreas marcadas na lateral são zeradas
-    // para não atrapalhar o resultado (ficam em "Todas as áreas").
-    // (form.submit() não dispara este evento, então não afeta o clique nas áreas.)
-    form.addEventListener('submit', () => {
-        if (campoBusca && campoBusca.value.trim() !== '') {
-            marcarTodasAsAreas();
-        }
     });
 
 

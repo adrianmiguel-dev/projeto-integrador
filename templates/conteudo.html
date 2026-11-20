@@ -11,10 +11,13 @@
 
 {% block conteudo %}
 {% from "_cards.html" import card_material, card_curso with context %}
+{% from "_voltar.html" import voltar %}
 
 <div class="sea-page pesquisa">
 
     <div class="sea-container">
+
+        {{ voltar(url_for('inicio')) }}
 
         <div class="sea-hero">
 
@@ -33,7 +36,7 @@
             <p class="sea-subtitle">
                 {% if termo %}
                     {{ materiais|length }} {{ 'material' if materiais|length == 1 else 'materiais' }}
-                    e {{ total_cursos }} {{ 'curso' if total_cursos == 1 else 'cursos' }} encontrados.
+                    e {{ total_cursos|milhar }} {{ 'curso' if total_cursos == 1 else 'cursos' }} encontrados.
                 {% else %}
                     Procure materiais de estudo, cursos e faculdades de uma vez só.
                 {% endif %}
@@ -91,7 +94,7 @@
                 <div class="pesquisa-bloco-topo">
                     <h2 class="sea-section-title" id="titulo-cursos">Cursos e universidades</h2>
                     {% if total_cursos > cursos|length %}
-                    <a href="{{ url_for('c_f', busca=termo) }}">Ver todos os {{ total_cursos }} cursos</a>
+                    <a href="{{ url_for('c_f', busca=termo) }}">Ver todos os {{ total_cursos|milhar }} cursos</a>
                     {% endif %}
                 </div>
 

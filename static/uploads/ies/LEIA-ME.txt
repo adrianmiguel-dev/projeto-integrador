@@ -1,0 +1,9 @@
+Logos das instituições
+
+Salve aqui a logo com o código da instituição (coluna ID_IES de dados/sites_ies.csv) como nome:
+    55.png   -> Universidade de São Paulo
+    2.svg    -> Universidade de Brasília
+
+Formatos aceitos: .png, .jpg, .jpeg, .webp, .svg
+Um arquivo aqui vale mais que o endereço da coluna LOGO_URL do CSV.
+Reinicie o site depois de colocar ou trocar uma logo.

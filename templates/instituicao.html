@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>{{ ies.NOME_IES }} - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/instituicoes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+{% from "_ies.html" import logo_ies with context %}
+{% from "_cards.html" import card_curso with context %}
+{% from "_paginacao.html" import paginacao %}
+{% from "_voltar.html" import voltar %}
+
+<div class="sea-page">
+    <div class="sea-container">
+
+        {{ voltar(url_for('instituicoes'), "ies-voltar") }}
+
+        <header class="ies-topo">
+            {{ logo_ies(ies, "ies-logo-grande") }}
+
+            <div class="ies-topo-texto">
+                <h1 class="ies-titulo">{{ ies.NOME_IES }}</h1>
+                <p class="ies-subtitulo">
+                    {% if ies.SG_IES %}<strong>{{ ies.SG_IES }}</strong> · {% endif %}{{ ies.NO_MUNICIPIO_IES }}/{{ ies.SG_UF_IES }}
+                </p>
+
+                <dl class="ies-ficha">
+                    <div><dt>Rede</dt><dd>{{ ies.TP_REDE }}</dd></div>
+                    <div><dt>Categoria</dt><dd>{{ ies.TP_CATEGORIA }}</dd></div>
+                    <div><dt>Tipo</dt><dd>{{ ies.TP_ORG_ACADEMICA }}</dd></div>
+                    <div><dt>Cursos no catálogo</dt><dd>{{ total_geral|milhar }}</dd></div>
+                </dl>
+
+                {% if extra.site %}
+                <div class="ies-links">
+                    <a href="{{ extra.site }}" target="_blank" rel="noopener noreferrer" class="botao botao-cheio">Site oficial</a>
+                </div>
+                {% endif %}
+
+                {# Endereço aberto para todos, como na página do curso #}
+                <p class="ies-endereco">
+                    {{ ies.ENDERECO_COMPLETO or (ies.NO_MUNICIPIO_IES ~ " - " ~ ies.SG_UF_IES) }}
+                    · <a href="{{ ies.maps_url }}" target="_blank" rel="noopener noreferrer">Ver no mapa</a>
+                </p>
+            </div>
+        </header>
+
+        {# Áreas: cada uma filtra a lista de cursos abaixo #}
+        <nav class="ies-areas" aria-label="Áreas dos cursos">
+            {# cada área mantém o texto e os outros filtros já escolhidos #}
+            {% set outros = {"busca": busca or None, "grau": request.args.get("grau") or None, "modalidade": request.args.get("modalidade") or None, "local": local} %}
+            <a href="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES, **outros) }}#lista-cursos" class="{% if not area_atual %}ativa{% endif %}">
+                Todas <span>{{ total_geral|milhar }}</span>
+            </a>
+            {% for area, quantidade in areas %}
+            <a href="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES, area=area, **outros) }}#lista-cursos" class="{% if area_atual == area %}ativa{% endif %}">
+                {{ area }} <span>{{ quantidade|milhar }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+
+        <form id="form-cursos-ies" class="ies-busca" action="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES) }}" method="GET" role="search">
+            {% if area_atual %}<input type="hidden" name="area" value="{{ area_atual }}">{% endif %}
+            <div class="sea-search">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                </svg>
+                <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar curso nesta instituição" aria-label="Buscar curso nesta instituição">
+            </div>
+
+            <select class="sea-select-filter" name="grau" aria-label="Grau acadêmico" data-enviar-ao-mudar>
+                <option value="">Grau acadêmico</option>
+                {% for grau in ["Bacharelado", "Licenciatura", "Tecnólogo", "Área básica de ingresso"] %}
+                <option value="{{ grau }}" {% if request.args.get('grau') == grau %}selected{% endif %}>{{ grau }}</option>
+                {% endfor %}
+            </select>
+
+            {# só aparece quando a instituição tem cursos em mais de uma cidade #}
+            {% if locais|length > 1 %}
+            <select class="sea-select-filter" name="local" aria-label="Cidade do curso" data-enviar-ao-mudar>
+                <option value="">Todas as cidades ({{ locais|length }})</option>
+                {% for uf, nome in locais %}
+                <option value="{{ uf }}/{{ nome }}" {% if local == uf ~ '/' ~ nome %}selected{% endif %}>{{ nome }}/{{ uf }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select class="sea-select-filter" name="modalidade" aria-label="Modalidade" data-enviar-ao-mudar>
+                <option value="">Modalidade</option>
+                <option value="Presencial" {% if request.args.get('modalidade') == 'Presencial' %}selected{% endif %}>Presencial</option>
+                <option value="EAD" {% if request.args.get('modalidade') == 'EAD' %}selected{% endif %}>EAD</option>
+            </select>
+
+            <button type="submit" class="sea-search-btn">Pesquisar</button>
+        </form>
+
+        <div class="ies-resultado" id="lista-cursos">
+            <p class="sea-results-count">
+                <strong>{{ total|milhar }}</strong> {% if total == 1 %}curso encontrado{% else %}cursos encontrados{% endif %}
+                {% if area_atual %}em {{ area_atual }}{% endif %}
+                {% if ultima_pagina > 1 %}· página {{ pagina }} de {{ ultima_pagina|milhar }}{% endif %}
+            </p>
+            {# só aparece com algum filtro ativo; volta para todos os cursos da instituição #}
+            {% if tem_filtro %}
+            <a class="ies-limpar" href="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES) }}#lista-cursos">Limpar filtros</a>
+            {% endif %}
+        </div>
+
+        {% for curso in cursos %}
+            {{ card_curso(curso, favoritos) }}
+        {% else %}
+            <p class="sea-results-empty">Nenhum curso desta instituição com esses filtros.</p>
+        {% endfor %}
+
+        {{ paginacao("instituicao_detalhe", pagina, ultima_pagina, paginas, filtros, "lista-cursos") }}
+
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/favoritos.js') }}"></script>
+{% endblock %}

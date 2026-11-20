@@ -1,6 +1,8 @@
 {# Cards de material e de curso, usados em Materiais, Cursos e na página de pesquisa.
    Uso: {% from "_cards.html" import card_material, card_curso with context %} #}
 {% from "_favorito.html" import botao_favorito with context %}
+{% from "_ies.html" import logo_ies with context %}
+{% from "_comparar.html" import botao_comparar with context %}
 
 {% macro card_material(material, favoritos) %}
 <article class="material-card">
@@ -37,10 +39,11 @@
 
 {% macro card_curso(curso, favoritos) %}
 <div class="sea-course-card">
-    <h2 class="course-title">{{ curso.NOME_CURSO }}</h2>
-    <p class="course-university">
-        <strong>{{ curso.ies.SG_IES }}</strong> · {{ curso.ies.NOME_IES }}
-    </p>
+    <h2 class="course-title">{{ curso.nome_exibicao }}</h2>
+    <a class="course-university" href="{{ url_for('instituicao_detalhe', id_ies=curso.ID_IES) }}">
+        {{ logo_ies(curso.ies, "ies-logo-mini") }}
+        <span>{% if curso.ies.SG_IES %}<strong>{{ curso.ies.SG_IES }}</strong> · {% endif %}{{ curso.ies.NOME_IES }}</span>
+    </a>
 
     <div class="course-tags">
         <span class="tag tag-area">{{ curso.AREA_CURSO|upper }}</span>
@@ -52,8 +55,10 @@
     </div>
 
     <div class="course-footer">
-        <span class="footer-info">{{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
+        {# cidade onde o curso é oferecido (pode ser diferente da sede da instituição) #}
+        <span class="footer-info">{{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}</span>
         <div class="favorito-acoes">
+            {{ botao_comparar(curso.ID_CURSO) }}
             {{ botao_favorito("curso", curso.ID_CURSO, curso.ID_CURSO in favoritos) }}
             <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}" class="sea-btn-acessar">Ver detalhes</a>
         </div>

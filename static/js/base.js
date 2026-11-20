@@ -5,11 +5,24 @@ const nav = topo.querySelector(".nav");
 const hamburguer = document.getElementById("nav-hamburguer");
 const menus = topo.querySelectorAll(".tem-menu");
 
+const botaoTopo = document.getElementById("voltar-topo");
+
 // ---------- aparência ao rolar ----------
 function aoRolar() {
     topo.classList.toggle("rolou", window.scrollY > 24);
     // na página inicial, a busca da navbar só aparece depois da busca grande sair da tela
     topo.classList.toggle("mostrar-busca", window.scrollY > 420);
+    // botão de voltar ao topo: aparece depois de rolar mais ou menos uma tela
+    const visivel = window.scrollY > 600;
+    // na primeira vez que aparece, mostra o texto por alguns segundos para a pessoa ver o que é
+    if (visivel && !botaoTopo.classList.contains("visivel") && !botaoTopo.dataset.jaMostrou) {
+        botaoTopo.dataset.jaMostrou = "sim";
+        botaoTopo.classList.add("aberto");
+        setTimeout(function () {
+            botaoTopo.classList.remove("aberto");
+        }, 2800);
+    }
+    botaoTopo.classList.toggle("visivel", visivel);
 }
 
 window.addEventListener("scroll", aoRolar, { passive: true });
@@ -164,3 +177,44 @@ if ("IntersectionObserver" in window) {
         observador.observe(bloco);
     });
 }
+
+
+// ---------- filtros que se aplicam sozinhos ----------
+// Um <select data-enviar-ao-mudar> envia o formulário dele assim que muda.
+document.querySelectorAll("select[data-enviar-ao-mudar]").forEach(function (campo) {
+    campo.addEventListener("change", function () {
+        campo.form.submit();
+    });
+});
+
+
+// ---------- voltar ao topo ----------
+botaoTopo.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+
+// ---------- links "Voltar" ----------
+// Se a pessoa veio de outra página do site, volta no histórico: assim a página
+// anterior reaparece com os filtros e a rolagem como estavam. Se abriu o link
+// direto (sem página anterior do site), o link segue para o endereço de reserva.
+document.querySelectorAll("a[data-voltar]").forEach(function (link) {
+    link.addEventListener("click", function (evento) {
+        let anterior = null;
+        try {
+            anterior = new URL(document.referrer);
+        } catch (erro) {
+            return;
+        }
+
+        const mesmoSite = anterior.origin === location.origin;
+        const outraPagina = anterior.href !== location.href;
+        // depois de entrar ou criar conta, voltar para o formulário não faz sentido
+        const telaDeConta = anterior.pathname === "/login" || anterior.pathname === "/cadastro";
+
+        if (mesmoSite && outraPagina && !telaDeConta && history.length > 1) {
+            evento.preventDefault();
+            history.back();
+        }
+    });
+});

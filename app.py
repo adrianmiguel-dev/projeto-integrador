@@ -7,6 +7,7 @@ from palavras_chave import areas_para_busca, corresponde, materias_para_busca
 from teste_vocacional import QUESTIONARIO, calcular_resultado
 from dao.favoritoDAO import FavoritoDAO
 from dao.acessoDAO import AcessoDAO
+from dao.testeVocacionalDAO import TesteVocacionalDAO
 import os
 import time
 
@@ -14,6 +15,7 @@ import time
 app, usuarioDAO, cursosDAO, materiaisDAO, iesDAO = estrutura()
 favoritoDAO = FavoritoDAO()
 acessoDAO = AcessoDAO()
+testeVocacionalDAO = TesteVocacionalDAO()
 
 # Endereço da plataforma do parceiro. Enquanto estiver vazio, o site não mostra
 # nenhum botão que leve para fora (assim não existe link errado).
@@ -72,10 +74,29 @@ def login_obrigatorio(rota):
     return protegida
 
 
+@app.template_filter("milhar")
+def milhar(numero):
+    """46150 -> "46.150". Nos templates: {{ total|milhar }}"""
+    return f"{numero:,}".replace(",", ".")
+
+
+@app.template_filter("decimal")
+def decimal(numero):
+    """44.0 -> "44,0"."""
+    return f"{numero:.1f}".replace(".", ",")
+
+
 @app.context_processor
 def dados_do_layout():
     """Disponível em todos os templates (a navbar usa para mostrar a conta)."""
-    return {"usuario_atual": usuario_logado(), "squad_united_url": SQUAD_UNITED_URL}
+    return {
+        "usuario_atual": usuario_logado(),
+        "squad_united_url": SQUAD_UNITED_URL,
+        # site e logo da instituição (dados/sites_ies.csv)
+        "extras_ies": iesDAO.extras_de,
+        # cursos escolhidos para comparar (marca os botões e o item do menu da conta)
+        "comparando": ids_comparando(),
+    }
 
 
 def extensao_da_imagem(dados):
@@ -118,15 +139,12 @@ def pesquisar(termo):
         if material.macromateria in materias_ligadas and material not in materiais:
             materiais.append(material)
 
-    cursos = []
-    for curso in cursosDAO.buscar():
-        if corresponde(termo, curso.NOME_CURSO, curso.ies.NOME_IES, curso.ies.SG_IES):
-            cursos.append(curso)
-    cursos.sort(key=lambda curso: not corresponde(termo, curso.NOME_CURSO))
+    # os cursos são filtrados pelo banco, que devolve só os primeiros e o total
+    cursos, total_cursos, _ = cursosDAO.buscar(busca=termo, pagina=1, por_pagina=LIMITE_CURSOS_PESQUISA)
 
     areas_ligadas = areas_para_busca(termo, cursosDAO.listar_areas())
 
-    return materiais, cursos, areas_ligadas
+    return materiais, cursos, total_cursos, areas_ligadas
 
 
 def numeros_de_pagina(atual, ultima):
@@ -147,6 +165,14 @@ def ids_favoritos(tipo):
     if not id_user:
         return set()
     return favoritoDAO.ids_do_usuario(id_user, tipo)
+
+
+def ids_comparando():
+    """Cursos escolhidos para comparar. Ficam na sessão de quem está logado
+    e somem ao sair da conta (o logout limpa a sessão)."""
+    if not session.get("usuario_id"):
+        return []
+    return session.get("comparar", [])
 
 
 def data_brasileira(texto):
@@ -180,7 +206,8 @@ def login():
 
         proximo = destino_seguro(request.form.get("next"))
 
-        if usuario and usuario.SEN_USER == senha:
+        # a senha é conferida pelo hash (ver senhas.py)
+        if usuario and usuarioDAO.conferir_senha(usuario, senha):
             session["usuario_id"] = usuario.ID_USER
             primeiro_nome = usuario.NOME_USER.split()[0]
             flash("Boas-vindas, " + primeiro_nome + "!", "ok")
@@ -236,6 +263,11 @@ def perfil():
         contagem[curso.AREA_CURSO] = contagem.get(curso.AREA_CURSO, 0) + 1
     areas_de_interesse = sorted(contagem.items(), key=lambda par: (-par[1], par[0]))
 
+    # Resultados do teste vocacional salvos no perfil (o mais novo primeiro)
+    testes = testeVocacionalDAO.listar(usuario.ID_USER, 6)
+    for teste in testes:
+        teste["data"] = data_brasileira(teste["feito_em"])
+
     return render_template(
         "perfil_user.html",
         usuario=usuario,
@@ -244,6 +276,8 @@ def perfil():
         salvos_recentes=salvos_recentes,
         cursos_vistos=cursos_vistos,
         areas_de_interesse=areas_de_interesse,
+        testes=testes,
+        total_testes=testeVocacionalDAO.contar(usuario.ID_USER),
         membro_desde=data_brasileira(usuario.CRIADO_EM),
         aba=request.args.get("aba") or "visao",
         erro_excluir=request.args.get("erro") == "senha",
@@ -324,7 +358,7 @@ def excluir_conta():
     usuario = usuario_logado()
 
     # a senha confirma que é mesmo o dono da conta pedindo a exclusão
-    if request.form.get("senha") != usuario.SEN_USER:
+    if not usuarioDAO.conferir_senha(usuario, request.form.get("senha")):
         return redirect(url_for("perfil", aba="configuracoes", erro="senha"))
 
     apagar_foto(usuario.FOTO)
@@ -367,16 +401,17 @@ def conteudo():
 
     materiais = []
     cursos = []
+    total_cursos = 0
     areas_ligadas = []
     if termo:
-        materiais, cursos, areas_ligadas = pesquisar(termo)
+        materiais, cursos, total_cursos, areas_ligadas = pesquisar(termo)
 
     return render_template(
         "conteudo.html",
         termo=termo,
         materiais=materiais,
-        cursos=cursos[:LIMITE_CURSOS_PESQUISA],
-        total_cursos=len(cursos),
+        cursos=cursos,
+        total_cursos=total_cursos,
         areas_ligadas=areas_ligadas,
         materias=materiaisDAO.listar_materias(),
         favoritos_curso=ids_favoritos("curso"),
@@ -405,11 +440,13 @@ def materiais():
     if request.args.get("todas_materias"):
         macromaterias = []
 
+    # Todos os filtros valem juntos: o texto procura só dentro das matérias e da
+    # modalidade escolhidas.
     if busca:
 
         todos = materiaisDAO.buscar(
             busca=None,
-            macromateria=[],
+            macromateria=macromaterias,
             modalidade=modalidade
         )
 
@@ -428,7 +465,7 @@ def materiais():
             if m.macromateria in materias_da_busca and id(m) not in ja_listados
         ]
 
-        macros_sel = []
+        macros_sel = macromaterias
 
     else:
         resultados = materiaisDAO.buscar(
@@ -468,89 +505,44 @@ def c_f():
     pagina = request.args.get("pagina", "1")
     pagina = int(pagina) if pagina.isdigit() and int(pagina) >= 1 else 1
 
-    if busca:
-        # MODO BUSCA: o texto digitado manda. As áreas da lateral NÃO entram
-        # (elas só valem quando não há texto), para os dois não se misturarem.
-        # Localização/grau/rede continuam valendo como refinamento.
-        todos = cursosDAO.buscar(
-            busca=None,
-            area=[],
-            grau=grau,
-            estado=estado,
-            cidade=cidade,
-            rede=rede,
-            modalidade=modalidade,
-        )
+    # Todos os filtros valem juntos: texto, áreas, localização, grau, rede e modalidade.
+    areas_do_filtro = areas
 
-        # 1) Resultados da busca: o texto aparece no nome do curso ou da
-        #    universidade (palavra inteira; "ti" não casa com Matemática).
-        resultados = [
-            c for c in todos
-            if corresponde(busca, c.NOME_CURSO, c.ies.NOME_IES, c.ies.SG_IES)
-        ]
-        # Quem tem o termo no nome do curso vem primeiro (ordem estável).
-        resultados.sort(key=lambda c: not corresponde(busca, c.NOME_CURSO))
+    refinos = {
+        "grau": grau,
+        "estado": estado,
+        "cidade": cidade,
+        "rede": rede,
+        "modalidade": modalidade,
+    }
 
-        # 2) Áreas relacionadas: cursos das áreas ligadas ao termo
-        #    (veja palavras_chave.py) que ainda não estão nos resultados.
-        areas_relacionadas = areas_para_busca(busca, lista_areas)
-        ja_listados = {c.ID_CURSO for c in resultados}
-        relacionados = [
-            c for c in todos
-            if c.AREA_CURSO in areas_relacionadas and c.ID_CURSO not in ja_listados
-        ]
+    # O banco filtra (inclusive pelo texto) e devolve só os cursos da página pedida.
+    resultados, total, total_ies = cursosDAO.buscar(
+        busca=busca, area=areas_do_filtro, pagina=pagina, por_pagina=CURSOS_POR_PAGINA, **refinos
+    )
+    ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
 
-        areas_sel = []
-
-        # A busca por palavra é feita no Python, então a lista é fatiada aqui.
-        total = len(resultados)
-        total_ies = len({c.ID_IES for c in resultados})
-        ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
-        pagina = min(pagina, ultima_pagina)
-        inicio = (pagina - 1) * CURSOS_POR_PAGINA
-        resultados = resultados[inicio:inicio + CURSOS_POR_PAGINA]
-
-        # Os relacionados são um complemento: só na última página e poucos de cada vez.
-        total_relacionados = len(relacionados)
-        if pagina == ultima_pagina:
-            relacionados = relacionados[:LIMITE_RELACIONADOS]
-        else:
-            relacionados = []
-
-    else:
-        # MODO ÁREAS: filtro pelos checkboxes da lateral. O banco devolve só a página pedida.
+    # pediu uma página depois da última: mostra a última
+    if pagina > ultima_pagina:
+        pagina = ultima_pagina
         resultados, total, total_ies = cursosDAO.buscar(
-            busca=None,
-            area=areas,
-            grau=grau,
-            estado=estado,
-            cidade=cidade,
-            rede=rede,
-            modalidade=modalidade,
-            pagina=pagina,
-            por_pagina=CURSOS_POR_PAGINA,
+            busca=busca, area=areas_do_filtro, pagina=pagina, por_pagina=CURSOS_POR_PAGINA, **refinos
         )
-        ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
 
-        # pediu uma página depois da última: mostra a última
-        if pagina > ultima_pagina:
-            pagina = ultima_pagina
-            resultados, total, total_ies = cursosDAO.buscar(
-                busca=None,
-                area=areas,
-                grau=grau,
-                estado=estado,
-                cidade=cidade,
-                rede=rede,
-                modalidade=modalidade,
-                pagina=pagina,
-                por_pagina=CURSOS_POR_PAGINA,
-            )
+    # Cursos relacionados: das áreas ligadas ao termo (veja palavras_chave.py) e que não
+    # estão no resultado. São um complemento: só na última página e poucos de cada vez.
+    relacionados = []
+    total_relacionados = 0
+    areas_relacionadas = []
+    # Só quando a pessoa não escolheu áreas: se escolheu, ela já disse onde quer procurar.
+    if busca and not areas:
+        areas_relacionadas = areas_para_busca(busca, lista_areas)
+    if areas_relacionadas and pagina == ultima_pagina:
+        relacionados, total_relacionados, _ = cursosDAO.buscar(
+            area=areas_relacionadas, fora_da_busca=busca, pagina=1, por_pagina=LIMITE_RELACIONADOS, **refinos
+        )
 
-        relacionados = []
-        total_relacionados = 0
-        areas_relacionadas = []
-        areas_sel = areas
+    areas_sel = areas_do_filtro
 
     # filtros atuais, para os links das páginas não perderem o que foi escolhido
     filtros = request.args.to_dict(flat=False)
@@ -576,6 +568,251 @@ def c_f():
         favoritos=ids_favoritos("curso"),
     )
 
+def numero_da_pagina():
+    """Página pedida no endereço (?pagina=3); qualquer coisa estranha vira 1."""
+    pagina = request.args.get("pagina", "1")
+    if pagina.isdigit() and int(pagina) >= 1:
+        return int(pagina)
+    return 1
+
+
+@app.route("/instituicoes")
+def instituicoes():
+    busca = (request.args.get("busca") or "").strip()
+    estado = request.args.get("estado") or None
+    rede = request.args.get("rede") or None
+    tipo = request.args.get("tipo") or None
+    pagina = numero_da_pagina()
+
+    # A cidade depende do estado: trocou de estado, a cidade antiga deixa de valer.
+    cidades = []
+    if estado:
+        cidades = iesDAO.listar_cidades_por_estado(estado)
+    cidade = request.args.get("cidade") or None
+    if cidade not in cidades:
+        cidade = None
+
+    filtros_ies = {"busca": busca, "estado": estado, "cidade": cidade, "rede": rede, "tipo": tipo}
+    lista, total = iesDAO.buscar(pagina=pagina, por_pagina=CURSOS_POR_PAGINA, **filtros_ies)
+    ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
+    if pagina > ultima_pagina:
+        pagina = ultima_pagina
+        lista, total = iesDAO.buscar(pagina=pagina, por_pagina=CURSOS_POR_PAGINA, **filtros_ies)
+
+    filtros = request.args.to_dict(flat=False)
+    filtros.pop("pagina", None)
+
+    return render_template(
+        "instituicoes.html",
+        instituicoes=lista,
+        total=total,
+        busca=busca,
+        estados=iesDAO.listar_estados(),
+        cidades=cidades,
+        cidade=cidade,
+        tipos=iesDAO.listar_tipos(),
+        pagina=pagina,
+        ultima_pagina=ultima_pagina,
+        paginas=numeros_de_pagina(pagina, ultima_pagina),
+        filtros=filtros,
+    )
+
+
+@app.route("/instituicao/<int:id_ies>")
+def instituicao_detalhe(id_ies):
+    ies = iesDAO.buscar_por_id(id_ies)
+    if ies is None:
+        abort(404)
+
+    busca = (request.args.get("busca") or "").strip()
+    area = request.args.get("area") or None
+    grau = request.args.get("grau") or None
+    modalidade = request.args.get("modalidade") or None
+    pagina = numero_da_pagina()
+
+    # Cidade onde o curso é oferecido. Vem como "UF/Cidade" (ex.: "SP/Campinas"),
+    # porque há cidades com o mesmo nome em estados diferentes.
+    locais = cursosDAO.listar_locais_da_ies(id_ies)
+    local = request.args.get("local") or None
+    estado = None
+    cidade = None
+    if local and "/" in local:
+        estado, cidade = local.split("/", 1)
+        if (estado, cidade) not in locais:
+            local = None
+            estado = None
+            cidade = None
+
+    # Os cursos desta instituição, com os mesmos filtros da página de cursos.
+    filtros_curso = {
+        "busca": busca,
+        "area": area,
+        "grau": grau,
+        "modalidade": modalidade,
+        "estado": estado,
+        "cidade": cidade,
+        "id_ies": id_ies,
+    }
+    cursos, total, _ = cursosDAO.buscar(pagina=pagina, por_pagina=CURSOS_POR_PAGINA, **filtros_curso)
+    ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
+    if pagina > ultima_pagina:
+        pagina = ultima_pagina
+        cursos, total, _ = cursosDAO.buscar(pagina=pagina, por_pagina=CURSOS_POR_PAGINA, **filtros_curso)
+
+    # números de cada área com os mesmos filtros da lista (cidade, texto, grau, modalidade)
+    areas = cursosDAO.contar_por_area(
+        id_ies=id_ies, busca=busca, grau=grau, modalidade=modalidade, estado=estado, cidade=cidade
+    )
+    total_geral = 0
+    nomes_das_areas = []
+    for nome_area, quantidade in areas:
+        total_geral = total_geral + quantidade
+        nomes_das_areas.append(nome_area)
+    # a área escolhida continua aparecendo (com 0) mesmo sem cursos nos outros filtros
+    if area and area not in nomes_das_areas:
+        areas.append((area, 0))
+        areas.sort()
+
+    tem_filtro = bool(busca or area or grau or modalidade or local)
+
+    filtros = request.args.to_dict(flat=False)
+    filtros.pop("pagina", None)
+    filtros["id_ies"] = id_ies
+
+    return render_template(
+        "instituicao.html",
+        ies=ies,
+        extra=iesDAO.extras_de(id_ies),
+        cursos=cursos,
+        total=total,
+        total_geral=total_geral,
+        areas=areas,
+        area_atual=area,
+        locais=locais,
+        local=local,
+        busca=busca,
+        tem_filtro=tem_filtro,
+        pagina=pagina,
+        ultima_pagina=ultima_pagina,
+        paginas=numeros_de_pagina(pagina, ultima_pagina),
+        filtros=filtros,
+        favoritos=ids_favoritos("curso"),
+    )
+
+
+MAXIMO_COMPARAR = 3
+
+
+def ids_para_comparar(texto):
+    """"2860,148,7497" -> [2860, 148, 7497]. Ignora o que não é número e repetidos; no máximo 3."""
+    ids = []
+    for parte in (texto or "").split(","):
+        parte = parte.strip()
+        if parte.isdigit() and int(parte) not in ids:
+            ids.append(int(parte))
+    return ids[:MAXIMO_COMPARAR]
+
+
+def maior_de_cada_linha(colunas, campos):
+    """Para cada campo numérico, o maior valor entre os cursos (para destacar na tabela)."""
+    maiores = {}
+    for campo in campos:
+        valores = [coluna[campo] for coluna in colunas if coluna[campo] is not None]
+        if len(colunas) > 1 and valores:
+            maiores[campo] = max(valores)
+    return maiores
+
+
+@app.route("/comparar")
+@login_obrigatorio
+def comparar():
+    # Um link com ?cursos=1,2,3 (ex.: enviado por um colega) vira a comparação atual.
+    if request.args.get("cursos"):
+        pedidos = ids_para_comparar(request.args.get("cursos"))
+        existentes = []
+        for curso in cursosDAO.buscar_por_ids(pedidos):
+            existentes.append(curso.ID_CURSO)
+        escolhidos = []
+        for id_curso in pedidos:  # mantém a ordem do link
+            if id_curso in existentes:
+                escolhidos.append(id_curso)
+        session["comparar"] = escolhidos
+        return redirect(url_for("comparar"))
+
+    ids = ids_comparando()
+
+    # o banco devolve em ordem alfabética; aqui volta para a ordem em que a pessoa escolheu
+    por_id = {}
+    for curso in cursosDAO.buscar_por_ids(ids):
+        por_id[curso.ID_CURSO] = curso
+
+    colunas = []
+    for id_curso in ids:
+        if id_curso not in por_id:
+            continue
+        curso = por_id[id_curso]
+        candidatos_por_vaga = None
+        if curso.QT_VAGAS:
+            candidatos_por_vaga = round(curso.QT_INSCRITOS / curso.QT_VAGAS, 1)
+        colunas.append({
+            "curso": curso,
+            "vagas": curso.QT_VAGAS,
+            "inscritos": curso.QT_INSCRITOS,
+            "candidatos_por_vaga": candidatos_por_vaga,
+            "matriculados": curso.QT_MATRICULADOS,
+            "ingressantes": curso.QT_INGRESSANTES,
+            "concluintes": curso.QT_CONCLUINTES,
+        })
+
+    numeros = ["vagas", "inscritos", "candidatos_por_vaga", "matriculados", "ingressantes", "concluintes"]
+
+    tem_ead = False
+    for coluna in colunas:
+        if coluna["curso"].MODALIDADE == "EAD":
+            tem_ead = True
+
+    return render_template(
+        "comparar.html",
+        colunas=colunas,
+        maiores=maior_de_cada_linha(colunas, numeros),
+        tem_ead=tem_ead,
+        maximo=MAXIMO_COMPARAR,
+    )
+
+
+@app.route("/comparar/alternar", methods=["POST"])
+@login_obrigatorio
+def alternar_comparar():
+    """Põe ou tira um curso da comparação (chamado pelo static/js/comparar.js)."""
+    dados = request.get_json(silent=True) or {}
+    id_curso = dados.get("id")
+    if not isinstance(id_curso, int) or isinstance(id_curso, bool):
+        return {"erro": "Pedido inválido."}, 400
+    if cursosDAO.buscar_por_id(id_curso) is None:
+        return {"erro": "Este curso não existe mais."}, 404
+
+    ids = list(ids_comparando())
+    if id_curso in ids:
+        ids.remove(id_curso)
+        comparando = False
+    elif len(ids) >= MAXIMO_COMPARAR:
+        # não troca sozinho: a pessoa escolhe qual tirar
+        return {"cheio": True, "comparando": False, "total": len(ids)}
+    else:
+        ids.append(id_curso)
+        comparando = True
+
+    session["comparar"] = ids
+    return {"comparando": comparando, "total": len(ids)}
+
+
+@app.route("/comparar/limpar", methods=["POST"])
+@login_obrigatorio
+def limpar_comparar():
+    session["comparar"] = []
+    return redirect(url_for("comparar"))
+
+
 @app.route("/curso/<int:id_curso>")
 def curso_detalhe(id_curso):
     curso = cursosDAO.buscar_por_id(id_curso)
@@ -587,7 +824,57 @@ def curso_detalhe(id_curso):
     if usuario_logado() is not None:
         acessoDAO.registrar(session["usuario_id"], "curso", id_curso)
 
-    return render_template("curso_detalhe.html", curso=curso, favoritos=ids_favoritos("curso"))
+    # Números dos dois atalhos da página: em quantas outras instituições existe um curso
+    # com o mesmo nome e quantos cursos esta instituição tem.
+    _lista, outras_ies = cursosDAO.instituicoes_do_curso(curso.NOME_CURSO, curso.ID_IES, por_pagina=1)
+    cursos_da_ies = 0
+    for _area, quantidade in cursosDAO.contar_por_area(id_ies=curso.ID_IES):
+        cursos_da_ies = cursos_da_ies + quantidade
+
+    return render_template(
+        "curso_detalhe.html",
+        curso=curso,
+        outras_ies=outras_ies,
+        cursos_da_ies=cursos_da_ies,
+        favoritos=ids_favoritos("curso"),
+    )
+
+
+@app.route("/curso/<int:id_curso>/outras-instituicoes")
+def outras_instituicoes(id_curso):
+    """O mesmo curso (nome exato) em outras instituições: uma linha por instituição."""
+    curso = cursosDAO.buscar_por_id(id_curso)
+    if curso is None:
+        abort(404)
+
+    pagina = numero_da_pagina()
+    lista, total = cursosDAO.instituicoes_do_curso(curso.NOME_CURSO, curso.ID_IES, pagina, CURSOS_POR_PAGINA)
+    ultima_pagina = max(1, -(-total // CURSOS_POR_PAGINA))
+    if pagina > ultima_pagina:
+        pagina = ultima_pagina
+        lista, total = cursosDAO.instituicoes_do_curso(curso.NOME_CURSO, curso.ID_IES, pagina, CURSOS_POR_PAGINA)
+
+    instituicoes = []
+    for ies, ofertas, cidades, estados, cidade, uf in lista:
+        # onde fica: "São Paulo/SP", "16 cidades (RJ)" ou "18 cidades em 4 estados"
+        if cidades == 1:
+            onde = cidade + "/" + uf
+        elif estados == 1:
+            onde = str(cidades) + " cidades (" + uf + ")"
+        else:
+            onde = str(cidades) + " cidades em " + str(estados) + " estados"
+        instituicoes.append({"ies": ies, "ofertas": ofertas, "onde": onde})
+
+    return render_template(
+        "outras_instituicoes.html",
+        curso=curso,
+        instituicoes=instituicoes,
+        total=total,
+        pagina=pagina,
+        ultima_pagina=ultima_pagina,
+        paginas=numeros_de_pagina(pagina, ultima_pagina),
+        filtros={"id_curso": id_curso},
+    )
 
 @app.route("/teste-vocacional", methods=["GET"])
 @login_obrigatorio
@@ -610,7 +897,24 @@ def resultado_teste_vocacional():
     for area in resultado["areas"]:
         area["url_cursos"] = url_for("c_f", area=area["nome"])
 
+    # guarda o último resultado na sessão: o botão "Salvar no perfil" salva este,
+    # calculado aqui no servidor (assim ninguém salva um resultado inventado)
+    session["ultimo_teste"] = [
+        {"id": area["id"], "nome": area["nome"], "afinidade": area["afinidade_relativa"]}
+        for area in resultado["areas"]
+    ]
     return resultado
+
+
+@app.route("/teste-vocacional/salvar", methods=["POST"])
+@login_obrigatorio
+def salvar_teste_vocacional():
+    areas = session.pop("ultimo_teste", None)
+    if not areas:
+        return {"erro": "Faça o teste antes de salvar o resultado."}, 400
+
+    testeVocacionalDAO.salvar(session["usuario_id"], areas)
+    return {"salvo": True, "perfil": url_for("perfil", aba="teste")}
 
 
 @app.route("/cadastro", methods=["GET", "POST"])

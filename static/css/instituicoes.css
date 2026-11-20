@@ -1,0 +1,263 @@
+/* Páginas de instituições (lista e página de cada uma).
+   Usa as variáveis e os filtros de cursos_facul.css. */
+
+/* ---------- lista ---------- */
+
+.ies-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.ies-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 1rem;
+}
+
+.ies-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    color: var(--text-title);
+    text-decoration: none;
+    transition: border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.ies-card:hover {
+    border-color: var(--destaque);
+    box-shadow: var(--shadow-md);
+}
+
+.ies-card-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.ies-card-nome {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.ies-card-info {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.ies-card-cursos {
+    margin-top: 0.35rem;
+    color: var(--destaque);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* ---------- página da instituição ---------- */
+
+.ies-voltar {
+    display: inline-block;
+    margin: 1rem 0 1.5rem;
+    color: var(--destaque);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ies-voltar:hover {
+    text-decoration: underline;
+}
+
+.ies-topo {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.75rem;
+    padding: 2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.ies-topo-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.ies-titulo {
+    margin: 0 0 0.35rem;
+    color: var(--text-title);
+    font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.ies-subtitulo {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.ies-subtitulo strong {
+    color: var(--text-title);
+}
+
+.ies-ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 1.25rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.ies-ficha dt {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.ies-ficha dd {
+    margin: 0.15rem 0 0;
+    color: var(--text-title);
+    font-weight: 700;
+}
+
+.ies-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+.ies-endereco {
+    margin: 1.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.ies-endereco a {
+    color: var(--destaque);
+    font-weight: 700;
+}
+
+.ies-areas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0 1.25rem;
+}
+
+.ies-areas a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    color: var(--text-title);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.18s ease;
+}
+
+.ies-areas a:hover {
+    border-color: var(--destaque);
+}
+
+.ies-areas a span {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--bg-pill);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.ies-areas a.ativa {
+    background: var(--destaque);
+    border-color: var(--destaque);
+    color: #fff;
+}
+
+.ies-areas a.ativa span {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+
+.ies-busca {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.ies-busca .sea-search {
+    flex: 1;
+    min-width: 240px;
+}
+
+/* o botão só tem padding nas laterais: aqui ele precisa da altura do campo */
+.ies-busca .sea-search-btn {
+    align-self: stretch;
+    padding: 0.85rem 2rem;
+}
+
+@media (max-width: 700px) {
+    .ies-topo {
+        flex-direction: column;
+        padding: 1.5rem;
+    }
+
+    .ies-grade {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* no celular as áreas viram uma faixa que rola para o lado, em vez de ocupar a tela toda */
+@media (max-width: 700px) {
+    .ies-areas {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-right: -2rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .ies-areas a {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
+/* total de cursos e, ao lado, "Limpar filtros" (só com filtro ativo) */
+.ies-resultado {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.ies-resultado .sea-results-count {
+    margin-bottom: 0;
+}
+
+.ies-limpar {
+    color: var(--destaque);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ies-limpar:hover {
+    text-decoration: underline;
+}

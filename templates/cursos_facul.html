@@ -7,6 +7,7 @@
 {% endblock %}
 
 {% block conteudo %}
+{% from "_voltar.html" import voltar %}
 
 <!-- Pendente:
 - Adicionar mapa do google com a localização das universidades.
@@ -14,10 +15,13 @@
 -->
 
 {% from "_cards.html" import card_curso with context %}
+{% from "_paginacao.html" import paginacao %}
 
 <div class="sea-page">
 
     <div class="sea-container">
+
+        {{ voltar(url_for('inicio')) }}
 
         <div class="sea-hero">
 
@@ -151,11 +155,18 @@
                 <h2 class="sea-section-title">Resultados da busca</h2>
                 {% endif %}
 
-                <p class="sea-results-count" id="lista-cursos">
-                    <strong>{{ total }}</strong> {% if total == 1 %}curso encontrado{% else %}cursos encontrados{% endif %}
-                    em <strong>{{ total_ies }}</strong> {% if total_ies == 1 %}instituição{% else %}instituições{% endif %}
-                    {% if ultima_pagina > 1 %}· página {{ pagina }} de {{ ultima_pagina }}{% endif %}
-                </p>
+                <div class="sea-resultado">
+                    <p class="sea-results-count" id="lista-cursos">
+                        <strong>{{ total|milhar }}</strong> {% if total == 1 %}curso encontrado{% else %}cursos encontrados{% endif %}
+                        em <strong>{{ total_ies|milhar }}</strong> {% if total_ies == 1 %}instituição{% else %}instituições{% endif %}
+                        {% if ultima_pagina > 1 %}· página {{ pagina }} de {{ ultima_pagina|milhar }}{% endif %}
+                    </p>
+                    {# volta para todos os cursos: tira a busca, as áreas e os filtros de cima #}
+                    {% set args = request.args %}
+                    {% if busca or areas_sel or args.get('estado') or args.get('cidade') or args.get('grau') or args.get('modalidade') or args.get('rede') %}
+                    <a class="sea-limpar-tudo" href="{{ url_for('c_f') }}">Limpar todos os filtros</a>
+                    {% endif %}
+                </div>
 
                 {% for curso in cursos %}
                     {{ card_curso(curso, favoritos) }}
@@ -169,32 +180,7 @@
                     {% endif %}
                 {% endfor %}
 
-                {# Paginação:  ‹  1 2 … 5  ›  (os links levam os filtros atuais junto) #}
-                {% if ultima_pagina > 1 %}
-                <nav class="paginacao" aria-label="Páginas de resultados">
-                    {% if pagina > 1 %}
-                    <a class="paginacao-item" href="{{ url_for('c_f', pagina=pagina - 1, **filtros) }}#lista-cursos" aria-label="Página anterior">‹</a>
-                    {% else %}
-                    <span class="paginacao-item paginacao-desligado" aria-hidden="true">‹</span>
-                    {% endif %}
-
-                    {% for numero in paginas %}
-                        {% if numero is none %}
-                        <span class="paginacao-pontos">…</span>
-                        {% elif numero == pagina %}
-                        <span class="paginacao-item paginacao-atual" aria-current="page">{{ numero }}</span>
-                        {% else %}
-                        <a class="paginacao-item" href="{{ url_for('c_f', pagina=numero, **filtros) }}#lista-cursos">{{ numero }}</a>
-                        {% endif %}
-                    {% endfor %}
-
-                    {% if pagina < ultima_pagina %}
-                    <a class="paginacao-item" href="{{ url_for('c_f', pagina=pagina + 1, **filtros) }}#lista-cursos" aria-label="Próxima página">›</a>
-                    {% else %}
-                    <span class="paginacao-item paginacao-desligado" aria-hidden="true">›</span>
-                    {% endif %}
-                </nav>
-                {% endif %}
+                {{ paginacao("c_f", pagina, ultima_pagina, paginas, filtros, "lista-cursos") }}
 
 
                 {% if relacionados %}
@@ -206,7 +192,7 @@
                     </p>
 
                     <p class="sea-results-count">
-                        Mostrando <strong>{{ relacionados|length }}</strong> de <strong>{{ total_relacionados }}</strong> cursos.
+                        Mostrando <strong>{{ relacionados|length }}</strong> de <strong>{{ total_relacionados|milhar }}</strong> cursos.
                         Ver todos de:
                         {% for area in areas_relacionadas %}
                         <a href="{{ url_for('c_f', area=area) }}">{{ area }}</a>{% if not loop.last %} · {% endif %}

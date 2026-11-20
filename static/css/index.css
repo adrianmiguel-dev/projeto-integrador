@@ -323,66 +323,17 @@
 
 /* ---------- o que dá para fazer no site ---------- */
 
-.recursos,
 .areas {
     margin-top: 4.5rem;
 }
 
-.recursos-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
 
-.recurso-card {
-    display: flex;
-    flex-direction: column;
-    padding: 1.75rem;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 20px;
-    color: #16263a;
-    text-decoration: none;
-    transition: border-color 0.18s ease;
-}
 
 /* no hover, só a borda azul */
-.recurso-card:hover {
-    border-color: #1f6fa8;
-}
 
-.recurso-icone {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    margin-bottom: 1.1rem;
-    border-radius: 15px;
-    background: #c9e4f7;
-}
 
-.recurso-card h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1.15rem;
-    font-weight: 800;
-    line-height: 1.3;
-}
 
-.recurso-card p {
-    margin: 0 0 1.25rem;
-    color: #55657a;
-    line-height: 1.55;
-}
 
-.recurso-link {
-    margin-top: auto;
-    color: #1f6fa8;
-    font-weight: 700;
-}
 
 /* ---------- cursos por área ---------- */
 
@@ -451,6 +402,126 @@
 
 /* ---------- telas menores ---------- */
 
+/* ---------- carrossel "O que você encontra no SEA" ---------- */
+
+.vitrine {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 1rem;
+}
+
+.vitrine-topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.vitrine-topo h2 {
+    margin: 0;
+    color: var(--sea-marinho);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+}
+
+.vitrine-topo p {
+    margin: 0.3rem 0 0;
+    color: #64748b;
+}
+
+.vitrine-setas {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.vitrine-seta {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #cbd5e1;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--sea-marinho);
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.vitrine-seta:hover {
+    background: var(--sea-marinho);
+    color: #fff;
+}
+
+/* a faixa rola para o lado e "encaixa" em cada slide (no celular dá para arrastar com o dedo) */
+.vitrine-trilho {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    cursor: grab;
+    padding-bottom: 0.5rem;
+}
+
+.vitrine-trilho::-webkit-scrollbar {
+    display: none;
+}
+
+.vitrine-trilho.arrastando {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    user-select: none;
+}
+
+.vitrine-slide {
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 2.5rem;
+    min-height: 320px;
+    padding: 2.5rem 3rem;
+    border-radius: 28px;
+    scroll-snap-align: start;
+}
+
+.vitrine-arte svg {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    margin: 0 auto;
+    pointer-events: none;
+}
+
+.vitrine-texto h3 {
+    margin: 0 0 0.75rem;
+    color: var(--sea-marinho);
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.vitrine-texto p {
+    max-width: 42ch;
+    margin: 0 0 1.5rem;
+    color: #334155;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+/* uma cor suave por slide */
+.slide-azul { background: #e3f0fb; }
+.slide-verde { background: #e3f6ea; }
+.slide-roxo { background: #ecebfd; }
+.slide-amarelo { background: #fdf5d8; }
+.slide-rosa { background: #fde8ee; }
+.slide-ceu { background: #e6f3fb; }
+
 @media (max-width: 960px) {
     .container-principal {
         flex-direction: column;
@@ -468,9 +539,6 @@
         grid-template-columns: repeat(3, 1fr);
     }
 
-    .recursos-grid {
-        grid-template-columns: 1fr;
-    }
 
     .numeros-lista {
         grid-template-columns: repeat(2, 1fr);
@@ -499,4 +567,24 @@
 /* Cursos por área: no hover só a cor muda */
 .area-card:hover .area-qtd {
     color: #1f6fa8;
+}
+
+
+/* celular: desenho em cima, texto embaixo */
+@media (max-width: 760px) {
+    .vitrine-slide {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 1.75rem 1.5rem;
+        text-align: center;
+    }
+
+    .vitrine-arte svg {
+        max-width: 150px;
+    }
+
+    .vitrine-texto p {
+        margin-left: auto;
+        margin-right: auto;
+    }
 }

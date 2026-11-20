@@ -1,0 +1,5 @@
+# Bibliotecas do S.E.A.  ->  instale com:  pip install -r requirements.txt
+# O Flask já traz o Werkzeug (usado no hash das senhas) e o Jinja (páginas).
+# O Flask-SQLAlchemy já traz o SQLAlchemy.
+Flask>=3.0
+Flask-SQLAlchemy>=3.1

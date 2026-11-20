@@ -1,0 +1,168 @@
+/* Página de comparação de cursos. Usa as variáveis de cursos_facul.css. */
+
+.cmp .sea-title {
+    margin-top: 0.5rem;
+}
+
+.cmp-vazio {
+    max-width: 560px;
+    padding: 2rem;
+    background: var(--bg-card);
+    border: 1px dashed var(--border-color);
+    border-radius: 18px;
+}
+
+.cmp-vazio p {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.cmp-vazio p strong {
+    color: var(--text-title);
+}
+
+
+.cmp-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+}
+
+.cmp-acoes p,
+.cmp-acoes form {
+    margin: 0;
+}
+
+.cmp-acoes a {
+    color: var(--destaque);
+    font-weight: 700;
+}
+
+.cmp-limpar,
+.cmp-remover {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cmp-limpar {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.cmp-limpar:hover {
+    color: #b42318;
+}
+
+/* no celular a tabela rola para o lado, sem empurrar a página */
+.cmp-rolagem {
+    overflow-x: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+.cmp-tabela {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+}
+
+.cmp-tabela th,
+.cmp-tabela td {
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: top;
+}
+
+.cmp-tabela tbody tr:last-child th,
+.cmp-tabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.cmp-tabela thead th {
+    background: #f8fafc;
+    font-weight: 400;
+}
+
+.cmp-tabela tbody th {
+    width: 190px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.cmp-tabela td {
+    color: var(--text-title);
+    font-weight: 700;
+}
+
+.cmp-tabela td a {
+    color: inherit;
+}
+
+.cmp-nome {
+    display: block;
+    color: var(--text-title);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.cmp-ies {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.cmp-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+}
+
+.cmp-ver {
+    color: var(--destaque);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cmp-ver:hover {
+    text-decoration: underline;
+}
+
+.cmp-remover {
+    color: #b42318;
+    font-size: 0.85rem;
+}
+
+.cmp-grupo th {
+    padding: 0.6rem 1.1rem;
+    background: #f1f6fb;
+    color: #1f6fa8 !important;
+    font-size: 0.8rem !important;
+    font-weight: 800 !important;
+}
+
+.cmp-tabela td.cmp-maior {
+    color: #1f6fa8;
+}
+
+.cmp-nota {
+    margin: 1rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}

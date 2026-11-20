@@ -6,8 +6,11 @@
 {% endblock %}
 
 {% block conteudo %}
+{% from "_voltar.html" import voltar %}
 
 <div class="squad">
+
+    {{ voltar(url_for('inicio')) }}
 
     <section class="parcerias-topo">
         <h1>Parcerias</h1>

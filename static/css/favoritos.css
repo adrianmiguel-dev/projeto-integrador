@@ -1,4 +1,4 @@
-/* Botão de salvar nos favoritos: só o ícone. Discreto quando não salvo, amarelo e preenchido quando salvo. */
+/* Botão de salvar nos favoritos: um coração. Discreto quando não salvo, vermelho e preenchido quando salvo. */
 .btn-favorito {
     display: inline-flex;
     align-items: center;
@@ -16,8 +16,8 @@
 }
 
 .btn-favorito:hover {
-    border-color: #e0a800;
-    color: #b98900;
+    border-color: #fda4af;
+    color: #e11d48;
 }
 
 .btn-favorito:active {
@@ -25,9 +25,9 @@
 }
 
 .btn-favorito.ativo {
-    background: #ffd257;
-    border-color: #f2b705;
-    color: #8a6400;
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #e11d48;
 }
 
 .btn-favorito.ativo svg {

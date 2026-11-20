@@ -229,6 +229,7 @@
             lista.append(card);
         });
 
+        prepararBotaoSalvar();
         quiz.hidden = true;
         resultados.hidden = false;
         resultados.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -281,6 +282,52 @@
         salvarRespostaAtual();
         indiceAtual = Math.max(0, indiceAtual - 1);
         renderizarPergunta();
+    });
+
+    // ---------------- salvar o resultado no perfil ----------------
+    const botaoSalvar = elemento("voc-save");
+    const statusSalvar = elemento("voc-save-status");
+
+    function prepararBotaoSalvar() {
+        // a cada resultado novo o botão volta ao começo
+        botaoSalvar.hidden = false;
+        botaoSalvar.disabled = false;
+        botaoSalvar.textContent = "Salvar no perfil";
+        statusSalvar.hidden = true;
+        statusSalvar.replaceChildren();
+    }
+
+    botaoSalvar.addEventListener("click", async () => {
+        botaoSalvar.disabled = true;
+        botaoSalvar.textContent = "Salvando...";
+        statusSalvar.hidden = true;
+
+        try {
+            // não manda o resultado: o servidor salva o que ele mesmo calculou
+            const resposta = await fetch("/teste-vocacional/salvar", { method: "POST" });
+            const dados = await resposta.json();
+            if (resposta.status === 401 && dados.login) {
+                window.location.href = dados.login;
+                return;
+            }
+            if (!resposta.ok) {
+                throw new Error(dados.erro || "Não foi possível salvar o resultado.");
+            }
+
+            botaoSalvar.hidden = true;
+            const link = document.createElement("a");
+            link.href = dados.perfil;
+            link.textContent = "Ver no meu perfil";
+            statusSalvar.append("Resultado salvo. ", link);
+            statusSalvar.classList.remove("voc-save-erro");
+            statusSalvar.hidden = false;
+        } catch (erro) {
+            botaoSalvar.disabled = false;
+            botaoSalvar.textContent = "Salvar no perfil";
+            statusSalvar.textContent = erro.message || "Não foi possível salvar o resultado.";
+            statusSalvar.classList.add("voc-save-erro");
+            statusSalvar.hidden = false;
+        }
     });
 
     elemento("voc-restart").addEventListener("click", () => {

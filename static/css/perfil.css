@@ -257,7 +257,7 @@ body.editing .view-value {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
 }
 
@@ -877,4 +877,103 @@ button.stat-card {
 
 .visao-lista a {
     transition: color 0.18s ease;
+}
+
+
+/* ---------- aba Teste vocacional ---------- */
+.teste-ultimo,
+.teste-anteriores {
+    margin-bottom: 1.5rem;
+}
+
+.teste-ultimo .section-title {
+    margin-bottom: 0.25rem;
+}
+
+.teste-data {
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.teste-areas {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.teste-area-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.4rem;
+}
+
+.teste-area-topo a {
+    color: var(--text-title);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.teste-area-topo a:hover {
+    color: var(--primary-purple);
+}
+
+.teste-area-topo span {
+    color: var(--primary-purple);
+    font-weight: 800;
+}
+
+.teste-barra {
+    height: 10px;
+    border-radius: 999px;
+    background: #eae6ff;
+    overflow: hidden;
+}
+
+.teste-barra span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary-purple);
+}
+
+.teste-explica {
+    margin: 1.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.teste-anteriores .visao-lista strong {
+    display: block;
+    color: var(--text-title);
+}
+
+.teste-refazer {
+    display: inline-block;
+    color: var(--primary-purple);
+    font-weight: 700;
+}
+
+/* três cartões de números: no celular bem estreito, o texto encolhe */
+@media (max-width: 420px) {
+    .stats-grid {
+        gap: 0.6rem;
+    }
+
+    .stat-card {
+        padding: 1.1rem 0.5rem;
+    }
+
+    .stat-card .stat-n {
+        font-size: 1.8rem;
+    }
+
+    .stat-card .stat-l {
+        font-size: 0.78rem;
+    }
 }

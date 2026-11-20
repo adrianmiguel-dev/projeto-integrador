@@ -13,7 +13,11 @@ from preparar_banco import verificar_banco
 
 RAIZ = Path(__file__).resolve().parent
 PASTA_DADOS = RAIZ / "dados"
-ARQ_CATALOGO = PASTA_DADOS / "catalogo.db"
+# Usa a base completa do INEP (46 mil cursos). Se ela não estiver na pasta,
+# cai para a de demonstração, para o site abrir em qualquer computador.
+ARQ_CATALOGO = PASTA_DADOS / "catalogo_completo.db"
+if not ARQ_CATALOGO.exists():
+    ARQ_CATALOGO = PASTA_DADOS / "catalogo.db"
 ARQ_APP = PASTA_DADOS / "app.db"
 
 
@@ -27,6 +31,8 @@ def estrutura():
     problema = verificar_banco(ARQ_APP)
     if problema:
         raise RuntimeError(problema)
+
+    print("Catálogo em uso:", ARQ_CATALOGO.name)
 
     app = Flask(__name__)
     app.secret_key = "chave-do-sea"

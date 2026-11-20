@@ -10,7 +10,9 @@
 {% endblock %}
 
 {% block conteudo %}
+{% from "_voltar.html" import voltar %}
 <main class="voc-page">
+    {{ voltar(url_for('inicio')) }}
     <section class="voc-hero">
         <span class="voc-eyebrow">ORIENTAÇÃO ACADÊMICA · S.E.A.</span>
         <h1>Descubra caminhos que combinam com você</h1>
@@ -50,7 +52,7 @@
             <button type="button" class="voc-button voc-button-back" id="voc-back" hidden>Voltar</button>
             <button type="button" class="voc-button voc-button-next" id="voc-next" disabled>Continuar</button>
         </div>
-        <p class="voc-privacy-note">Suas respostas são usadas para calcular este resultado.</p>
+        <p class="voc-privacy-note">Suas respostas são usadas para calcular este resultado. Ele só fica guardado se você clicar em "Salvar no perfil".</p>
     </section>
 
     <section class="voc-results" id="voc-results" hidden aria-live="polite">
@@ -63,8 +65,11 @@
         <p class="voc-disclaimer" id="voc-disclaimer"></p>
         <div class="voc-result-actions">
             <button type="button" class="voc-button voc-button-back" id="voc-restart">Refazer teste</button>
+            {# salva no perfil o resultado que o servidor acabou de calcular (rota /teste-vocacional/salvar) #}
+            <button type="button" class="voc-button voc-button-salvar" id="voc-save">Salvar no perfil</button>
             <a href="{{ url_for('c_f') }}" class="voc-button voc-button-next">Explorar todos os cursos</a>
         </div>
+        <p class="voc-save-status" id="voc-save-status" role="status" hidden></p>
     </section>
 
     <aside class="voc-about">
