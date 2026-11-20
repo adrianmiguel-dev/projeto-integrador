@@ -1,0 +1,7 @@
+{# Link "Voltar". Com JavaScript, volta para a página anterior do próprio site
+   (com os filtros e a posição da rolagem como estavam). Sem página anterior
+   (link aberto direto, por exemplo), leva para o endereço de reserva.
+   Uso: {% from "_voltar.html" import voltar %}  ...  {{ voltar(url_for('c_f')) }} #}
+{% macro voltar(reserva, classe="link-voltar") %}
+<a href="{{ reserva }}" class="{{ classe }}" data-voltar>&larr; Voltar</a>
+{% endmacro %}

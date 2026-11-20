@@ -1,0 +1,423 @@
+/* Página de detalhe do curso. As cores vêm do cursos_facul.css (classe .sea-page). */
+
+.detalhe-voltar {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    color: var(--destaque);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.detalhe-voltar:hover {
+    color: var(--destaque-hover);
+}
+
+/* ---------- topo: cartão com etiquetas, nome do curso e botão de salvar ---------- */
+.detalhe {
+    max-width: 1100px;
+}
+
+.detalhe-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.detalhe-topo-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Comparar e salvar, lado a lado no canto do cartão */
+.detalhe-botoes {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+/* visitante: coração (leva ao login) + aviso do que a conta permite */
+.detalhe-botoes-visitante {
+    align-items: flex-start;
+}
+
+.comparar-login {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    max-width: 300px;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px dashed #c7d7ea;
+    border-radius: 12px;
+    background: #f8fbfe;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.comparar-login svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.comparar-login a {
+    color: #1f6fa8;
+    font-weight: 800;
+}
+
+/* dentro do cartão o botão de salvar fica no canto, sem a margem usada na lista */
+.detalhe-topo .btn-favorito {
+    margin-top: 0;
+}
+
+.detalhe-titulo {
+    font-size: 2.3rem;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-title);
+    margin: 0 0 0.6rem 0;
+}
+
+.detalhe-instituicao {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin: 0 0 0.5rem 0;
+}
+
+.detalhe-instituicao strong {
+    color: var(--text-title);
+}
+
+.detalhe-local {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* ficha do curso: rótulo pequeno em cima, valor embaixo, separados por uma linha */
+.detalhe-ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.detalhe-ficha dt {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.detalhe-ficha dd {
+    margin: 0.15rem 0 0;
+    font-weight: 700;
+    color: var(--text-title);
+}
+
+/* ---------- números: um cartão para cada dado ---------- */
+.detalhe-dados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.detalhe-dado {
+    padding: 1.25rem 1.5rem;
+    background: #e7f2fb;
+    border: 1px solid #c9e4f7;
+    border-radius: 16px;
+}
+
+.detalhe-dado .valor {
+    display: block;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #16263a;
+}
+
+.detalhe-dado .rotulo {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3d4f66;
+}
+
+/* ---------- texto ---------- */
+.detalhe-secao {
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.detalhe-subtitulo {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text-title);
+    margin: 0 0 1rem 0;
+}
+
+.detalhe-texto {
+    max-width: 75ch;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #334155;
+    margin: 0 0 1rem 0;
+}
+
+.detalhe-texto:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- endereço + mapa (um bloco só) ---------- */
+.detalhe-onde {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) 3fr;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.detalhe-endereco {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    background: rgba(88, 81, 234, 0.05);
+}
+
+.detalhe-eyebrow {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--destaque);
+}
+
+.detalhe-faculdade {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text-title);
+    margin: 0 0 0.25rem 0;
+}
+
+.detalhe-tipo {
+    color: var(--text-muted);
+    margin: 0 0 1.5rem 0;
+}
+
+.detalhe-rotulo {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.detalhe-endereco-texto {
+    margin: 0 0 1rem 0;
+    line-height: 1.5;
+    color: var(--text-title);
+    overflow-wrap: anywhere;
+}
+
+.detalhe-aviso {
+    margin: 0 0 1rem 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.detalhe-link-mapa {
+    margin-top: auto;
+    color: var(--destaque);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.detalhe-link-mapa:hover {
+    color: var(--destaque-hover);
+}
+
+.detalhe-mapa {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    border: 0;
+}
+
+.detalhe-nota {
+    margin: 1.5rem 0 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* ---------- celular e tela pequena ---------- */
+@media (max-width: 900px) {
+    .detalhe-titulo {
+        font-size: 1.8rem;
+    }
+
+    .detalhe-topo,
+    .detalhe-secao {
+        padding: 1.5rem;
+    }
+
+    .detalhe-dados {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .detalhe-onde {
+        grid-template-columns: 1fr;
+    }
+
+    .detalhe-mapa {
+        min-height: 320px;
+    }
+}
+
+/* celular: "Comparar" e o coração (ou o aviso de login) descem para baixo do nome,
+   senão espremem o texto do cartão */
+@media (max-width: 600px) {
+    .detalhe-topo {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .comparar-login {
+        max-width: none;
+    }
+}
+/* ---------- movimento ---------- */
+
+.detalhe-dado {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.detalhe-dado:hover {
+    transform: translateY(-4px);
+    background: #dcedf9;
+    box-shadow: 0 12px 24px rgba(22, 38, 58, 0.1);
+}
+
+.detalhe-voltar,
+.detalhe-link-mapa {
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.detalhe-voltar:hover {
+    transform: translateX(-4px);
+}
+
+.detalhe-link-mapa:hover {
+    transform: translateX(4px);
+}
+
+
+/* linha da instituição: logo pequena + nome, levando para a página dela */
+a.detalhe-instituicao {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: fit-content;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.detalhe-instituicao:hover span {
+    text-decoration: underline;
+}
+
+/* Dois atalhos em destaque: o mesmo curso em outros lugares e os cursos da instituição */
+.detalhe-atalhos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.detalhe-atalho {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    color: var(--text-title);
+    text-decoration: none;
+    transition: border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.detalhe-atalho:hover {
+    border-color: var(--destaque);
+    box-shadow: var(--shadow-md);
+}
+
+.detalhe-atalho-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--destaque-suave);
+    color: var(--destaque);
+}
+
+.detalhe-atalho-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.detalhe-atalho-texto strong {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.detalhe-atalho-texto small {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.detalhe-atalho-seta {
+    margin-left: auto;
+    color: var(--destaque);
+    font-size: 1.25rem;
+    font-weight: 700;
+    transition: transform 0.2s ease;
+}
+
+.detalhe-atalho:hover .detalhe-atalho-seta {
+    transform: translateX(4px);
+}

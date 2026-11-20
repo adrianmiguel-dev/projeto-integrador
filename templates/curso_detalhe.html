@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>{{ curso.nome_exibicao }} - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/curso_detalhe.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+{% from "_favorito.html" import botao_favorito with context %}
+{% from "_ies.html" import logo_ies with context %}
+{% from "_voltar.html" import voltar %}
+{% from "_comparar.html" import botao_comparar with context %}
+
+{# 12345 vira 12.345 #}
+{% macro numero(valor) %}{{ "{:,}".format(valor).replace(",", ".") }}{% endmacro %}
+
+{# escolhe singular ou plural: plural(1, "vaga", "vagas") -> vaga #}
+{% macro plural(valor, singular, varios) %}{% if valor == 1 %}{{ singular }}{% else %}{{ varios }}{% endif %}{% endmacro %}
+
+{# candidatos por vaga: 15.43 vira 15 e 2.35 vira 2,4 #}
+{% macro candidatos(valor) %}{% if valor >= 10 %}{{ valor|round|int }}{% else %}{{ ("%.1f"|format(valor))|replace(".", ",") }}{% endif %}{% endmacro %}
+
+{% set ies = curso.ies %}
+{% set ead = curso.MODALIDADE == "EAD" %}
+{% set na_sede = curso.NO_MUNICIPIO_CURSO == ies.NO_MUNICIPIO_IES and curso.SG_UF_CURSO == ies.SG_UF_IES %}
+
+{# Inscritos igual a vagas, número exato, é preenchimento automático do INEP (acontece em 9% dos
+   cursos). Nesse caso a página não mostra inscrições nem candidatos por vaga. #}
+{% set tem_inscricoes = curso.QT_INSCRITOS > 0 and curso.QT_INSCRITOS != curso.QT_VAGAS %}
+
+{% if tem_inscricoes and curso.QT_VAGAS > 0 %}
+    {% set cpv = curso.QT_INSCRITOS / curso.QT_VAGAS %}
+{% endif %}
+
+<div class="sea-page">
+    <div class="sea-container detalhe">
+
+        {{ voltar(url_for('c_f'), "detalhe-voltar") }}
+
+        <header class="detalhe-topo">
+            <div class="detalhe-topo-texto">
+                <h1 class="detalhe-titulo">{{ curso.nome_exibicao }}</h1>
+                <a class="detalhe-instituicao" href="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES) }}">
+                    {{ logo_ies(ies, "ies-logo-mini") }}
+                    <span>{% if ies.SG_IES %}<strong>{{ ies.SG_IES }}</strong> · {% endif %}{{ ies.NOME_IES }}</span>
+                </a>
+                <p class="detalhe-local">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    {{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}
+                </p>
+
+                {# mesmas informações das etiquetas da lista, aqui em texto simples #}
+                <dl class="detalhe-ficha">
+                    <div><dt>Área</dt><dd>{{ curso.AREA_CURSO }}</dd></div>
+                    <div><dt>Grau</dt><dd>{{ curso.GRAU_ACADEMICO }}</dd></div>
+                    <div><dt>Modalidade</dt><dd>{{ curso.MODALIDADE }}</dd></div>
+                    <div><dt>Rede</dt><dd>{{ ies.TP_REDE|capitalize }}</dd></div>
+                </dl>
+            </div>
+            {% if usuario_atual %}
+            <div class="detalhe-botoes">
+                {{ botao_comparar(curso.ID_CURSO) }}
+                {{ botao_favorito("curso", curso.ID_CURSO, curso.ID_CURSO in favoritos) }}
+            </div>
+            {% else %}
+            {# visitante: o coração leva ao login; o aviso diz o que a conta permite #}
+            <div class="detalhe-botoes detalhe-botoes-visitante">
+                {{ botao_favorito("curso", curso.ID_CURSO, false) }}
+                <p class="comparar-login">
+                    <span>Com uma conta você salva este curso, compara com outros e guarda seu histórico. <a href="{{ url_for('login', next=request.path) }}">Entrar</a> ou <a href="{{ url_for('cadastro') }}">criar conta</a>.</span>
+                </p>
+            </div>
+            {% endif %}
+        </header>
+
+        {% if curso.QT_VAGAS > 0 or curso.QT_MATRICULADOS > 0 %}
+        <section class="detalhe-dados" aria-label="Números do curso">
+            {% if curso.QT_VAGAS > 0 %}
+            <div class="detalhe-dado">
+                <span class="valor">{{ numero(curso.QT_VAGAS) }}</span>
+                <span class="rotulo">{{ plural(curso.QT_VAGAS, "Vaga", "Vagas") }}</span>
+            </div>
+            {% endif %}
+            {% if cpv and cpv >= 0.1 %}
+            <div class="detalhe-dado">
+                <span class="valor">{{ candidatos(cpv) }}</span>
+                <span class="rotulo">Candidatos por vaga</span>
+            </div>
+            {% endif %}
+            {% if curso.QT_MATRICULADOS > 0 %}
+            <div class="detalhe-dado">
+                <span class="valor">{{ numero(curso.QT_MATRICULADOS) }}</span>
+                <span class="rotulo">{{ plural(curso.QT_MATRICULADOS, "Matriculado", "Matriculados") }}</span>
+            </div>
+            {% endif %}
+            {% if curso.QT_CONCLUINTES > 0 %}
+            <div class="detalhe-dado">
+                <span class="valor">{{ numero(curso.QT_CONCLUINTES) }}</span>
+                <span class="rotulo">{{ plural(curso.QT_CONCLUINTES, "Concluinte", "Concluintes") }}</span>
+            </div>
+            {% endif %}
+            {% if ead and curso.QT_POLOS_EAD > 0 %}
+            <div class="detalhe-dado">
+                <span class="valor">{{ numero(curso.QT_POLOS_EAD) }}</span>
+                <span class="rotulo">{{ plural(curso.QT_POLOS_EAD, "Polo de apoio", "Polos de apoio") }}</span>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <nav class="detalhe-atalhos" aria-label="Continuar explorando">
+            {# só aparece se outra instituição também oferece este curso #}
+            {% if outras_ies > 0 %}
+            <a class="detalhe-atalho" href="{{ url_for('outras_instituicoes', id_curso=curso.ID_CURSO) }}">
+                <span class="detalhe-atalho-icone">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13"/><path d="m12 3 4 4-4 4"/><path d="M21 17H8"/><path d="m12 13-4 4 4 4"/></svg>
+                </span>
+                <span class="detalhe-atalho-texto">
+                    <strong>{{ curso.nome_exibicao }} em outras instituições</strong>
+                    <small>{{ outras_ies|milhar }} {{ 'outra instituição' if outras_ies == 1 else 'outras instituições' }}, sem repetir</small>
+                </span>
+                <span class="detalhe-atalho-seta" aria-hidden="true">&rarr;</span>
+            </a>
+            {% endif %}
+
+            <a class="detalhe-atalho" href="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES) }}">
+                <span class="detalhe-atalho-icone">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M12 3 3 8h18z"/></svg>
+                </span>
+                <span class="detalhe-atalho-texto">
+                    {# "desta instituição" serve para todas: a USP, o IFSP, a Fatec... #}
+                    <strong>Todos os cursos desta instituição</strong>
+                    <small>{{ ies.sigla_exibicao }} · {{ cursos_da_ies|milhar }} {{ 'curso' if cursos_da_ies == 1 else 'cursos' }}</small>
+                </span>
+                <span class="detalhe-atalho-seta" aria-hidden="true">&rarr;</span>
+            </a>
+        </nav>
+
+        <section class="detalhe-secao">
+            <h2 class="detalhe-subtitulo">Sobre o curso</h2>
+
+            <p class="detalhe-texto">
+                {{ curso.nome_exibicao }} é um curso {% if ead %}a distância{% else %}presencial{% endif %}
+                ({{ curso.GRAU_ACADEMICO|lower }}) oferecido por {{ ies.NOME_IES }}, instituição {{ ies.TP_REDE|lower }}
+                {% if ead %}com sede em {{ ies.NO_MUNICIPIO_IES }}/{{ ies.SG_UF_IES }}{% else %}em {{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}{% endif %}.
+            </p>
+
+            {% if curso.QT_VAGAS > 0 or curso.QT_MATRICULADOS > 0 %}
+            <p class="detalhe-texto">
+                {% if curso.QT_VAGAS > 0 %}
+                    No Censo da Educação Superior 2024, o curso ofereceu {{ numero(curso.QT_VAGAS) }} {{ plural(curso.QT_VAGAS, "vaga", "vagas") }}{% if tem_inscricoes %} e recebeu {{ numero(curso.QT_INSCRITOS) }} {{ plural(curso.QT_INSCRITOS, "inscrição", "inscrições") }}{% if cpv and cpv >= 2 %}, cerca de {{ candidatos(cpv) }} candidatos por vaga{% endif %}{% endif %}.
+                {% endif %}
+                {% if curso.QT_MATRICULADOS > 0 %}
+                    {% if curso.QT_VAGAS > 0 %}Ele{% else %}No Censo da Educação Superior 2024, o curso{% endif %}
+                    tinha {{ numero(curso.QT_MATRICULADOS) }} {{ plural(curso.QT_MATRICULADOS, "aluno matriculado", "alunos matriculados") }}{% if curso.QT_CONCLUINTES > 0 %} e formou {{ numero(curso.QT_CONCLUINTES) }} {{ plural(curso.QT_CONCLUINTES, "aluno", "alunos") }}{% endif %}.
+                {% endif %}
+            </p>
+            {% endif %}
+        </section>
+
+        {# Endereço e mapa: abertos para todos (é informação pública) #}
+        <section class="detalhe-onde">
+            <div class="detalhe-endereco">
+                <p class="detalhe-eyebrow">Onde estudar</p>
+                <h2 class="detalhe-faculdade">{{ ies.NOME_IES }}</h2>
+                <p class="detalhe-tipo">{{ ies.TP_ORG_ACADEMICA }} · {{ ies.TP_CATEGORIA }}</p>
+
+                <p class="detalhe-rotulo">Endereço da sede</p>
+                <p class="detalhe-endereco-texto">{{ ies.ENDERECO_COMPLETO or "Não informado" }}</p>
+
+                {% if ead %}
+                <p class="detalhe-aviso">Curso a distância: as aulas acontecem nos polos de apoio, e o mapa mostra a sede da faculdade.</p>
+                {% elif not na_sede %}
+                <p class="detalhe-aviso">Este curso é oferecido em {{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}, fora da cidade da sede. O endereço acima é o da sede, e o mapa procura a faculdade nessa cidade.</p>
+                {% endif %}
+
+                <a href="{{ curso.maps_url }}" target="_blank" rel="noopener noreferrer" class="detalhe-link-mapa">Abrir no Google Maps &nearr;</a>
+            </div>
+
+            <iframe
+                class="detalhe-mapa"
+                src="{{ curso.maps_embed_url }}"
+                title="Mapa com a localização de {{ curso.nome_exibicao }}"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen></iframe>
+        </section>
+
+        <p class="detalhe-nota">Números do curso e dados da instituição: Censo da Educação Superior 2024 (INEP).</p>
+
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/favoritos.js') }}"></script>
+{% endblock %}

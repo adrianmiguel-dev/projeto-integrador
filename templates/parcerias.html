@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Parcerias - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/squad_united.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+{% from "_voltar.html" import voltar %}
+
+<div class="squad">
+
+    {{ voltar(url_for('inicio')) }}
+
+    <section class="parcerias-topo">
+        <h1>Parcerias</h1>
+        <p>Projetos e plataformas que completam o que o SEA oferece. Escolha um parceiro para conhecer.</p>
+    </section>
+
+    <div class="parcerias-grade">
+        {% for parceiro in parceiros %}
+        <a href="{{ url_for(parceiro.pagina) }}" class="parceiro-card">
+            <span class="parceiro-logo">
+                <img src="{{ url_for('static', filename=parceiro.logo) }}" alt="Logo de {{ parceiro.nome }}">
+            </span>
+            <span class="parceiro-texto">
+                <strong>{{ parceiro.nome }}</strong>
+                <span>{{ parceiro.resumo }}</span>
+                <em>Conhecer a parceria</em>
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

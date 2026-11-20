@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Comparar cursos - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/comparar.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+{% from "_voltar.html" import voltar %}
+
+{# Uma linha da tabela com números: o maior valor fica destacado #}
+{% macro linha_numero(rotulo, campo, decimal=False) %}
+<tr>
+    <th scope="row">{{ rotulo }}</th>
+    {% for coluna in colunas %}
+    {% set valor = coluna[campo] %}
+    <td class="{% if valor is not none and maiores.get(campo) == valor %}cmp-maior{% endif %}">
+        {% if valor is none %}—{% elif decimal %}{{ valor|decimal }}{% else %}{{ valor|milhar }}{% endif %}
+    </td>
+    {% endfor %}
+</tr>
+{% endmacro %}
+
+<div class="sea-page">
+    <div class="sea-container cmp">
+
+        {{ voltar(url_for('c_f')) }}
+
+        <h1 class="sea-title">Comparar cursos</h1>
+        <p class="sea-subtitle">Até {{ maximo }} cursos lado a lado, com os números do Censo da Educação Superior 2024 (INEP).</p>
+
+        {% if not colunas %}
+
+        <div class="cmp-vazio">
+            <p><strong>Nenhum curso escolhido.</strong></p>
+            <p>Na lista de cursos ou na página de um curso, toque em <strong>Comparar</strong> para escolher até {{ maximo }} cursos.</p>
+            <a href="{{ url_for('c_f') }}" class="botao botao-cheio">Ver cursos</a>
+        </div>
+
+        {% else %}
+
+        <div class="cmp-acoes">
+            {% if colunas|length < maximo %}
+            <p><a href="{{ url_for('c_f') }}">+ Adicionar outro curso</a></p>
+            {% else %}
+            <p>Você escolheu o máximo de {{ maximo }} cursos.</p>
+            {% endif %}
+            <form action="{{ url_for('limpar_comparar') }}" method="post">
+                <button type="submit" class="cmp-limpar">Limpar comparação</button>
+            </form>
+        </div>
+
+        {# a tabela rola para o lado no celular #}
+        <div class="cmp-rolagem">
+            <table class="cmp-tabela">
+                <thead>
+                    <tr>
+                        <td></td>
+                        {% for coluna in colunas %}
+                        {% set curso = coluna.curso %}
+                        <th scope="col">
+                            <span class="cmp-nome">{{ curso.nome_exibicao }}</span>
+                            <span class="cmp-ies">{% if curso.ies.SG_IES %}{{ curso.ies.SG_IES }} · {% endif %}{{ curso.ies.NOME_IES }}</span>
+                            <span class="cmp-links">
+                                <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}" class="cmp-ver">Ver página do curso</a>
+                                <button type="button" class="cmp-remover" data-remover="{{ curso.ID_CURSO }}">Remover</button>
+                            </span>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="cmp-grupo"><th colspan="{{ colunas|length + 1 }}" scope="colgroup">Sobre o curso</th></tr>
+                    <tr>
+                        <th scope="row">Instituição</th>
+                        {% for coluna in colunas %}
+                        <td><a href="{{ url_for('instituicao_detalhe', id_ies=coluna.curso.ID_IES) }}">{{ coluna.curso.ies.NOME_IES }}</a></td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Rede</th>
+                        {% for coluna in colunas %}<td>{{ coluna.curso.ies.TP_REDE }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Cidade</th>
+                        {% for coluna in colunas %}<td>{{ coluna.curso.NO_MUNICIPIO_CURSO }}/{{ coluna.curso.SG_UF_CURSO }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Área</th>
+                        {% for coluna in colunas %}<td>{{ coluna.curso.AREA_CURSO }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Grau</th>
+                        {% for coluna in colunas %}<td>{{ coluna.curso.GRAU_ACADEMICO }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Modalidade</th>
+                        {% for coluna in colunas %}<td>{{ coluna.curso.MODALIDADE }}</td>{% endfor %}
+                    </tr>
+
+                    <tr class="cmp-grupo"><th colspan="{{ colunas|length + 1 }}" scope="colgroup">Números do Censo 2024</th></tr>
+                    {{ linha_numero("Vagas", "vagas") }}
+                    {{ linha_numero("Inscritos", "inscritos") }}
+                    {{ linha_numero("Candidatos por vaga", "candidatos_por_vaga", True) }}
+                    {{ linha_numero("Matriculados", "matriculados") }}
+                    {{ linha_numero("Ingressantes", "ingressantes") }}
+                    {{ linha_numero("Concluintes", "concluintes") }}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="cmp-nota">
+            {% if colunas|length > 1 %}Em azul, o maior valor de cada linha. {% endif %}
+            {% if tem_ead %}Cursos EAD somam os números de todos os polos, então não se comparam direto com os presenciais.{% endif %}
+        </p>
+
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

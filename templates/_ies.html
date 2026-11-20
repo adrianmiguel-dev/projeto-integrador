@@ -1,0 +1,22 @@
+{# Logo da instituição. Ordem: arquivo em static/uploads/ies/, depois o endereço do CSV,
+   e por fim a sigla. Se a imagem não carregar, ela some e a sigla que está atrás aparece.
+   Na versão pequena (ies-logo-mini) a sigla não cabe e já aparece escrita ao lado,
+   então sem imagem a caixa nem é mostrada.
+   Uso: {% from "_ies.html" import logo_ies with context %}  ...  {{ logo_ies(ies, "ies-logo-grande") }} #}
+{% macro logo_ies(ies, classe="") %}
+{% set extra = extras_ies(ies.ID_IES) %}
+{% set mini = "ies-logo-mini" in classe %}
+{% set tem_imagem = extra.logo_arquivo or extra.logo_url %}
+{% if tem_imagem or not mini %}
+<span class="ies-logo {{ classe }}" aria-hidden="true">
+    {% if not mini %}
+    <span class="ies-logo-sigla{% if ies.sigla_exibicao|length > 5 %} ies-logo-sigla-longa{% endif %}">{{ ies.sigla_exibicao }}</span>
+    {% endif %}
+    {% if extra.logo_arquivo %}
+    <img src="{{ url_for('static', filename=extra.logo_arquivo) }}" alt="" loading="lazy" onerror="{{ 'this.parentNode.remove()' if mini else 'this.remove()' }}">
+    {% elif extra.logo_url %}
+    <img src="{{ extra.logo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="{{ 'this.parentNode.remove()' if mini else 'this.remove()' }}">
+    {% endif %}
+</span>
+{% endif %}
+{% endmacro %}

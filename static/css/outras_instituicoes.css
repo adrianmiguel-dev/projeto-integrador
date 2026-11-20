@@ -1,0 +1,71 @@
+/* "[curso] em outras instituições": uma linha clicável por instituição */
+
+.outras .sea-title {
+    margin-top: 0.5rem;
+}
+
+.outras .sea-section-title {
+    margin-top: 2rem;
+}
+
+.outras-lista {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.outras-linha {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    color: var(--text-title);
+    text-decoration: none;
+    transition: border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.outras-linha:hover,
+.outras-linha:focus-visible {
+    border-color: #9cc3e4;
+    box-shadow: 0 6px 18px rgba(31, 111, 168, 0.12);
+}
+
+.outras-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.outras-texto strong {
+    display: block;
+    font-size: 1.02rem;
+}
+
+.outras-texto span {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+}
+
+/* "3 ofertas · 16 cidades (RJ)" */
+.outras-texto .outras-onde {
+    display: inline-block;
+    margin-top: 0.45rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.outras-seta {
+    flex-shrink: 0;
+    padding: 0 0.3rem;
+    color: var(--destaque);
+    font-size: 1.3rem;
+    font-weight: 700;
+}

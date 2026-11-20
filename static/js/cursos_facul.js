@@ -2,7 +2,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-filtros-cursos');
-    const campoBusca = document.querySelector('input[name="busca"]');
     const areaCheckboxes = document.querySelectorAll('input[name="area"]');
     // Isola o checkbox "Todas as áreas" (aquele que tem o value vazio "")
     const checkboxTodas = document.querySelector('input[name="area"][value=""]');
@@ -73,44 +72,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // 3. Filtra automaticamente. Escolher uma área é outro "modo" de
-            //    procurar, então o texto digitado é limpo para não se misturar.
+            // 3. Filtra automaticamente, mantendo o texto digitado e os outros filtros.
             if (deveFiltrar) {
-                if (campoBusca) campoBusca.value = '';
                 enviarFiltro();
             }
         });
     });
 
 
-    /* ---------- PESQUISAR (botão ou Enter) ---------- */
+    /* ---------- LOCALIZAÇÃO, GRAU, MODALIDADE E REDE: filtram sozinhos ---------- */
 
-    // Quando há texto, a busca manda: as áreas marcadas na lateral são zeradas
-    // para não atrapalhar o resultado (ficam em "Todas as áreas").
-    // (form.submit() não dispara este evento, então não afeta o clique nas áreas.)
-    form.addEventListener('submit', () => {
-        if (campoBusca && campoBusca.value.trim() !== '') {
-            marcarTodasAsAreas();
-        }
-    });
-
-
-    /* ---------- LOCALIZAÇÃO: estado -> cidade ---------- */
-
-    // As cidades só são carregadas pelo servidor depois de pesquisar. Ao trocar o
-    // estado, a cidade antiga não vale mais (senão o resultado zeraria: 0/0).
+    // Ao trocar qualquer um desses campos a página já é filtrada, sem precisar
+    // clicar em Pesquisar. É nesse recarregamento que as cidades do estado chegam.
     const selectEstado = document.getElementById('select-estado');
     const selectCidade = document.getElementById('select-cidade');
 
-    if (selectEstado && selectCidade) {
-        selectEstado.addEventListener('change', () => {
-            const texto = selectEstado.value
-                ? 'Clique em Pesquisar para ver as cidades'
-                : 'Escolha um estado primeiro';
-            selectCidade.innerHTML = '<option value="">' + texto + '</option>';
-            selectCidade.disabled = true; // desabilitado não é enviado
+    document.querySelectorAll('.sea-select-filter').forEach(campo => {
+        campo.addEventListener('change', () => {
+            // trocou o estado: a cidade antiga não vale mais (campo desabilitado não é enviado)
+            if (campo === selectEstado && selectCidade) {
+                selectCidade.innerHTML = '<option value="">Carregando cidades...</option>';
+                selectCidade.disabled = true;
+            }
+            enviarFiltro();
         });
-    }
+    });
 });
 
 //fim do cursos_facul.js

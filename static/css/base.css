@@ -1,459 +1,1187 @@
-.nav_bar {
-    display: flex;
-    justify-content: space-between;
+/* Layout comum do site: cores, botões, navbar e rodapé. */
+
+:root {
+    --sea-ceu: #c9e4f7;          /* fundo do topo das páginas */
+    --sea-marinho: #16263a;      /* capelo do logo: textos e títulos */
+    --sea-marinho-claro: #27425f;
+    --sea-azul: #1f6fa8;         /* azul do logo, mais escuro: links e destaques */
+    --sea-texto-suave: #55657a;
+    --sea-linha: #dbe5ef;
+}
+
+/* ---------- peças reutilizadas ---------- */
+
+.botao {
+    display: inline-flex;
     align-items: center;
-    padding: 15px 10%;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.15rem;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.botao-cheio {
+    background: var(--sea-marinho);
+    color: #fff;
+}
+
+.botao-cheio:hover {
+    background: var(--sea-marinho-claro);
+}
+
+.botao-contorno {
+    background: #fff;
+    border-color: var(--sea-linha);
+    color: var(--sea-marinho);
+}
+
+.botao-contorno:hover {
+    border-color: var(--sea-azul);
+    color: var(--sea-azul);
+}
+
+.botao-grande {
+    padding: 0.85rem 1.6rem;
+    font-size: 1rem;
+}
+
+.foto-usuario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--sea-marinho);
+    color: #fff;
+    font-weight: 800;
+    object-fit: cover;
+}
+
+.foto-pequena {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+}
+
+.foto-media {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--sea-azul);
+    outline-offset: 2px;
+}
+
+
+/* ---------- navbar ---------- */
+
+/* Sem isto a navbar e o rodapé mudavam de tamanho de uma página para outra */
+.topo,
+.topo *,
+.rodape,
+.rodape * {
+    box-sizing: border-box;
+}
+
+.topo {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
-    background-color: #c9e4f7;
-    transition: all 0.3s ease;
+    padding: 12px 16px;
     z-index: 9999;
 }
 
-.nav_bar.rolou {
-    background-color: rgba(255, 255, 255, 0.95);
-    padding: 8px 10%;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-}
-
-
-.nav-left, .nav-center, .nav-right {
+/* No alto da página a barra é transparente; ao rolar vira uma "pílula" branca flutuante */
+.nav {
+    position: relative;
     display: flex;
     align-items: center;
+    gap: 1.25rem;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 8px 14px 8px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: max-width 0.6s cubic-bezier(0.22, 1, 0.36, 1), padding 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
 }
 
-.nav-left {
-    gap: 20px;
-    flex: 1; 
+/* Ao rolar, a barra encolhe e os itens deslizam em direção ao meio.
+   O "100% - 140px" garante o movimento também em telas menores ou com zoom. */
+.topo.rolou .nav {
+    max-width: min(980px, calc(100% - 140px));
+    padding: 6px 12px 6px 20px;
 }
 
-.nav-center {
-    flex: 2; 
-    justify-content: center;
+.topo {
+    transition: padding 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-right {
-    flex: 1; 
-    justify-content: flex-end;
-    gap: 20px;
+.topo.rolou {
+    padding-top: 8px;
 }
 
-.btn-perfil,
-.btn-sair {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 20px;
-    border-radius: 50px;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+/* Entrada: quando a página abre, a barra desce e os itens aparecem um depois do outro */
+@keyframes nav-descer {
+    from {
+        opacity: 0;
+        transform: translateY(-24px);
+    }
 }
 
-.btn-perfil svg,
-.btn-sair svg {
-    width: 18px;
-    height: 18px;
+@keyframes nav-surgir {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+.nav {
+    animation: nav-descer 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nav-links > li,
+.nav-busca,
+.nav-conta {
+    animation: nav-surgir 0.5s ease both;
+}
+
+.nav-links > li:nth-child(1) { animation-delay: 0.15s; }
+.nav-links > li:nth-child(2) { animation-delay: 0.22s; }
+.nav-links > li:nth-child(3) { animation-delay: 0.29s; }
+.nav-busca { animation-delay: 0.36s; }
+.nav-conta { animation-delay: 0.43s; }
+
+/* Vidro fosco: fundo meio transparente + desfoque do que passa por trás.
+   Para mais ou menos transparência, mude o último número do background (0 a 1). */
+.topo.rolou .nav {
+    background: rgba(255, 255, 255, 0.42);
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 10px 30px rgba(22, 38, 58, 0.12);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+}
+
+.nav-marca {
+    display: flex;
     flex-shrink: 0;
 }
 
-.btn-perfil {
-    color: #1e293b;
-
-}
-
-.btn-perfil:hover {
-    background-color: #1e293b;
-    color: #ffffff;
-}
-
-/* Sair: vermelho, com o ícone de porta/seta */
-.btn-sair {
-    color: #b91c1c;
-    background-color: transparent;
-}
-
-.btn-sair:hover {
-    background-color: #b91c1c;
-    color: #ffffff;
-}
-
-.btn-sair svg {
-    transition: transform 0.2s ease;
-}
-
-.btn-sair:hover svg {
-    transform: translateX(2px);
-}
-
-.btn-perfil:focus-visible,
-.btn-sair:focus-visible {
-    outline: 3px solid #5851EA;
-    outline-offset: 3px;
-}
-
-.logo-site {
-    height: 50px;
-    width: auto;
-    display: inline-block;
-    vertical-align: middle;
+.nav-marca img {
+    width: 46px;
+    height: 46px;
     object-fit: contain;
-    transition: height 0.3s ease;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav_bar.rolou .logo-site {
-    height: 50px;
+.topo.rolou .nav-marca img {
+    transform: scale(0.85);
 }
-
-
-.busca-nav {
-    max-width: 250px; 
-    width: 100%;
-    opacity: 0;
-    transform: translateY(-10px);
-    pointer-events: none;
-    transition: all 0.3s ease;
+.nav-painel {
     display: flex;
     align-items: center;
-    background-color: #ffffff;
-    border-radius: 50px;
-    padding: 6px 6px 6px 18px;
-    border: 1px solid #cbd5e1;
-}
-
-.nav_bar.mostrar-busca .busca-nav {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-}
-
-.busca-nav .input-busca {
-    border: none;
-    outline: none;
-    background: transparent;
-    width: 100%;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    font-size: 13px;
-    color: #1e293b;
-}
-
-.busca-nav .input-busca::placeholder {
-    color: #94a3b8;
-}
-
-.busca-nav .busca-nav-botao {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: #64748b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 5px 12px;
-    transition: color 0.2s ease;
-}
-
-.busca-nav .busca-nav-botao:hover {
-    color: #1e293b;
-}
-
-.busca-nav .busca-nav-botao svg {
-    width: 16px;
-    height: 16px;
-    stroke: currentColor;
-    display: block;
+    gap: 1rem;
+    flex: 1;
 }
 
 .nav-links {
+    position: relative;
     display: flex;
     align-items: center;
-    list-style: none;
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
-    gap: 35px; 
+    list-style: none;
 }
 
-.nav-links li a.nav-link {
-    text-decoration: none;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1e293b;
-    letter-spacing: 0.5px;
-    display: flex;
+.nav-link {
+    display: inline-flex;
     align-items: center;
-    transition: color 0.2s ease;
+    gap: 0.35rem;
+    padding: 0.55rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--sea-marinho);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
 }
 
-.nav-links li a.nav-link:hover {
-    color: #64748b;
-}   
+.nav-link {
+    position: relative;
+    z-index: 1;
+}
 
+.nav-link:hover,
+.nav-link.atual,
+.tem-menu.aberto > .nav-link {
+    color: var(--sea-azul);
+}
 
-.dropdown {
+/* Realce que desliza de um item para o outro (posição definida no base.js) */
+.nav-realce {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: rgba(201, 228, 247, 0.75);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.nav-realce.visivel {
+    opacity: 1;
+}
+
+.seta {
+    transition: transform 0.18s ease;
+}
+
+.tem-menu.aberto .seta {
+    transform: rotate(180deg);
+}
+
+/* menus suspensos */
+.tem-menu {
     position: relative;
 }
 
-.nav-links .dropdown-menu {
-    display: none;
+.nav-menu {
     position: absolute;
     top: 100%;
-    left: 50%;
-    transform: translateX(-50%); 
-    background-color: #ffffff;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    border-radius: 8px;
-    padding: 10px 0;
-    min-width: 220px;
-    flex-direction: column;
-    gap: 0;
-    border: 1px solid #e2e8f0;
-    margin-top: 15px;
-    list-style: none ; 
-}
-
-.nav-links .dropdown-menu::before {
-    content: '';
-    position: absolute;
-    top: -15px;
     left: 0;
-    width: 100%;
-    height: 15px;
+    padding-top: 14px;          /* ponte: o mouse não "cai" entre o botão e o menu */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px) scale(0.98);
+    transform-origin: top left;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
 }
 
-.nav-links .dropdown:hover .dropdown-menu {
-    display: flex;
+.nav-menu-direita {
+    left: auto;
+    right: 0;
+    transform-origin: top right;
 }
 
-.nav-links .dropdown-menu li {
-    width: 100%;
-    list-style: none ; 
-    list-style-type: none ;
+.tem-menu.aberto > .nav-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
 }
 
-.nav-links .dropdown-menu li a {
-    padding: 10px 20px;
-    display: block;
-    width: 100%;
-    color: #475569;
-    font-weight: 500;
-    text-decoration: none;
-    font-size: 13px;
-    transition: background-color 0.2s, color 0.2s, text-decoration-color 0.2s;
+.nav-menu-caixa {
+    padding: 1.1rem;
+    background: #fff;
+    border: 1px solid rgba(22, 38, 58, 0.08);
+    border-radius: 20px;
+    box-shadow: 0 18px 45px rgba(22, 38, 58, 0.16);
 }
 
-.nav-links .dropdown-menu li a:hover {
-    background-color: #f8fafc;
-    color: #0b1329;
-}
-
-.nav-links .dropdown-menu li a.materiaisx:hover {
-    color: #ecb91e;
-    text-decoration: underline;
-    text-decoration-color: #ecb91e;
-    text-underline-offset: 6px;
-    text-decoration-thickness: 2px;
-}
-
-.nav-links .dropdown-menu li a.cursos_facul:hover {
-    color: #5851EA;
-    text-decoration: underline;
-    text-decoration-color: #5851EA;
-    text-underline-offset: 6px;
-    text-decoration-thickness: 2px;
-}
-
-.btn-entrar {
-    text-decoration: none;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1e293b;
-    transition: color 0.2s ease;
-}
-
-.btn-entrar:hover {
-    color: #64748b;
-}
-
-.btn-cadastrar {
-    background-color: #ecb91e; 
-    color: #1e293b;
-    padding: 10px 24px;
-    border-radius: 50px;
-    text-decoration: none;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.btn-cadastrar:hover {
-    background-color: #f8c733;
-    transform: translateY(-2px); 
-}
-
-
-.espaco_hr {
-    height: 50px;
-    background-color: #c9e4f7;
-    margin: 0;
-    border: none;     
-    display: block;   
-}
-.site-footer {
-    background-color: #F0F0F0; 
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    padding: 60px 0 30px 0;
-    width: 100%;
-    margin-top: 0px;
-    border-top: 1px solid #e2e8f0;
-}
-
-.footer-container {
+.nav-menu-duplo {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; 
-    gap: 32px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1.25rem;
+    width: 560px;
 }
 
-.footer-coluna {
-    display: flex;
-    flex-direction: column;
-}
-
-.footer-logo {
-    height: 45px;
-    width: auto;
-    object-fit: contain;
-    align-self: flex-start;
-    margin-bottom: 16px;
-}
-
-.footer-descricao {
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: #64748b;
-    margin: 0;
-    max-width: 260px;
-}
-
-.footer-titulo {
-    color: #0f172a;
-    font-size: 18px;
+.nav-menu-titulo {
+    margin: 0.2rem 0.6rem 0.4rem;
+    color: var(--sea-texto-suave);
+    font-size: 0.78rem;
     font-weight: 700;
-    margin: 0 0 18px 0;
-    letter-spacing: -0.3px;
 }
 
-.footer-links {
-    list-style: none !important;
-    padding: 0;
-    margin: 0;
-}
-
-.footer-links li {
-    list-style-type: none ;
-    margin-bottom: 10px;
-}
-
-.footer-links li a {
-    color: #475569;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    transition: color 0.2s ease, text-decoration-color 0.2s ease;
-}
-
-.footer-links li a:hover {
-    color: #0f172a;
-}
-
-
-.email-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: #475569;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    transition: color 0.2s ease;
-}
-
-.email-link:hover {
-    color: #0f172a;
-}
-
-.footer-divisor {
-    border: 0;
-    border-top: 1px solid #e2e8f0;
-    max-width: 1200px;
-    margin: 40px auto 25px auto;
-}
-
-.footer-bottom {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
+.nav-menu-item {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.footer-legal {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-    color: #64748b;
-    flex-wrap: wrap;
-}
-
-.footer-legal a {
-    color: #64748b;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.6rem;
+    border-radius: 14px;
+    color: var(--sea-marinho);
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition: background 0.18s ease;
 }
 
-.footer-legal a:hover {
-    color: #0f172a;
+.nav-menu-item:hover {
+    background: #f1f6fb;
 }
 
-.divisor-vertical {
-    color: #cbd5e1;
-}
-
-.footer-redes-circulares {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-.social-circle {
+.nav-menu-icone {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background-color: #f1f5f9;
-    color: #334155;
-    text-decoration: none;
-    transition: all 0.2s ease;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--sea-ceu);
+    color: var(--sea-marinho);
 }
 
-.social-circle:hover {
-    background-color: #0b1329; 
-    color: #ffffff;
-    transform: translateY(-2px);
+.nav-menu-item:hover .nav-menu-icone {
+    background: rgb(62, 183, 238);
+    color: #020101;
+}
+
+.nav-menu-item strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.nav-menu-item small {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--sea-texto-suave);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+/* busca */
+.nav-busca {
+    display: flex;
+    align-items: center;
+    width: 240px;
+    margin-left: auto;
+    padding: 3px 3px 3px 14px;
+    background: #fff;
+    border: 1.5px solid var(--sea-linha);
+    border-radius: 999px;
+    transition: border-color 0.18s ease, opacity 0.25s ease, visibility 0.25s;
+}
+
+.nav-busca:focus-within {
+    border-color: var(--sea-azul);
+}
+
+.nav-busca input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--sea-marinho);
+    font-family: inherit;
+    font-size: 0.88rem;
+}
+
+.nav-busca button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sea-marinho);
+    color: #fff;
+    cursor: pointer;
+}
+
+.nav-busca button:hover {
+    background: var(--sea-azul);
+}
+
+form.buscando button {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.sem-busca-nav .nav-busca {
+    display: none;
+}
+
+/* só quando a busca não existe na barra; nas outras páginas é a busca que empurra para a direita */
+.sem-busca-nav .nav-conta {
+    margin-left: auto;
+}
+
+.busca-nav-ao-rolar .nav-busca {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.busca-nav-ao-rolar .topo.mostrar-busca .nav-busca {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* conta */
+.nav-conta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.conta-botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 4px 12px 4px 4px;
+    background: #fff;
+    border: 1.5px solid var(--sea-linha);
+    border-radius: 999px;
+    color: var(--sea-marinho);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.18s ease;
+}
+
+.conta-botao:hover,
+.tem-menu.aberto > .conta-botao {
+    border-color: var(--sea-azul);
+}
+
+.conta-nome {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conta-menu {
+    width: 270px;
+    padding: 0.6rem;
+}
+
+.conta-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.6rem 0.9rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid var(--sea-linha);
+}
+
+.conta-cabecalho div {
+    min-width: 0;
+}
+
+.conta-cabecalho strong,
+.conta-cabecalho small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conta-cabecalho strong {
+    color: var(--sea-marinho);
+    font-size: 0.95rem;
+}
+
+.conta-cabecalho small {
+    color: var(--sea-texto-suave);
+    font-size: 0.8rem;
+}
+
+.conta-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem;
+    border-radius: 10px;
+    color: var(--sea-marinho);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.conta-link:hover {
+    background: #f1f6fb;
+}
+
+.conta-sair {
+    margin-top: 0.4rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--sea-linha);
+    border-radius: 0 0 10px 10px;
+    color: #b42318;
+}
+
+.conta-sair:hover {
+    background: #fef3f2;
+}
+
+.nav-hamburguer {
+    display: none;
+    margin-left: auto;
+    padding: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--sea-marinho);
+    cursor: pointer;
+}
+
+/* No computador, os menus também abrem ao passar o mouse */
+@media (hover: hover) and (min-width: 961px) {
+    .tem-menu:hover > .nav-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .tem-menu:hover .seta {
+        transform: rotate(180deg);
+    }
+}
+
+/* Telas menores: os itens vão para um painel aberto pelo botão de menu */
+@media (max-width: 960px) {
+    .nav,
+    .topo.rolou .nav {
+        max-width: none;
+        background: rgba(255, 255, 255, 0.96);
+        border-color: rgba(22, 38, 58, 0.08);
+        box-shadow: 0 6px 20px rgba(22, 38, 58, 0.1);
+    }
+
+    .nav-hamburguer {
+        display: flex;
+    }
+
+    .nav-painel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        padding: 1rem;
+        background: #fff;
+        border: 1px solid rgba(22, 38, 58, 0.08);
+        border-radius: 22px;
+        box-shadow: 0 18px 45px rgba(22, 38, 58, 0.16);
+    }
+
+    .nav.aberta .nav-painel {
+        display: flex;
+    }
+
+    .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .nav-link {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.8rem;
+    }
+
+    .nav-realce {
+        display: none;
+    }
+
+    .nav-link:hover,
+    .tem-menu.aberto > .nav-link {
+        background: #f1f6fb;
+    }
+
+    /* no celular o menu abre dentro do painel, sem flutuar */
+    .nav-menu {
+        display: none;
+        position: static;
+        padding-top: 0;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .tem-menu.aberto > .nav-menu {
+        display: block;
+    }
+
+    .nav-menu-caixa {
+        padding: 0.25rem 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .nav-menu-duplo,
+    .conta-menu {
+        display: block;
+        width: auto;
+    }
+
+    .nav-busca,
+    .busca-nav-ao-rolar .nav-busca {
+        width: auto;
+        margin-left: 0;
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .nav-conta,
+    .sem-busca-nav .nav-conta,
+    .busca-nav-ao-rolar .nav-conta {
+        flex-direction: column;
+        align-items: stretch;
+        margin-left: 0;
+    }
+
+    .conta-botao {
+        width: 100%;
+    }
+
+    .conta-botao .seta {
+        margin-left: auto;
+    }
+
+    .conta-nome {
+        max-width: none;
+    }
+}
+
+
+/* ---------- rodapé ---------- */
+
+.rodape {
+    margin-top: 5rem;
+    color: var(--sea-marinho);
+}
+
+/* Ondas: fazem a passagem do branco da página para o azul do rodapé */
+.rodape-onda {
+    display: block;
+    width: 100%;
+    height: 120px;
+}
+
+.rodape-corpo {
+    margin-top: -1px;            /* evita um fio branco entre a onda e o rodapé */
+    padding: 1.5rem 20px 2rem;
+    background: var(--sea-ceu);
+}
+
+.rodape-caixa {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 2.2fr;
+    gap: 2.5rem 4rem;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.rodape-logo {
+    width: 92px;
+    height: 92px;
+    object-fit: contain;
+}
+
+.rodape-sobre p {
+    max-width: 38ch;
+    margin: 0.75rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.rodape-tudo {
+    display: inline-block;
+    margin-top: 0.9rem;
+    color: var(--sea-marinho);
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-bottom: 2px solid rgba(22, 38, 58, 0.25);
+}
+
+.rodape-tudo:hover {
+    border-color: var(--sea-marinho);
+}
+
+.rodape-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+
+.rodape-links h2 {
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.rodape-links a {
+    display: block;
+    width: fit-content;
+    margin-bottom: 0.6rem;
+    color: var(--sea-marinho);
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+.rodape-links a:hover {
+    color: var(--sea-azul);
+    text-decoration: underline;
+}
+
+.rodape-fim {
+    padding: 0 20px 1.5rem;
+    background: var(--sea-ceu);
+    color: var(--sea-texto-suave);
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+/* só uma linha separa os links dos créditos */
+.rodape-fim div {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(22, 38, 58, 0.15);
+}
+
+.rodape-fim p {
+    margin: 0;
+}
+
+.rodape-fim a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.rodape-fim a:hover {
+    color: var(--sea-marinho);
+}
+
+@media (max-width: 800px) {
+    .rodape-onda {
+        height: 64px;
+    }
+
+    .rodape-caixa {
+        grid-template-columns: 1fr;
+    }
+
+    .rodape-links {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .rodape-links {
+        grid-template-columns: 1fr;
+    }
+}
+/* ---------- movimento (vale para o site todo) ---------- */
+
+/* Botões: só "afundam" de leve no clique */
+.botao:active {
+    transform: scale(0.97);
+}
+
+/* Lupa das barras de pesquisa */
+.nav-busca button svg,
+.botao_busca svg {
+    transition: transform 0.25s ease;
+}
+
+.nav-busca button:hover svg,
+.botao_busca:hover svg {
+    transform: scale(1.18) rotate(-8deg);
+}
+
+/* Entrada ao rolar: o base.js põe a classe "revelar" e troca por "visivel"
+   quando o elemento aparece na tela */
+.revelar {
+    opacity: 0;
+    transform: translateY(22px);
+}
+
+.revelar.visivel {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ---------- avisos rápidos (mensagens flash) ---------- */
+
+.avisos {
+    position: fixed;
+    top: 96px;
+    left: 50%;
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(480px, calc(100% - 32px));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* login e cadastro não têm navbar */
+.avisos-sem-nav {
+    top: 20px;
+}
+
+/* aparece, fica alguns segundos e some sozinho */
+.aviso {
+    margin: 0;
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid #c9e4f7;
+    background: #fff;
+    color: var(--sea-marinho);
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(22, 38, 58, 0.16);
+    animation: aviso-passar 6s ease forwards;
+}
+
+.aviso-ok {
+    border-color: #abefc6;
+    background: #ecfdf3;
+    color: #067647;
+}
+
+.aviso-erro {
+    border-color: #fecdca;
+    background: #fef3f2;
+    color: #b42318;
+}
+
+@keyframes aviso-passar {
+    0% {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    8%, 85% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* Quem pede "menos movimento" no sistema (no Windows: Configurações > Acessibilidade >
+   Efeitos visuais > Efeitos de animação desligado) continua vendo as transições,
+   mas as entradas viram só um surgir suave, sem deslocamento. */
+@media (prefers-reduced-motion: reduce) {
+    .revelar {
+        transform: none;
+    }
+
+    @keyframes nav-descer {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes nav-surgir {
+        from {
+            opacity: 0;
+        }
+    }
+}
+
+
+/* ---------- logo de instituição (usada em vários lugares) ---------- */
+
+/* Caixa de tamanho fixo: a sigla fica embaixo e a imagem, quando existe, por cima.
+   Se a imagem falhar ela é removida e a sigla aparece. */
+.ies-logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f1f6fb;
+}
+
+.ies-logo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.ies-logo-sigla {
+    max-width: 100%;
+    padding: 0 4px;
+    overflow: hidden;
+    color: var(--sea-marinho);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ies-logo-grande {
+    width: 112px;
+    height: 112px;
+    border-radius: 20px;
+}
+
+.ies-logo-grande img {
+    padding: 10px;
+}
+
+.ies-logo-grande .ies-logo-sigla {
+    font-size: 1.3rem;
+}
+
+.ies-logo-mini {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+}
+
+.ies-logo-mini img {
+    padding: 3px;
+}
+
+/* siglas longas (UNICSUL, UNINOVE, PUC-CAMPINAS) em letra menor para caber na caixa */
+.ies-logo-sigla-longa {
+    font-size: 0.62rem;
+}
+
+.ies-logo-grande .ies-logo-sigla-longa {
+    font-size: 0.95rem;
+}
+
+
+/* ---------- link "Voltar" ---------- */
+
+.link-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.5rem 0 1.25rem;
+    color: var(--sea-azul);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.link-voltar:hover {
+    text-decoration: underline;
+}
+
+
+/* ---------- botão de voltar ao topo ---------- */
+
+/* fechado: um círculo com a seta. Aberto (mouse em cima, foco do teclado ou logo que
+   aparece pela primeira vez): vira uma pílula com "Voltar ao topo" e a seta fica subindo */
+.voltar-topo {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    height: 52px;
+    padding: 0 16px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: var(--sea-azul);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 800;
+    box-shadow: 0 12px 28px rgba(31, 111, 168, 0.4);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px) scale(0.9);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s, background 0.2s ease;
+}
+
+.voltar-topo.visivel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.voltar-topo:hover,
+.voltar-topo:focus-visible {
+    background: var(--sea-marinho);
+}
+
+.voltar-topo:focus-visible {
+    outline: 3px solid #9cc3e4;
+    outline-offset: 3px;
+}
+
+/* a seta fica numa "janelinha": quando sobe, some por cima e volta por baixo */
+.voltar-topo-seta {
+    display: flex;
+    height: 20px;
+    overflow: hidden;
+}
+
+.voltar-topo-texto {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition: max-width 0.35s ease, opacity 0.25s ease, margin 0.35s ease;
+}
+
+.voltar-topo:hover .voltar-topo-texto,
+.voltar-topo:focus-visible .voltar-topo-texto,
+.voltar-topo.aberto .voltar-topo-texto {
+    max-width: 140px;
+    margin-left: 8px;
+    opacity: 1;
+}
+
+.voltar-topo:hover .voltar-topo-seta svg,
+.voltar-topo:focus-visible .voltar-topo-seta svg,
+.voltar-topo.aberto .voltar-topo-seta svg {
+    animation: seta-sobe 1s ease-in-out infinite;
+}
+
+@keyframes seta-sobe {
+    0% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    45% {
+        transform: translateY(-120%);
+        opacity: 0;
+    }
+    46% {
+        transform: translateY(120%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* quem pediu menos movimento no sistema vê o texto, sem a seta se mexendo */
+@media (prefers-reduced-motion: reduce) {
+    .voltar-topo .voltar-topo-seta svg {
+        animation: none !important;
+    }
+}
+
+@media (max-width: 560px) {
+    .voltar-topo {
+        right: 16px;
+        bottom: 16px;
+        height: 48px;
+        padding: 0 14px;
+    }
+}
+
+
+
+/* ---------- comparar cursos ---------- */
+
+/* botão "Comparar" dos cards e da página do curso (só para quem está logado) */
+.btn-comparar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    height: 38px;
+    padding: 0 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--sea-marinho);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-comparar:hover {
+    border-color: #9cc3e4;
+}
+
+.btn-comparar.ativo {
+    background: #f1f6fb;
+    border-color: #9cc3e4;
+    color: var(--sea-azul);
+}
+
+.btn-comparar:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* "Comparar" mostra as duas colunas; "Comparando" mostra o certinho */
+.btn-comparar .icone-comparando,
+.btn-comparar.ativo .icone-comparar {
+    display: none;
+}
+
+.btn-comparar.ativo .icone-comparando {
+    display: block;
+}
+
+/* item "Comparar cursos" do menu da conta */
+.conta-comparar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.conta-comparar[hidden] {
+    display: none;
+}
+
+.conta-contador {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--sea-marinho);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 20px;
+    text-align: center;
+}
+
+/* o aviso "Ver comparação" tem link: ele precisa receber o clique */
+.aviso a {
+    pointer-events: auto;
+    margin-left: 0.5rem;
+    color: var(--sea-azul);
+    font-weight: 800;
 }

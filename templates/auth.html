@@ -80,6 +80,9 @@
                         role="tabpanel" aria-labelledby="tab-login">
 
                         <form method="POST" action="{{ url_for('login') }}" novalidate>
+                            {% if proximo %}
+                            <input type="hidden" name="next" value="{{ proximo }}">
+                            {% endif %}
 
                             {{ campo('l-email', 'E-mail', 'email', 'email', 'email', 'email',
                                 'Digite aqui o seu e-mail', 'Insira um e-mail válido.') }}

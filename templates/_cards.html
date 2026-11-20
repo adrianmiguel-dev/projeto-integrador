@@ -1,0 +1,67 @@
+{# Cards de material e de curso, usados em Materiais, Cursos e na página de pesquisa.
+   Uso: {% from "_cards.html" import card_material, card_curso with context %} #}
+{% from "_favorito.html" import botao_favorito with context %}
+{% from "_ies.html" import logo_ies with context %}
+{% from "_comparar.html" import botao_comparar with context %}
+
+{% macro card_material(material, favoritos) %}
+<article class="material-card">
+    <div class="material-info">
+        <h3 class="material-title">{{ material.material }}</h3>
+
+        <div class="material-card-top">
+            <a href="{{ url_for('materiais', macromateria=material.macromateria) }}" class="material-subject">{{ material.macromateria }}</a>
+
+            {% set mod = material.modalidade|default('', true)|trim|lower %}
+            {% if mod == "gratuito" %}
+            <span class="material-modality gratuito">Gratuito</span>
+            {% elif mod == "pago" %}
+            <span class="material-modality pago">Pago</span>
+            {% else %}
+            <span class="material-modality">{{ material.modalidade }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="favorito-acoes material-acoes">
+        {{ botao_favorito("material", material.ID_MATERIAL, material.ID_MATERIAL in favoritos) }}
+
+        <a href="{{ material.url }}" target="_blank" rel="noopener noreferrer" class="material-link">
+            Acessar material
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M4 4a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-1 0V5.707L4.854 10.854a.5.5 0 0 1-.708-.708L9.293 5H4.5A.5.5 0 0 1 4 4z"/>
+                <path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-5a.5.5 0 0 0-1 0v5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5h5a.5.5 0 0 0 0-1h-5z"/>
+            </svg>
+        </a>
+    </div>
+</article>
+{% endmacro %}
+
+{% macro card_curso(curso, favoritos) %}
+<div class="sea-course-card">
+    <h2 class="course-title">{{ curso.nome_exibicao }}</h2>
+    <a class="course-university" href="{{ url_for('instituicao_detalhe', id_ies=curso.ID_IES) }}">
+        {{ logo_ies(curso.ies, "ies-logo-mini") }}
+        <span>{% if curso.ies.SG_IES %}<strong>{{ curso.ies.SG_IES }}</strong> · {% endif %}{{ curso.ies.NOME_IES }}</span>
+    </a>
+
+    <div class="course-tags">
+        <span class="tag tag-area">{{ curso.AREA_CURSO|upper }}</span>
+        <span class="tag tag-rede">{{ curso.ies.TP_REDE|upper }}</span>
+        <span class="tag tag-grau">{{ curso.GRAU_ACADEMICO|upper }}</span>
+        {% if curso.MODALIDADE %}
+        <span class="tag tag-mod">{{ curso.MODALIDADE|upper }}</span>
+        {% endif %}
+    </div>
+
+    <div class="course-footer">
+        {# cidade onde o curso é oferecido (pode ser diferente da sede da instituição) #}
+        <span class="footer-info">{{ curso.NO_MUNICIPIO_CURSO }}/{{ curso.SG_UF_CURSO }}</span>
+        <div class="favorito-acoes">
+            {{ botao_comparar(curso.ID_CURSO) }}
+            {{ botao_favorito("curso", curso.ID_CURSO, curso.ID_CURSO in favoritos) }}
+            <a href="{{ url_for('curso_detalhe', id_curso=curso.ID_CURSO) }}" class="sea-btn-acessar">Ver detalhes</a>
+        </div>
+    </div>
+</div>
+{% endmacro %}

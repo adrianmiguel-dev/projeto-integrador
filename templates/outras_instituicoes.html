@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>{{ curso.nome_exibicao }} em outras instituições - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/outras_instituicoes.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+{% from "_voltar.html" import voltar %}
+{% from "_ies.html" import logo_ies with context %}
+{% from "_paginacao.html" import paginacao %}
+
+<div class="sea-page">
+    <div class="sea-container outras">
+
+        {{ voltar(url_for('curso_detalhe', id_curso=curso.ID_CURSO)) }}
+
+        <h1 class="sea-title">{{ curso.nome_exibicao }} em outras instituições</h1>
+        <p class="sea-subtitle">Toque numa instituição para ver o curso de {{ curso.nome_exibicao }} dela, com as cidades onde é oferecido.</p>
+
+        <h2 class="sea-section-title" id="lista-outras">Instituições que oferecem {{ curso.nome_exibicao }}</h2>
+        <p class="sea-results-count">
+            <strong>{{ total|milhar }}</strong> {{ 'instituição' if total == 1 else 'instituições' }}
+            · sem {{ curso.ies.SG_IES or curso.ies.NOME_IES }}, que você estava vendo
+            {% if ultima_pagina > 1 %}· página {{ pagina }} de {{ ultima_pagina }}{% endif %}
+        </p>
+
+        <div class="outras-lista">
+            {% for item in instituicoes %}
+            {% set ies = item.ies %}
+            {# a linha inteira é o link; abre a instituição já buscando este curso #}
+            <a class="outras-linha" href="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES, busca=curso.nome_exibicao) }}">
+                {{ logo_ies(ies) }}
+                <span class="outras-texto">
+                    <strong>{{ ies.NOME_IES }}</strong>
+                    <span>{% if ies.SG_IES %}{{ ies.SG_IES }} · {% endif %}{{ ies.TP_REDE|capitalize }}</span>
+                    <span class="outras-onde">
+                        {{ item.ofertas }} {{ 'oferta' if item.ofertas == 1 else 'ofertas' }} · {{ item.onde }}
+                    </span>
+                </span>
+                <span class="outras-seta" aria-hidden="true">&rarr;</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        {{ paginacao("outras_instituicoes", pagina, ultima_pagina, paginas, filtros, "lista-outras") }}
+
+    </div>
+</div>
+{% endblock %}

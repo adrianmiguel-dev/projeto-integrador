@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Instituições - SEA</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/instituicoes.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+{% from "_voltar.html" import voltar %}
+{% from "_ies.html" import logo_ies with context %}
+{% from "_paginacao.html" import paginacao %}
+
+<div class="sea-page">
+    <div class="sea-container">
+
+        {{ voltar(url_for('inicio')) }}
+
+        <div class="sea-hero">
+            <div class="sea-hero-tag">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M12 3 3 8h18z"/>
+                </svg>
+                BIBLIOTECA SEA
+            </div>
+
+            <h1 class="sea-title">Instituições</h1>
+            <p class="sea-subtitle">Escolha a faculdade ou universidade e veja todos os cursos que ela oferece.</p>
+
+            <form id="form-instituicoes" class="sea-search-row" action="{{ url_for('instituicoes') }}" method="GET" role="search">
+                <div class="sea-search">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                    </svg>
+                    <input type="text" name="busca" value="{{ busca }}" placeholder="Nome ou sigla (ex.: USP, Unicamp, federal do pará)" aria-label="Buscar instituição">
+                </div>
+                <button type="submit" class="sea-search-btn">Pesquisar</button>
+            </form>
+        </div>
+
+        <div class="ies-filtros">
+            <select class="sea-select-filter" name="estado" form="form-instituicoes" aria-label="Estado da sede" data-enviar-ao-mudar>
+                <option value="">Estado da sede</option>
+                {% for uf in estados %}
+                <option value="{{ uf }}" {% if request.args.get('estado') == uf %}selected{% endif %}>{{ uf }}</option>
+                {% endfor %}
+            </select>
+
+            <select class="sea-select-filter" name="cidade" form="form-instituicoes" aria-label="Cidade da sede" data-enviar-ao-mudar {% if not cidades %}disabled{% endif %}>
+                {% if cidades %}
+                <option value="">Todas as cidades</option>
+                {% for nome in cidades %}
+                <option value="{{ nome }}" {% if cidade == nome %}selected{% endif %}>{{ nome }}</option>
+                {% endfor %}
+                {% else %}
+                <option value="">Escolha um estado primeiro</option>
+                {% endif %}
+            </select>
+
+            <select class="sea-select-filter" name="rede" form="form-instituicoes" aria-label="Rede" data-enviar-ao-mudar>
+                <option value="">Rede</option>
+                <option value="Pública" {% if request.args.get('rede') == 'Pública' %}selected{% endif %}>Pública</option>
+                <option value="Privada" {% if request.args.get('rede') == 'Privada' %}selected{% endif %}>Privada</option>
+            </select>
+
+            <select class="sea-select-filter" name="tipo" form="form-instituicoes" aria-label="Tipo de instituição" data-enviar-ao-mudar>
+                <option value="">Tipo de instituição</option>
+                {% for tipo in tipos %}
+                <option value="{{ tipo }}" {% if request.args.get('tipo') == tipo %}selected{% endif %}>{{ tipo }}</option>
+                {% endfor %}
+            </select>
+
+            {% if request.args.get('estado') or request.args.get('rede') or request.args.get('tipo') or busca %}
+            <a href="{{ url_for('instituicoes') }}" class="sea-clear-filters">Limpar filtros</a>
+            {% endif %}
+        </div>
+
+        <p class="sea-results-count" id="lista-instituicoes">
+            <strong>{{ total|milhar }}</strong> {% if total == 1 %}instituição encontrada{% else %}instituições encontradas{% endif %}
+            {% if ultima_pagina > 1 %}· página {{ pagina }} de {{ ultima_pagina|milhar }}{% endif %}
+        </p>
+
+        {% if instituicoes %}
+        <div class="ies-grade">
+            {% for ies, qtd in instituicoes %}
+            <a class="ies-card" href="{{ url_for('instituicao_detalhe', id_ies=ies.ID_IES) }}">
+                {{ logo_ies(ies) }}
+                <span class="ies-card-texto">
+                    <strong class="ies-card-nome">{{ ies.NOME_IES }}</strong>
+                    <span class="ies-card-info">{% if ies.SG_IES %}{{ ies.SG_IES }} · {% endif %}{{ ies.NO_MUNICIPIO_IES }}/{{ ies.SG_UF_IES }}</span>
+                    <span class="ies-card-info">{{ ies.TP_REDE }} · {{ ies.TP_ORG_ACADEMICA }}</span>
+                    <span class="ies-card-cursos">{{ qtd|milhar }} {{ 'curso' if qtd == 1 else 'cursos' }}</span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="sea-results-empty">Nenhuma instituição encontrada com esses filtros.</p>
+        {% endif %}
+
+        {{ paginacao("instituicoes", pagina, ultima_pagina, paginas, filtros, "lista-instituicoes") }}
+
+    </div>
+</div>
+{% endblock %}

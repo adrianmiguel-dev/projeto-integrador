@@ -1,197 +1,229 @@
 <!DOCTYPE html>
-    <html lang="pt-br">
+<html lang="pt-br">
+{% from "_avatar.html" import foto_usuario %}
+{% set com_layout = request.endpoint != 'login' and request.endpoint != 'cadastro' %}
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}">
+    {% block head %}{% endblock %}
+</head>
 
-        <script>
-            window.addEventListener('scroll', function () {
-                const nav = document.getElementById('main-nav');
+{# Na página inicial e na de pesquisa já existe uma barra de pesquisa grande;
+   por isso a da navbar fica escondida nelas (na inicial, aparece ao rolar). #}
+<body class="{% if com_layout %}com-nav{% endif %}{% if request.endpoint == 'inicio' %} busca-nav-ao-rolar{% elif request.endpoint == 'conteudo' %} sem-busca-nav{% endif %}">
+{% if com_layout %}
 
-                if (window.scrollY > 80) {
-                    nav.classList.add('rolou');
-                } else {
-                    nav.classList.remove('rolou');
-                }
+<header class="topo" id="topo">
+    <nav class="nav" aria-label="Navegação principal">
 
-                if (window.scrollY > 450) {
-                    nav.classList.add('mostrar-busca');
-                } else {
-                    nav.classList.remove('mostrar-busca');
-                }
-            });
-        </script>
-        {% block head %}{% endblock %}
-    </head>
+        <a class="nav-marca" href="{{ url_for('inicio') }}" aria-label="SEA, página inicial">
+            <img src="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}" alt="">
+        </a>
 
-    <body class="{% if request.endpoint != 'login' and request.endpoint != 'cadastro' %}com-nav{% endif %}">
-    {% if request.endpoint != 'login' and request.endpoint != 'cadastro' %}
+        <button type="button" class="nav-hamburguer" id="nav-hamburguer" aria-expanded="false" aria-controls="nav-painel" aria-label="Abrir menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+        </button>
 
-    <nav class="nav_bar" id="main-nav">
-        <div class="nav-left">
-            <div class="ico">
-                {% if request.endpoint != 'inicio' %}
-                <a href="/"><img src="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}" alt="Logo SEA" class="logo-site"></a>
+        <div class="nav-painel" id="nav-painel">
+
+            <ul class="nav-links">
+                <li class="tem-menu">
+                    <button type="button" class="nav-link menu-botao" aria-expanded="false">
+                        Explorar
+                        <svg class="seta" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="nav-menu">
+                        <div class="nav-menu-caixa nav-menu-duplo">
+                            <div>
+                                <p class="nav-menu-titulo">Escolher um curso</p>
+                                <a class="nav-menu-item" href="{{ url_for('c_f') }}">
+                                    <span class="nav-menu-icone">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+                                    </span>
+                                    <span><strong>Cursos e faculdades</strong><small>Filtre por área, cidade, grau e modalidade.</small></span>
+                                </a>
+                                <a class="nav-menu-item" href="{{ url_for('instituicoes') }}">
+                                    <span class="nav-menu-icone">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M12 3 3 8h18z"/></svg>
+                                    </span>
+                                    <span><strong>Instituições</strong><small>Escolha a faculdade e veja os cursos dela.</small></span>
+                                </a>
+                                <a class="nav-menu-item" href="{{ url_for('teste_vocacional') }}">
+                                    <span class="nav-menu-icone">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
+                                    </span>
+                                    <span><strong>Teste vocacional</strong><small>Veja áreas que combinam com você{% if not usuario_atual %} (pede login){% endif %}.</small></span>
+                                </a>
+                            </div>
+                            <div>
+                                <p class="nav-menu-titulo">Estudar</p>
+                                <a class="nav-menu-item" href="{{ url_for('materiais') }}">
+                                    <span class="nav-menu-icone">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                    </span>
+                                    <span><strong>Materiais de estudo</strong><small>Links de estudo organizados por matéria.</small></span>
+                                </a>
+                                <a class="nav-menu-item" href="{{ url_for('conteudo') }}">
+                                    <span class="nav-menu-icone">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                                    </span>
+                                    <span><strong>Pesquisar conteúdo</strong><small>Procure materiais e cursos de uma vez.</small></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li><a class="nav-link{% if request.endpoint in ('parcerias', 'squad_united') %} atual{% endif %}" href="{{ url_for('parcerias') }}">Parcerias</a></li>
+                <li><a class="nav-link{% if request.endpoint == 'sobre' %} atual{% endif %}" href="{{ url_for('sobre') }}">Sobre nós</a></li>
+            </ul>
+
+            <form class="nav-busca" action="{{ url_for('conteudo') }}" method="get" role="search" data-busca>
+                <input type="search" name="q" placeholder="Pesquisar no SEA" aria-label="Pesquisar no SEA">
+                <button type="submit" aria-label="Pesquisar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+            </form>
+
+            <div class="nav-conta">
+                {% if usuario_atual %}
+                <div class="tem-menu">
+                    <button type="button" class="conta-botao menu-botao" aria-expanded="false" aria-label="Abrir menu da conta">
+                        {{ foto_usuario(usuario_atual, "foto-pequena") }}
+                        <span class="conta-nome">{{ usuario_atual.NOME_USER.split(' ')[0] }}</span>
+                        <svg class="seta" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="nav-menu nav-menu-direita">
+                        <div class="nav-menu-caixa conta-menu">
+                            <div class="conta-cabecalho">
+                                {{ foto_usuario(usuario_atual, "foto-media") }}
+                                <div>
+                                    <strong>{{ usuario_atual.NOME_USER }}</strong>
+                                    <small>{{ usuario_atual.EMAIL_USER }}</small>
+                                </div>
+                            </div>
+                            <a class="conta-link" href="{{ url_for('perfil') }}">Meu perfil</a>
+                            <a class="conta-link" href="{{ url_for('perfil', aba='salvos') }}">Itens salvos</a>
+                            {# só aparece quando há cursos escolhidos; o comparar.js atualiza o número #}
+                            <a class="conta-link conta-comparar" href="{{ url_for('comparar') }}"{% if not comparando %} hidden{% endif %}>
+                                Comparar cursos <span class="conta-contador">{{ comparando|length }}</span>
+                            </a>
+                            <a class="conta-link" href="{{ url_for('perfil', aba='configuracoes') }}">Configurações</a>
+                            <a class="conta-link conta-sair" href="{{ url_for('logout') }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                Sair
+                            </a>
+                        </div>
+                    </div>
+                </div>
                 {% else %}
-                <img src="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}" alt="Logo SEA" class="logo-site">
+                <a href="{{ url_for('login') }}" class="botao botao-contorno">Entrar</a>
+                <a href="{{ url_for('cadastro') }}" class="botao botao-cheio">Criar conta</a>
                 {% endif %}
             </div>
 
-            <div class="busca-nav">
-                <input type="text" placeholder="O que você quer aprender?" class="input-busca">
-                <button class="busca-nav-botao">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <div class="nav-center">
-            <ul class="nav-links">
-                <li class="dropdown">
-                    <a href="#" class="nav-link">EXPLORAR 
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-                            style="margin-left: 5px;">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="materiaisx" href="/materiais">MATERIAIS</a></li>
-                        <li><a class="cursos_facul" href="/cursos_facul">CURSOS E FACULDADES</a></li>
-                    </ul>
-                </li>
-                <li><a href="/sobre" class="nav-link">SOBRE NÓS</a></li>
-                <li><a href="/contato" class="nav-link">FALE CONOSCO</a></li>
-            </ul>
-        </div>
-
-        <div class="nav-right">
-            {% if session.get('usuario_id') %}
-            <a href="/perfil" class="btn-perfil">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4"/>
-                    <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>
-                </svg>
-                Meu perfil
-            </a>
-            <a href="/logout" class="btn-sair">
-                Sair
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                    <polyline points="16 17 21 12 16 7"/>
-                    <line x1="21" y1="12" x2="9" y2="12"/>
-                </svg>
-            </a>
-            {% else %}
-            <a href="/login" class="btn-entrar">ENTRAR</a>
-            <a href="/cadastro" class="btn-cadastrar">CADASTRAR</a>
-            {% endif %}
         </div>
     </nav>
-    {% endif %}
+</header>
+{% endif %}
 
-    {% block conteudo %}
-    {% endblock %}
+{# Avisos rápidos (login, cadastro, páginas que pedem conta). Somem sozinhos depois de alguns segundos. #}
+{% with avisos = get_flashed_messages(with_categories=true) %}
+{% if avisos %}
+<div class="avisos{% if not com_layout %} avisos-sem-nav{% endif %}" role="status">
+    {% for categoria, texto in avisos %}
+    <p class="aviso aviso-{{ categoria }}">{{ texto }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
 
-    {% if request.endpoint != 'login' and request.endpoint != 'cadastro' %}
-    <div class="espaco"><hr class="espaco_hr"></div>
-    <footer class="site-footer">
-        
-        <div class="footer-container">
-            <div class="footer-coluna col-info">
-                <img src="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}" alt="Logo SEA" class="footer-logo">
-                <p class="footer-descricao">
-                    Plataforma educacional que organiza e facilita o acesso à informação de faculdades e cursos de diversas áreas de estudo.
-                </p>
-            </div>
+{% block conteudo %}
+{% endblock %}
 
-            <div class="footer-coluna">
-                <h3 class="footer-titulo">Institucional</h3>
-                <ul class="footer-links">
-                    <li><a href="/sobrenos">Sobre Nós</a></li>
-                    <li><a href="/faleconosco">Fale Conosco</a></li>
-                </ul>
-            </div>
+{% if com_layout %}
+<footer class="rodape">
+    <svg class="rodape-onda" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#e3f1fb" d="M0 56 C 180 4 400 0 640 44 C 880 88 1140 96 1440 22 L 1440 120 L 0 120 Z"></path>
+        <path fill="#c9e4f7" d="M0 88 C 240 36 480 40 760 82 C 1020 120 1260 106 1440 62 L 1440 120 L 0 120 Z"></path>
+    </svg>
 
-            <div class="footer-coluna">
-                <h3 class="footer-titulo">Navegação</h3>
-                <ul class="footer-links">
-                    <li><a href="/">Início</a></li>
-                    <li><a class="materiai" href="/materiais">Materiais</a></li>
-                    <li><a class="cursos_facu" href="/cursos_facul">Cursos e Faculdades</a></li>
-                </ul>
-            </div>
+    <div class="rodape-corpo">
+    <div class="rodape-caixa">
 
-            <div class="footer-coluna">
-                <h3 class="footer-titulo">Categorias</h3>
-                <ul class="footer-links">
-                    <li><a href="{{ url_for('materiais', macromateria='Português') }}">Português</a></li>
-                    <li><a href="{{ url_for('materiais', macromateria='Matemática') }}">Matemática</a></li>
-                    <li><a href="{{ url_for('materiais', macromateria='Biologia') }}">Biologia</a></li>
-                    <li><a href="{{ url_for('materiais', macromateria='História') }}">História</a></li>
-                    <li><a href="/#categorias">Ver todas</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-coluna">
-                <h3 class="footer-titulo">Suporte</h3>
-                <div class="footer-contato">
-                    <a href="mailto:contato@sea.edu" class="email-link">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                            <polyline points="22,6 12,13 2,6"></polyline>
-                        </svg>
-                        contato@sea.edu
-                    </a>
-                </div>
-            </div>
+        <div class="rodape-sobre">
+            <img src="{{ url_for('static', filename='uploads/site/icon/sea_icon.png') }}" alt="SEA" class="rodape-logo">
+            <p>Cursos, faculdades e materiais de estudo em um só lugar. Pesquise e compare cursos de todo o Brasil, descubra a sua área no teste vocacional e estude por matéria.</p>
+            <a class="rodape-tudo" href="{{ url_for('inicio') }}#funcionalidades">Tudo o que o SEA oferece</a>
         </div>
 
-        <hr class="footer-divisor">
-
-        <div class="footer-bottom">
-            <div class="footer-legal">
-                <span class="copyright">© 2026 SEA - Sistemas de Estudos Acadêmicos</span>
-
+        <nav class="rodape-links" aria-label="Rodapé">
+            <div>
+                <h2>Explorar</h2>
+                <a href="{{ url_for('c_f') }}">Cursos e faculdades</a>
+                <a href="{{ url_for('instituicoes') }}">Instituições</a>
+                {# comparar e teste vocacional pedem conta: só aparecem para quem entrou #}
+                {% if usuario_atual %}
+                <a href="{{ url_for('comparar') }}">Comparar cursos</a>
+                <a href="{{ url_for('teste_vocacional') }}">Teste vocacional</a>
+                {% endif %}
+                <a href="{{ url_for('conteudo') }}">Pesquisar conteúdo</a>
             </div>
-
-            <div class="footer-redes-circulares">
-                <a href="#" aria-label="GitHub" class="social-circle">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
-                        </path>
-                    </svg>
-                </a>
-                <a href="#" aria-label="LinkedIn" class="social-circle">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                        <rect x="2" y="9" width="4" height="12"></rect>
-                        <circle cx="4" cy="4" r="2"></circle>
-                    </svg>
-                </a>
-                <a href="#" aria-label="Twitter" class="social-circle">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z">
-                        </path>
-                    </svg>
-                </a>
+            <div>
+                <h2>Estudar</h2>
+                <a href="{{ url_for('materiais') }}">Todos os materiais</a>
+                <a href="{{ url_for('materiais', macromateria='Português') }}">Português</a>
+                <a href="{{ url_for('materiais', macromateria='Matemática') }}">Matemática</a>
+                <a href="{{ url_for('materiais', macromateria='Biologia') }}">Biologia</a>
+                <a href="{{ url_for('materiais', macromateria='História') }}">História</a>
+                <a href="{{ url_for('inicio') }}#categorias">Ver por matéria</a>
             </div>
+            <div>
+                <h2>O projeto</h2>
+                <a href="{{ url_for('sobre') }}">Sobre nós</a>
+                <a href="{{ url_for('parcerias') }}">Parcerias</a>
+                {% if usuario_atual %}
+                <a href="{{ url_for('perfil') }}">Meu perfil</a>
+                <a href="{{ url_for('perfil', aba='salvos') }}">Itens salvos</a>
+                {% else %}
+                <a href="{{ url_for('login') }}">Entrar</a>
+                <a href="{{ url_for('cadastro') }}">Criar conta</a>
+                {% endif %}
+            </div>
+        </nav>
+
+    </div>
+    </div>
+
+    <div class="rodape-fim">
+        <div>
+            <p>© 2026 S.E.A. – Sistema de Estudos Acadêmicos. Projeto de Escrita Científica desenvolvido por <a href="{{ url_for('sobre') }}">Adrian Miguel da Silva Evangelista, Guilherme Sylvestre e Guilherme de Sousa</a>.</p>
+            <p>Dados de cursos e instituições: Censo da Educação Superior 2024 (INEP).</p>
         </div>
-    </footer>
-    {% endif %}
-    </body>
+    </div>
+</footer>
 
-    </html>
+{# seta sozinha; ao passar o mouse a seta sobe e aparece o texto (base.css / base.js) #}
+<button type="button" class="voltar-topo" id="voltar-topo" aria-label="Voltar ao topo da página">
+    <span class="voltar-topo-seta" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </span>
+    <span class="voltar-topo-texto" aria-hidden="true">Voltar ao topo</span>
+</button>
+
+<script src="{{ url_for('static', filename='js/base.js') }}"></script>
+{% if usuario_atual %}
+<script src="{{ url_for('static', filename='js/comparar.js') }}"></script>
+{% endif %}
+{% endif %}
+</body>
+
+</html>

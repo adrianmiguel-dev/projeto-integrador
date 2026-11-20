@@ -257,7 +257,7 @@ body.editing .view-value {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
 }
 
@@ -367,4 +367,613 @@ body.editing .view-value {
 
 .btn-final.loading .spinner { 
     display: block; 
+}
+
+
+/* ============ página do usuário com abas ============ */
+[hidden] {
+    display: none !important;
+}
+
+.perfil-topo {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.perfil-avatar {
+    width: 5rem;
+    height: 5rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #EAE6FF;
+    color: var(--primary-purple);
+    font-size: 2rem;
+    font-weight: 900;
+}
+
+.perfil-topo .profile-name {
+    margin: 0;
+}
+
+.perfil-abas {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    margin-bottom: 2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+}
+
+.perfil-aba {
+    padding: 0.65rem 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.perfil-aba:hover {
+    color: var(--text-title);
+}
+
+.perfil-aba.ativa {
+    background: var(--primary-purple);
+    color: #FFFFFF;
+}
+
+.stat-card .stat-data {
+    font-size: 1.5rem;
+}
+
+.perfil-atalhos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.perfil-atalho {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.perfil-atalho strong {
+    color: var(--text-title);
+    font-size: 1rem;
+}
+
+.perfil-atalho:hover {
+    border-color: var(--primary-purple);
+}
+
+.salvos-titulo-2 {
+    margin-top: 2.5rem;
+}
+
+.salvo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+}
+
+.salvo-texto {
+    min-width: 0;
+}
+
+.salvo-titulo {
+    color: var(--text-title);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.salvo-titulo:hover {
+    color: var(--primary-purple);
+}
+
+.salvo-detalhe {
+    margin: 0.2rem 0 0 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.salvos-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed var(--border-color);
+    border-radius: 16px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.salvos-vazio strong {
+    color: var(--text-title);
+    font-size: 1.05rem;
+}
+
+.salvos-vazio a {
+    color: var(--primary-purple);
+    font-weight: 600;
+}
+
+.config-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.config-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.config-cabecalho .section-title {
+    margin: 0;
+}
+
+.zona-critica {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.75rem;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 20px;
+}
+
+.zona-titulo {
+    margin: 0;
+    color: #B91C1C;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.zona-texto {
+    margin: 0;
+    color: #B91C1C;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.btn-sair {
+    padding: 0.75rem 1rem;
+    background: #FFFFFF;
+    border: 1px solid #FECACA;
+    border-radius: 12px;
+    color: #B91C1C;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-sair:hover {
+    background: #FEE2E2;
+}
+
+.btn-excluir-link {
+    padding: 0.25rem;
+    background: none;
+    border: 0;
+    color: #B91C1C;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.form-excluir {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid #FECACA;
+}
+
+.form-excluir label {
+    color: #7F1D1D;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.form-excluir input {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.form-erro {
+    margin: 0;
+    color: #B91C1C;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.btn-excluir {
+    padding: 0.75rem 1rem;
+    background: #B91C1C;
+    border: 0;
+    border-radius: 12px;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-excluir:hover {
+    background: #991B1B;
+}
+
+@media (max-width: 760px) {
+    .config-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .salvo-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+.perfil-topo {
+    padding-top: 2rem;
+}
+
+.config-grid .card-body {
+    padding: 2rem;
+}
+
+
+/* ---------- foto de perfil e visão geral (reformulação) ---------- */
+
+.foto-grande {
+    width: 5.5rem;
+    height: 5.5rem;
+    font-size: 2.2rem;
+}
+
+.perfil-desde {
+    margin: 0.3rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+button.stat-card {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.visao-colunas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.visao-bloco {
+    padding: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+}
+
+.visao-bloco .section-title {
+    margin-bottom: 1rem;
+}
+
+.visao-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.visao-lista li {
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.visao-lista li:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.visao-lista a {
+    display: block;
+    color: var(--text-title);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.visao-lista a:hover {
+    color: var(--primary-purple);
+}
+
+.visao-lista span,
+.visao-vazio {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.visao-vazio {
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+.visao-vazio a {
+    color: var(--primary-purple);
+    font-weight: 700;
+}
+
+.visao-ver-tudo {
+    margin-top: 0.9rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-purple);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.visao-areas {
+    margin-top: 1rem;
+}
+
+.visao-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.visao-chips a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    color: var(--text-title);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.visao-chips a:hover {
+    border-color: var(--primary-purple);
+}
+
+.visao-chips a span {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: #c9e4f7;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.foto-card {
+    padding-top: 2.5rem;
+}
+
+.foto-linha {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.foto-acoes form {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.foto-acoes input[type="file"] {
+    max-width: 100%;
+    font-family: inherit;
+    font-size: 0.88rem;
+}
+
+.foto-dica {
+    margin: 0.5rem 0;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.foto-aviso {
+    margin: 0 0 1.25rem;
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    background: #fef3f2;
+    color: #b42318;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.foto-aviso-ok {
+    background: #ecfdf3;
+    color: #067647;
+}
+
+/* quatro atalhos: dois por linha */
+.perfil-atalhos {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 640px) {
+    .visao-colunas,
+    .perfil-atalhos {
+        grid-template-columns: 1fr;
+    }
+}
+
+.config-coluna {
+    display: grid;
+    gap: 1.5rem;
+}
+
+/* no celular o conteúdo não encosta na borda da tela */
+@media (max-width: 920px) {
+    .page {
+        padding: 0 16px;
+    }
+}
+
+/* ---------- hover ---------- */
+
+/* sem movimento: só a cor muda */
+.perfil-atalho,
+.visao-chips a {
+    transition: border-color 0.18s ease;
+}
+
+.perfil-atalho:hover,
+.visao-chips a:hover {
+    transform: none;
+}
+
+.visao-lista a {
+    transition: color 0.18s ease;
+}
+
+
+/* ---------- aba Teste vocacional ---------- */
+.teste-ultimo,
+.teste-anteriores {
+    margin-bottom: 1.5rem;
+}
+
+.teste-ultimo .section-title {
+    margin-bottom: 0.25rem;
+}
+
+.teste-data {
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.teste-areas {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.teste-area-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.4rem;
+}
+
+.teste-area-topo a {
+    color: var(--text-title);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.teste-area-topo a:hover {
+    color: var(--primary-purple);
+}
+
+.teste-area-topo span {
+    color: var(--primary-purple);
+    font-weight: 800;
+}
+
+.teste-barra {
+    height: 10px;
+    border-radius: 999px;
+    background: #eae6ff;
+    overflow: hidden;
+}
+
+.teste-barra span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary-purple);
+}
+
+.teste-explica {
+    margin: 1.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.teste-anteriores .visao-lista strong {
+    display: block;
+    color: var(--text-title);
+}
+
+.teste-refazer {
+    display: inline-block;
+    color: var(--primary-purple);
+    font-weight: 700;
+}
+
+/* três cartões de números: no celular bem estreito, o texto encolhe */
+@media (max-width: 420px) {
+    .stats-grid {
+        gap: 0.6rem;
+    }
+
+    .stat-card {
+        padding: 1.1rem 0.5rem;
+    }
+
+    .stat-card .stat-n {
+        font-size: 1.8rem;
+    }
+
+    .stat-card .stat-l {
+        font-size: 0.78rem;
+    }
 }

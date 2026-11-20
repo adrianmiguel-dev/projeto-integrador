@@ -3,42 +3,25 @@
 {% block head %}
 <title>Cursos e Faculdades - SEA</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cursos_facul.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favoritos.css') }}">
 {% endblock %}
 
 {% block conteudo %}
+{% from "_voltar.html" import voltar %}
 
 <!-- Pendente:
 - Adicionar mapa do google com a localização das universidades.
 - Mostrar o nome real das universidades nos resultados (os dados do banco vêm como "IES417 · IES 417").
 -->
 
-{# Card de curso (usado nos resultados e nas áreas relacionadas) #}
-{% macro card(curso) %}
-<div class="sea-course-card">
-    <h2 class="course-title">{{ curso.NOME_CURSO }}</h2>
-    <p class="course-university">
-        <strong>{{ curso.ies.SG_IES }}</strong> · {{ curso.ies.NOME_IES }}
-    </p>
-
-    <div class="course-tags">
-        <span class="tag tag-area">{{ curso.AREA_CURSO|upper }}</span>
-        <span class="tag tag-rede">{{ curso.ies.TP_REDE|upper }}</span>
-        <span class="tag tag-grau">{{ curso.GRAU_ACADEMICO|upper }}</span>
-        {% if curso.MODALIDADE %}
-        <span class="tag tag-mod">{{ curso.MODALIDADE|upper }}</span>
-        {% endif %}
-    </div>
-
-    <div class="course-footer">
-        <span class="footer-info">{{ curso.ies.NO_MUNICIPIO_IES }}/{{ curso.ies.SG_UF_IES }}</span>
-        <a href="#" class="sea-btn-acessar">Ver detalhes</a>
-    </div>
-</div>
-{% endmacro %}
+{% from "_cards.html" import card_curso with context %}
+{% from "_paginacao.html" import paginacao %}
 
 <div class="sea-page">
 
     <div class="sea-container">
+
+        {{ voltar(url_for('inicio')) }}
 
         <div class="sea-hero">
 
@@ -136,23 +119,24 @@
                         {% endif %}
                     </select>
 
+                    {# os valores abaixo são escritos igual ao banco de dados; se forem diferentes, o filtro não acha nada #}
                     <select class="sea-select-filter" name="grau" form="form-filtros-cursos">
                         <option value="">Grau acadêmico</option>
-                        <option value="bacharelado" {% if request.args.get('grau') == 'bacharelado' %}selected{% endif %}>Bacharelado</option>
-                        <option value="licenciatura" {% if request.args.get('grau') == 'licenciatura' %}selected{% endif %}>Licenciatura</option>
-                        <option value="tecnologo" {% if request.args.get('grau') == 'tecnologo' %}selected{% endif %}>Tecnólogo</option>
+                        <option value="Bacharelado" {% if request.args.get('grau') == 'Bacharelado' %}selected{% endif %}>Bacharelado</option>
+                        <option value="Licenciatura" {% if request.args.get('grau') == 'Licenciatura' %}selected{% endif %}>Licenciatura</option>
+                        <option value="Tecnólogo" {% if request.args.get('grau') == 'Tecnólogo' %}selected{% endif %}>Tecnólogo</option>
                     </select>
 
                     <select class="sea-select-filter" name="modalidade" form="form-filtros-cursos">
                         <option value="">Modalidade</option>
-                        <option value="presencial" {% if request.args.get('modalidade') == 'presencial' %}selected{% endif %}>Presencial</option>
-                        <option value="ead" {% if request.args.get('modalidade') == 'ead' %}selected{% endif %}>EAD</option>
+                        <option value="Presencial" {% if request.args.get('modalidade') == 'Presencial' %}selected{% endif %}>Presencial</option>
+                        <option value="EAD" {% if request.args.get('modalidade') == 'EAD' %}selected{% endif %}>EAD</option>
                     </select>
 
                     <select class="sea-select-filter" name="rede" form="form-filtros-cursos">
                         <option value="">Rede</option>
-                        <option value="publica" {% if request.args.get('rede') == 'publica' %}selected{% endif %}>Pública</option>
-                        <option value="privada" {% if request.args.get('rede') == 'privada' %}selected{% endif %}>Privada</option>
+                        <option value="Pública" {% if request.args.get('rede') == 'Pública' %}selected{% endif %}>Pública</option>
+                        <option value="Privada" {% if request.args.get('rede') == 'Privada' %}selected{% endif %}>Privada</option>
                     </select>
 
                     <a href="{{ url_for('c_f', busca=busca or None, area=areas_sel or None) }}" class="sea-clear-filters">
@@ -171,13 +155,21 @@
                 <h2 class="sea-section-title">Resultados da busca</h2>
                 {% endif %}
 
-                <p class="sea-results-count">
-                    <strong>{{ cursos|length }}</strong> {% if cursos|length == 1 %}curso encontrado{% else %}cursos encontrados{% endif %}
-                    em <strong>{{ cursos|map(attribute='ID_IES')|unique|list|length }}</strong> {% if cursos|map(attribute='ID_IES')|unique|list|length == 1 %}instituição{% else %}instituições{% endif %}
-                </p>
+                <div class="sea-resultado">
+                    <p class="sea-results-count" id="lista-cursos">
+                        <strong>{{ total|milhar }}</strong> {% if total == 1 %}curso encontrado{% else %}cursos encontrados{% endif %}
+                        em <strong>{{ total_ies|milhar }}</strong> {% if total_ies == 1 %}instituição{% else %}instituições{% endif %}
+                        {% if ultima_pagina > 1 %}· página {{ pagina }} de {{ ultima_pagina|milhar }}{% endif %}
+                    </p>
+                    {# volta para todos os cursos: tira a busca, as áreas e os filtros de cima #}
+                    {% set args = request.args %}
+                    {% if busca or areas_sel or args.get('estado') or args.get('cidade') or args.get('grau') or args.get('modalidade') or args.get('rede') %}
+                    <a class="sea-limpar-tudo" href="{{ url_for('c_f') }}">Limpar todos os filtros</a>
+                    {% endif %}
+                </div>
 
                 {% for curso in cursos %}
-                    {{ card(curso) }}
+                    {{ card_curso(curso, favoritos) }}
                 {% else %}
                     {% if relacionados %}
                     <p class="sea-results-empty sea-results-empty--soft">
@@ -187,6 +179,8 @@
                     <p class="sea-results-empty">Nenhum curso encontrado com esses filtros.</p>
                     {% endif %}
                 {% endfor %}
+
+                {{ paginacao("c_f", pagina, ultima_pagina, paginas, filtros, "lista-cursos") }}
 
 
                 {% if relacionados %}
@@ -198,12 +192,15 @@
                     </p>
 
                     <p class="sea-results-count">
-                        <strong>{{ relacionados|length }}</strong> {% if relacionados|length == 1 %}curso{% else %}cursos{% endif %}
-                        em <strong>{{ relacionados|map(attribute='ID_IES')|unique|list|length }}</strong> {% if relacionados|map(attribute='ID_IES')|unique|list|length == 1 %}instituição{% else %}instituições{% endif %}
+                        Mostrando <strong>{{ relacionados|length }}</strong> de <strong>{{ total_relacionados|milhar }}</strong> cursos.
+                        Ver todos de:
+                        {% for area in areas_relacionadas %}
+                        <a href="{{ url_for('c_f', area=area) }}">{{ area }}</a>{% if not loop.last %} · {% endif %}
+                        {% endfor %}
                     </p>
 
                     {% for curso in relacionados %}
-                        {{ card(curso) }}
+                        {{ card_curso(curso, favoritos) }}
                     {% endfor %}
 
                 </section>
@@ -217,4 +214,5 @@
 </div>
 
 <script src="{{url_for('static', filename='js/cursos_facul.js')}}"></script>
+<script src="{{ url_for('static', filename='js/favoritos.js') }}"></script>
 {% endblock %}

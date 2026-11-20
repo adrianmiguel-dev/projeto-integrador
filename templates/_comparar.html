@@ -1,0 +1,22 @@
+{# Botão "Comparar" dos cards e da página do curso. Só aparece para quem está logado.
+   Quem faz funcionar é o static/js/comparar.js.
+   Uso: {% from "_comparar.html" import botao_comparar with context %} ... {{ botao_comparar(curso.ID_CURSO) }} #}
+{% macro botao_comparar(id_curso) %}
+{% if usuario_atual %}
+{% set ativo = id_curso in comparando %}
+<button type="button"
+        class="btn-comparar{% if ativo %} ativo{% endif %}"
+        data-comparar="{{ id_curso }}"
+        aria-pressed="{{ 'true' if ativo else 'false' }}">
+    {# dois ícones: o CSS mostra o de "Comparar" ou o de "Comparando" #}
+    <svg class="icone-comparar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="7" height="16" rx="1.5"/>
+        <rect x="14" y="4" width="7" height="16" rx="1.5"/>
+    </svg>
+    <svg class="icone-comparando" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span class="texto-comparar">{{ 'Comparando' if ativo else 'Comparar' }}</span>
+</button>
+{% endif %}
+{% endmacro %}

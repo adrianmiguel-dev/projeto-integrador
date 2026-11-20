@@ -4,7 +4,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-filtros');
-    const campoBusca = document.querySelector('input[name="busca"]');
     const todasMaterias = document.querySelector('input[name="todas_materias"]');
     const materias = Array.from(document.querySelectorAll('input[name="macromateria"]'));
     const radiosModalidade = document.querySelectorAll('input[name="modalidade"]');
@@ -14,10 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function marcarTodasAsMaterias() {
         materias.forEach(cb => cb.checked = false);
         todasMaterias.checked = true;
-    }
-
-    function limparBusca() {
-        if (campoBusca) campoBusca.value = '';
     }
 
     /* ---------- MANTER A POSIÇÃO DA PÁGINA ---------- */
@@ -59,9 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 todasMaterias.checked = true;
             }
 
-            // Escolher uma matéria é outro "modo" de procurar: o texto é limpo
-            // para não se misturar com a busca.
-            limparBusca();
+            // Filtra mantendo o texto digitado e a modalidade.
             enviarFiltro();
         });
     });
@@ -69,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
     todasMaterias.addEventListener('change', () => {
         if (todasMaterias.checked) {
             materias.forEach(cb => cb.checked = false);
-            limparBusca();
             enviarFiltro();
         } else {
             // "Todas" não pode ficar desmarcado sem outra opção escolhida
@@ -85,17 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
         radio.addEventListener('change', () => enviarFiltro());
     });
 
-
-    /* ---------- PESQUISAR (botão ou Enter) ---------- */
-
-    // Quando há texto, a busca manda: as matérias marcadas na lateral são
-    // zeradas (ficam em "Todas"). form.submit() não dispara este evento,
-    // então o clique nos filtros não é afetado.
-    form.addEventListener('submit', () => {
-        if (campoBusca && campoBusca.value.trim() !== '') {
-            marcarTodasAsMaterias();
-        }
-    });
 });
 
 //fim do materiais.js

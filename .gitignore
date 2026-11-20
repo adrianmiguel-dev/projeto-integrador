@@ -62,3 +62,15 @@ Include/
 Lib/
 Scripts/
 pyvenv.cfg
+# --- dados do S.E.A. ---
+# app.db tem contas de usuários: NUNCA versionar
+dados/app.db
+dados/usuarios.db
+dados/fonte/*
+!dados/fonte/LEIA-ME.txt
+dados/*.tmp
+dados/*.db-journal
+instance/
+
+# fotos de perfil enviadas pelos usuários
+static/uploads/usuarios/

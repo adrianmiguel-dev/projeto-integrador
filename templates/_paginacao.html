@@ -1,0 +1,30 @@
+{# Paginação:  ‹  1 2 … 5  ›  (os links levam os filtros atuais junto).
+   Uso: {% from "_paginacao.html" import paginacao %}
+        {{ paginacao("c_f", pagina, ultima_pagina, paginas, filtros, "lista-cursos") }} #}
+{% macro paginacao(endpoint, pagina, ultima_pagina, paginas, filtros, ancora) %}
+{% if ultima_pagina > 1 %}
+<nav class="paginacao" aria-label="Páginas de resultados">
+    {% if pagina > 1 %}
+    <a class="paginacao-item" href="{{ url_for(endpoint, pagina=pagina - 1, **filtros) }}#{{ ancora }}" aria-label="Página anterior">‹</a>
+    {% else %}
+    <span class="paginacao-item paginacao-desligado" aria-hidden="true">‹</span>
+    {% endif %}
+
+    {% for numero in paginas %}
+        {% if numero is none %}
+        <span class="paginacao-pontos">…</span>
+        {% elif numero == pagina %}
+        <span class="paginacao-item paginacao-atual" aria-current="page">{{ numero }}</span>
+        {% else %}
+        <a class="paginacao-item" href="{{ url_for(endpoint, pagina=numero, **filtros) }}#{{ ancora }}">{{ numero }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if pagina < ultima_pagina %}
+    <a class="paginacao-item" href="{{ url_for(endpoint, pagina=pagina + 1, **filtros) }}#{{ ancora }}" aria-label="Próxima página">›</a>
+    {% else %}
+    <span class="paginacao-item paginacao-desligado" aria-hidden="true">›</span>
+    {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
