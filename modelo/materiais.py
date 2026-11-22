@@ -12,3 +12,9 @@ class Materiais(db.Model):
     material = db.Column(db.Text, nullable=False)
     modalidade = db.Column(db.Text, nullable=False)
     url = db.Column(db.Text, nullable=False)
+    # o que é o material (migração 4): Curso, Videoaulas e exercícios ou Leitura
+    TIPO = db.Column(db.Text)
+    FONTE = db.Column(db.Text)
+    DESCRICAO = db.Column(db.Text)
+    # 0 = saiu do materiais.csv: some do site, mas continua no banco
+    ATIVO = db.Column(db.Integer, nullable=False, default=1)

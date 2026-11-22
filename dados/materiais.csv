@@ -1,31 +1,30 @@
-﻿macromateria,material,modalidade,url
-Artes,Aprendendo História da Arte — Módulo 1,Pago,https://www.udemy.com/course/aprendendo-historia-da-arte-modulo-1/
-Artes,Khan Academy — História da Arte,Gratuito,https://pt.khanacademy.org/humanities/art-history
-Biologia,Biologia para o ENEM,Pago,https://www.udemy.com/course/biologia-para-o-enem/
-Biologia,Khan Academy — Biologia,Gratuito,https://pt.khanacademy.org/science/biology
-Filosofia,Cursos de Filosofia — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/search.php?search=filosofia
-Filosofia,Introdução à Filosofia: dos Pré-Socráticos a Sartre,Pago,https://www.udemy.com/course/introducao-a-filosofia-dos-pre-socraticos-a-sartre/
-Física,Khan Academy — Física Ensino Médio,Gratuito,https://pt.khanacademy.org/science/fisica-ensino-medio
-Geografia,"Curso de Geografia para ENEM, Vestibulares e Concursos",Pago,https://www.udemy.com/course/curso-de-geografia-para-enem-vestibulares-e-concursos/
-Geografia,Geografia — Só Educador,Gratuito,https://soeducador.com.br/curso/info/406
-História,Ginga História,Pago,https://www.udemy.com/course/gingahistoria/
-História,História do Brasil — Só Educador,Gratuito,https://soeducador.com.br/cursos/info/411/hist%C3%B3ria-do-brasil
-História,História — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/info.php?id=2653&lang=pt_br
-História,Super Revisão de História para o ENEM,Pago,https://www.udemy.com/course/super-revisao-de-historia-para-o-enem/
-Literatura,"Curso de Literatura Brasileira, Portuguesa e Africana",Pago,https://www.udemy.com/course/curso-de-literatura-brasileira-portuguesa-e-africana/
-Literatura,Curso de Literatura — Escola Virtual GOV,Gratuito,https://www.escolavirtual.gov.br/curso/853
-Literatura,Literatura Brasileira para Vestibular e Concursos,Pago,https://www.udemy.com/course/literatura-brasileira-para-vestibular-e-concursos/
-Literatura,Literatura — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/info.php?id=2874&lang=pt_br
-Matemática,Cursos de Matemática — Udemy,Pago,https://www.udemy.com/pt/topic/math/
-Matemática,Khan Academy — Matemática,Gratuito,https://pt.khanacademy.org/math
-Português,Curso Online Gratuito de Português,Gratuito,https://www.estrategiaconcursos.com.br/curso/curso-online-gratuito-de-portugues-1/
-Português,Curso de Interpretação de Texto,Pago,https://www.udemy.com/course/curso-de-interpretacao-de-texto/
-Português,Curso de Língua Portuguesa — Escola Virtual GOV,Gratuito,https://www.escolavirtual.gov.br/curso/477
-Português,Cursos de Português para Concursos — Professor Noslen,Pago,https://professornoslen.com.br/concursos/
-Português,Língua Portuguesa sem Complicações,Gratuito,https://www.ev.org.br/cursos/lingua-portuguesa-sem-complicacoes
-Português,Português Fácil: Gramática para o Sucesso Profissional,Pago,https://www.udemy.com/course/portugues-facil-gramatica-para-o-sucesso-profissional/
-Química,Khan Academy — Química Ensino Médio,Gratuito,https://pt.khanacademy.org/science/quimica-ensino-medio
-Química,Química U,Pago,https://www.udemy.com/course/quimica-u/
-Química,Química — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/view.php?id=3532
-Sociologia,Curso de Sociologia — Kultivi,Gratuito,https://kultivi.com/curso/sociologia
-Sociologia,Sociologia para Vestibulares e ENEM,Pago,https://www.udemy.com/course/sociologia-para-vestibulares-e-enem/
+﻿macromateria,material,modalidade,url,tipo,fonte,descricao
+Redação,A Redação do Enem — Cartilha do Participante,Gratuito,https://www.gov.br/mec/pt-br/assuntos/noticias/2026/setembro/enem-2026-cartilha-da-redacao-esta-disponivel,Leitura,Inep / MEC,Guia oficial com as cinco competências usadas na correção e redações nota alta comentadas.
+Português,Curso Online Gratuito de Português,Gratuito,https://www.estrategiaconcursos.com.br/curso/curso-online-gratuito-de-portugues-1/,Curso,Estratégia Concursos,Curso online gratuito de língua portuguesa.
+Português,Curso de Língua Portuguesa — Escola Virtual GOV,Gratuito,https://www.escolavirtual.gov.br/curso/477,Curso,Escola Virtual.Gov (Enap),"Curso online gratuito do governo federal. Para começar, entre com a conta gov.br ou crie um cadastro."
+Português,Língua Portuguesa sem Complicações,Gratuito,https://www.ev.org.br/cursos/lingua-portuguesa-sem-complicacoes,Curso,Escola Virtual (Fundação Bradesco),Curso online gratuito de língua portuguesa.
+Português,Videoaulas de Português — Portal do Saber,Gratuito,https://portaldosaber.obmep.org.br/,Videoaulas e exercícios,Portal do Saber (OBMEP/IMPA),"Videoaulas, apostilas e exercícios gratuitos do IMPA, organizados por nível de ensino."
+Literatura,Curso de Literatura — Escola Virtual GOV,Gratuito,https://www.escolavirtual.gov.br/curso/853,Curso,Escola Virtual.Gov (Enap),"Curso online gratuito do governo federal. Para começar, entre com a conta gov.br ou crie um cadastro."
+Literatura,Literatura — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/info.php?id=2874&lang=pt_br,Curso,Aprenda Mais (MEC),"Curso online gratuito do MEC, com certificado ao final."
+Inglês,MEC Idiomas — Inglês,Gratuito,https://mecidiomas.mec.gov.br/,Curso,MEC Idiomas,Plataforma gratuita do MEC com aulas de inglês do básico ao avançado e teste de nivelamento. Entra com a conta gov.br.
+Inglês,Cursos de Inglês — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/search.php?search=ingl%C3%AAs,Curso,Aprenda Mais (MEC),"Lista de cursos gratuitos de inglês do MEC, com certificado ao final."
+Espanhol,MEC Idiomas — Espanhol,Gratuito,https://mecidiomas.mec.gov.br/,Curso,MEC Idiomas,Plataforma gratuita do MEC com aulas de espanhol do básico ao avançado e teste de nivelamento. Entra com a conta gov.br.
+Espanhol,Cursos de Espanhol — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/search.php?search=espanhol,Curso,Aprenda Mais (MEC),"Lista de cursos gratuitos de espanhol do MEC, com certificado ao final."
+Artes,Khan Academy — História da Arte,Gratuito,https://pt.khanacademy.org/humanities/art-history,Videoaulas e exercícios,Khan Academy,"Videoaulas e exercícios gratuitos da Khan Academy em português, organizados por assunto."
+Artes,Aprendendo História da Arte — Módulo 1,Pago,https://www.udemy.com/course/aprendendo-historia-da-arte-modulo-1/,Curso,Udemy,Curso online pago de história da arte na Udemy.
+Matemática,Khan Academy — Matemática,Gratuito,https://pt.khanacademy.org/math,Videoaulas e exercícios,Khan Academy,"Videoaulas e exercícios gratuitos da Khan Academy em português, organizados por assunto."
+Matemática,Portal da Matemática — OBMEP,Gratuito,https://portaldosaber.obmep.org.br/,Videoaulas e exercícios,Portal do Saber (OBMEP/IMPA),"Videoaulas, apostilas e exercícios gratuitos do IMPA, organizados por nível de ensino. Os exercícios têm níveis fácil, intermediário e difícil."
+Física,Khan Academy — Física Ensino Médio,Gratuito,https://pt.khanacademy.org/science/fisica-ensino-medio,Videoaulas e exercícios,Khan Academy,"Videoaulas e exercícios gratuitos da Khan Academy em português, organizados por assunto."
+Física,Física — Portal do Saber,Gratuito,https://portaldosaber.obmep.org.br/,Videoaulas e exercícios,Portal do Saber (OBMEP/IMPA),"Videoaulas, apostilas e exercícios gratuitos do IMPA, organizados por nível de ensino."
+Química,Khan Academy — Química Ensino Médio,Gratuito,https://pt.khanacademy.org/science/quimica-ensino-medio,Videoaulas e exercícios,Khan Academy,"Videoaulas e exercícios gratuitos da Khan Academy em português, organizados por assunto."
+Química,Química — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/view.php?id=3532,Curso,Aprenda Mais (MEC),"Curso online gratuito do MEC, com certificado ao final."
+Biologia,Khan Academy — Biologia,Gratuito,https://pt.khanacademy.org/science/biology,Videoaulas e exercícios,Khan Academy,"Videoaulas e exercícios gratuitos da Khan Academy em português, organizados por assunto."
+Biologia,Biologia para o ENEM,Pago,https://www.udemy.com/course/biologia-para-o-enem/,Curso,Udemy,"Curso online pago de biologia voltado ao Enem, na Udemy."
+História,História — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/info.php?id=2653&lang=pt_br,Curso,Aprenda Mais (MEC),"Curso online gratuito do MEC, com certificado ao final."
+História,História do Brasil — Só Educador,Gratuito,https://soeducador.com.br/cursos/info/411/hist%C3%B3ria-do-brasil,Curso,Só Educador,Curso online de história do Brasil na plataforma Só Educador.
+Geografia,IBGE Educa — Jovens,Gratuito,https://educa.ibge.gov.br/jovens,Leitura,IBGE,"Portal do IBGE para jovens, com dados e mapas do Brasil, material de estudo e conteúdo preparatório para o Enem."
+Geografia,Geografia — Só Educador,Gratuito,https://soeducador.com.br/curso/info/406,Curso,Só Educador,Curso online de geografia na plataforma Só Educador.
+Filosofia,Cursos de Filosofia — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/search.php?search=filosofia,Curso,Aprenda Mais (MEC),"Lista de cursos gratuitos de filosofia do MEC, com certificado ao final."
+Filosofia,Introdução à Filosofia: dos Pré-Socráticos a Sartre,Pago,https://www.udemy.com/course/introducao-a-filosofia-dos-pre-socraticos-a-sartre/,Curso,Udemy,Curso online pago de introdução à filosofia na Udemy.
+Sociologia,Curso de Sociologia — Kultivi,Gratuito,https://kultivi.com/curso/sociologia,Curso,Kultivi,Curso online gratuito de sociologia na plataforma Kultivi.
+Sociologia,Cursos de Sociologia — Aprenda Mais MEC,Gratuito,https://aprendamais.mec.gov.br/course/search.php?search=sociologia,Curso,Aprenda Mais (MEC),"Lista de cursos gratuitos de sociologia do MEC, com certificado ao final."

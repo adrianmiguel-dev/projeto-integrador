@@ -3,15 +3,29 @@ from modelo.materiais import Materiais
 
 class MateriaisDAO:
     
+    def _ativos(self):
+        # só o que está no materiais.csv (ATIVO = 1) aparece no site
+        return Materiais.query.filter(Materiais.ATIVO == 1)
+
     def listar(self):
-        return Materiais.query.all()
+        return self._ativos().all()
 
     def contar(self):
-        return Materiais.query.count()
+        return self._ativos().count()
+
+    def listar_tipos(self):
+        pesquisa = (
+            self._ativos().with_entities(Materiais.TIPO)
+            .filter(Materiais.TIPO.isnot(None))
+            .distinct()
+            .order_by(Materiais.TIPO)
+            .all()
+        )
+        return [t[0] for t in pesquisa]
 
     def listar_materias(self):
         pesquisa = (
-            Materiais.query.with_entities(Materiais.macromateria)
+            self._ativos().with_entities(Materiais.macromateria)
             .distinct()
             .order_by(Materiais.macromateria)
             .all()
@@ -26,8 +40,8 @@ class MateriaisDAO:
             return []
         return Materiais.query.filter(Materiais.ID_MATERIAL.in_(ids)).order_by(Materiais.material).all()
 
-    def buscar(self, busca=None, macromateria=None, modalidade=None):
-        query = Materiais.query
+    def buscar(self, busca=None, macromateria=None, modalidade=None, tipo=None):
+        query = self._ativos()
 
         if busca:
             query = query.filter(Materiais.material.ilike(f"%{busca}%"))
@@ -40,5 +54,8 @@ class MateriaisDAO:
 
         if modalidade:
             query = query.filter(Materiais.modalidade == modalidade)
+
+        if tipo:
+            query = query.filter(Materiais.TIPO == tipo)
 
         return query.all()

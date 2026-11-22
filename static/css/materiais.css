@@ -287,6 +287,40 @@
 
 
 
+.sea-filter-label input[value="Redação"]:checked + .sea-filter-btn {
+    background: #fde2d0;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Inglês"]:checked + .sea-filter-btn {
+    background: #dbeafe;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+.sea-filter-label input[value="Espanhol"]:checked + .sea-filter-btn {
+    background: #fef9c3;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
+/* Tipo: "Todos" em amarelo, como em Modalidade; o tipo escolhido em azul claro */
+.sea-filter-label input[name="tipo"][value=""]:checked + .sea-filter-btn {
+    background: #ffcc33;
+    font-weight: 700;
+}
+
+.sea-filter-label input[name="tipo"]:not([value=""]):checked + .sea-filter-btn {
+    background: #d3e1f4;
+    color: var(--texto);
+    font-weight: 700;
+    border: 1px solid var(--branco-gelo);
+}
+
 .sea-filter-label input[name="modalidade"][value=""]:checked + .sea-filter-btn {
     background: #ffcc33;
     font-weight: 700;
@@ -437,6 +471,19 @@
     background: #e0f2fe;
 }
 
+.material-subject[href*="Reda%C3%A7%C3%A3o"] {
+    background: #fde2d0;
+}
+
+.material-subject[href*="Ingl%C3%AAs"] {
+    background: #dbeafe;
+}
+
+.material-subject[href*="Espanhol"] {
+    background: #fef9c3;
+}
+
+
 .material-modality {
     font-size: 0.75rem;
     font-weight: 700;
@@ -454,6 +501,29 @@
 .material-modality.pago {
     background: #EAD9CF;
     color: #8A5A3E;
+}
+
+/* o que é o material e quem publica (sem fundo, para não competir com matéria e modalidade) */
+.material-tipo,
+.material-fonte {
+    font-size: 0.8rem;
+    color: var(--sea-texto-suave);
+}
+
+.material-tipo {
+    font-weight: 700;
+}
+
+.material-fonte::before {
+    content: "por ";
+}
+
+.material-descricao {
+    margin: -0.35rem 0 0;
+    max-width: 62ch;
+    color: var(--sea-texto-suave);
+    font-size: 0.92rem;
+    line-height: 1.5;
 }
 
 .material-title {

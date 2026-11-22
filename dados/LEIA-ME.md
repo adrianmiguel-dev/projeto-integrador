@@ -21,7 +21,7 @@ Por que separar: o catálogo é refeito do zero pelo importador a cada atualiza�
 
 **app.db** (leitura e escrita)
 - `usuario`: contas. `PAPEL` é `aluno` ou `admin`.
-- `materiais`: links de estudo. `ATIVO` (esconder sem apagar) e `STATUS_LINK` (`ativo`/`quebrado`/`nao_verificado`) serão usados pelo painel admin.
+- `materiais`: links de estudo, com `TIPO`, `FONTE` e `DESCRICAO` (migração 4). `ATIVO = 0` esconde do site o material que saiu do CSV, sem apagar (favoritos continuam funcionando). `STATUS_LINK` (`ativo`/`quebrado`/`nao_verificado`) ainda não é usado.
 - `favorito`: o usuário marca um `curso` ou um `material`.
 - `acesso`: histórico de itens abertos (e base das estatísticas do perfil).
 - `teste_vocacional`: resultados do teste vocacional que o usuário salvou no perfil (migração 3).
@@ -53,7 +53,7 @@ O script confere o resultado (e, no modo completo, o total de matrículas contra
 **Qual catálogo o site usa:** o `catalogo_completo.db` (46 mil cursos), se ele estiver na pasta `dados/`; senão, o `catalogo.db` de demonstração. Ao iniciar, o site mostra no terminal qual está em uso. A lista de cursos é paginada (24 por página) e a busca por palavra é feita pelo banco, por isso a base completa não pesa.
 
 ## Materiais
-`materiais.csv` é a carga **inicial**. `preparar_banco.py` só adiciona materiais novos e nunca sobrescreve o que já está no banco. Para aplicar uma URL corrigida no CSV: `python preparar_banco.py --atualizar-materiais` (o status do link volta a "não verificado").
+`materiais.csv` manda na lista de materiais. Colunas: `macromateria, material, modalidade, url, tipo, fonte, descricao` (`tipo`: Curso, Videoaulas e exercícios ou Leitura). A cada `python preparar_banco.py`: material novo entra; tipo, fonte e descrição são atualizados; o que saiu do CSV é escondido do site. A URL de um material que já existe só muda com `python preparar_banco.py --atualizar-materiais` (o status do link volta a "não verificado").
 
 ## Google Maps
 O link do card abre o Maps pelo endereço da sede (ou "faculdade, cidade" quando o curso é em outra cidade). Não precisa de chave de API. O INEP só informa o endereço da **sede**.
@@ -69,7 +69,7 @@ O link do card abre o Maps pelo endereço da sede (ou "faculdade, cidade" quando
 Eu não consegui executar o Flask. Testei os dois scripts com os dados reais, os modelos contra os bancos e o template com SQL equivalente.
 - [ ] `python preparar_banco.py --importar-usuarios ...` termina com `OK`.
 - [ ] O site abre; `/cursos_facul` lista cursos; os filtros e o link do mapa funcionam.
-- [ ] `/materiais` lista os 30 materiais.
+- [ ] `/materiais` lista os 29 materiais do CSV.
 - [ ] Login com uma conta antiga funciona; cadastro de conta nova funciona.
 - [ ] Apagar `dados/app.db` e abrir o site mostra a mensagem pedindo `preparar_banco.py`.
 - [ ] Abrir o projeto de outra pasta/computador usa os mesmos arquivos em `dados/`.

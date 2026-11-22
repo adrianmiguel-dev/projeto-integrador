@@ -13,7 +13,8 @@
 {% from "_voltar.html" import voltar %}
 {% from "_cards.html" import card_material with context %}
 
-{% set lista_materias = ['Português', 'Matemática', 'Biologia', 'História', 'Artes', 'Literatura', 'Física', 'Química', 'Filosofia', 'Sociologia', 'Geografia'] %}
+{# ordem pelas áreas do Enem: redação, linguagens, exatas, natureza, humanas #}
+{% set lista_materias = ['Redação', 'Português', 'Literatura', 'Inglês', 'Espanhol', 'Artes', 'Matemática', 'Física', 'Química', 'Biologia', 'História', 'Geografia', 'Filosofia', 'Sociologia'] %}
 
 <div class="sea-page">
 
@@ -36,7 +37,7 @@
             </div>
 
             <h1 class="sea-title">Materiais de Estudo</h1>
-            <p class="sea-subtitle"> Acervo de conteúdos educacionais para vestibulares, ENEM e apoio escolar. Filtre por matéria ou modalidade.</p>
+            <p class="sea-subtitle"> Acervo de conteúdos educacionais para vestibulares, ENEM e apoio escolar. Filtre por matéria, tipo ou modalidade.</p>
 
             <div class="sea-search-row">
 
@@ -99,7 +100,7 @@
 
                             </label>
 
-                            <!-- PORTUGUÊS, MATEMÁTICA, BIOLOGIA, HISTÓRIA, ARTES, LITERATURA, FÍSICA, QUÍMICA, FILOSOFIA, SOCIOLOGIA, GEOGRAFIA -->
+                            <!-- matérias na ordem de lista_materias (topo do arquivo) -->
                             {% for materia in lista_materias %}
                             <label class="sea-filter-label">
 
@@ -112,6 +113,33 @@
                         </div>
 
                     </div>
+
+
+                    {# Tipo: só aparece quando os materiais já têm tipo (migração 4) #}
+                    {% if tipos %}
+                    <div class="sea-filter-group">
+
+                        <div class="sea-filter-title">
+                            Tipo
+                        </div>
+
+                        <div class="sea-filter-list">
+
+                            <label class="sea-filter-label">
+                                <input type="radio" name="tipo" value="" {% if not tipo_sel %}checked{% endif %}>
+                                <span class="sea-filter-btn">Todos</span>
+                            </label>
+
+                            {% for tipo in tipos %}
+                            <label class="sea-filter-label">
+                                <input type="radio" name="tipo" value="{{ tipo }}" {% if tipo == tipo_sel %}checked{% endif %}>
+                                <span class="sea-filter-btn">{{ tipo }}</span>
+                            </label>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+                    {% endif %}
 
 
                     <div class="sea-filter-group">

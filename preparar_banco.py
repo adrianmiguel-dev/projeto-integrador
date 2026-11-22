@@ -100,10 +100,19 @@ CREATE TABLE teste_vocacional (
 CREATE INDEX ix_teste_vocacional_user ON teste_vocacional (ID_USER);
 """
 
+MIGRACAO_4 = """
+-- Materiais: o cartão passa a dizer o que é cada material.
+-- TIPO: Curso, Videoaulas e exercícios ou Leitura. FONTE: quem publica.
+ALTER TABLE materiais ADD COLUMN TIPO TEXT;
+ALTER TABLE materiais ADD COLUMN FONTE TEXT;
+ALTER TABLE materiais ADD COLUMN DESCRICAO TEXT;
+"""
+
 MIGRACOES = [
     ("v1: usuários, materiais, favoritos e histórico", MIGRACAO_1),
     ("v2: foto de perfil", MIGRACAO_2),
     ("v3: resultados do teste vocacional", MIGRACAO_3),
+    ("v4: tipo, fonte e descrição dos materiais", MIGRACAO_4),
 ]
 VERSAO_ESPERADA = len(MIGRACOES)
 
@@ -219,7 +228,12 @@ def converter_senhas(con):
     return convertidas
 
 
+TIPOS_DE_MATERIAL = ("Curso", "Videoaulas e exercícios", "Leitura")
+
+
 def ler_materiais_csv(caminho):
+    """Lê o materiais.csv. Cada linha vira:
+    (macromateria, material, modalidade, url, tipo, fonte, descricao)."""
     if not caminho.exists():
         print(f"(aviso) {caminho.name} não existe: nenhum material foi carregado")
         return []
@@ -228,6 +242,10 @@ def ler_materiais_csv(caminho):
         for n, r in enumerate(csv.DictReader(f), start=2):
             chave = (r["macromateria"].strip(), r["material"].strip(), r["modalidade"].strip())
             url = r["url"].strip()
+            # colunas novas (podem faltar num CSV antigo)
+            tipo = (r.get("tipo") or "").strip()
+            fonte = (r.get("fonte") or "").strip()
+            descricao = (r.get("descricao") or "").strip()
             if chave in vistos:
                 print(f"(aviso) linha {n} do materiais.csv repetida, ignorada: {chave}")
                 continue
@@ -235,29 +253,51 @@ def ler_materiais_csv(caminho):
                 sys.exit(f"ERRO materiais.csv linha {n}: modalidade deve ser Gratuito ou Pago")
             if not url.startswith(("http://", "https://")):
                 sys.exit(f"ERRO materiais.csv linha {n}: url deve começar com http:// ou https://")
+            if tipo and tipo not in TIPOS_DE_MATERIAL:
+                sys.exit(f"ERRO materiais.csv linha {n}: tipo deve ser um destes: {', '.join(TIPOS_DE_MATERIAL)}")
             vistos.add(chave)
-            linhas.append(chave + (url,))
+            linhas.append(chave + (url, tipo or None, fonte or None, descricao or None))
     return linhas
 
 
 def carregar_materiais(con, atualizar):
+    """Leva o materiais.csv para o banco.
+
+    - material novo: é adicionado;
+    - material que já existe: tipo, fonte e descrição são atualizados
+      (a url só muda com --atualizar-materiais);
+    - material que saiu do CSV: fica escondido (ATIVO = 0), não é apagado,
+      para não quebrar favoritos e histórico de quem já tinha salvo.
+    """
     linhas = ler_materiais_csv(ARQ_MATERIAIS)
     antes = con.execute("SELECT COUNT(*) FROM materiais").fetchone()[0]
-    if atualizar:
-        # Se a URL mudou, o status do link volta a "não verificado".
-        con.executemany(
-            """INSERT INTO materiais (macromateria, material, modalidade, url) VALUES (?,?,?,?)
-               ON CONFLICT (macromateria, material, modalidade) DO UPDATE SET
-                 url = excluded.url,
-                 STATUS_LINK   = CASE WHEN materiais.url != excluded.url THEN 'nao_verificado' ELSE materiais.STATUS_LINK END,
-                 VERIFICADO_EM = CASE WHEN materiais.url != excluded.url THEN NULL ELSE materiais.VERIFICADO_EM END""",
-            linhas)
-    else:
-        con.executemany(
-            "INSERT OR IGNORE INTO materiais (macromateria, material, modalidade, url) VALUES (?,?,?,?)", linhas)
+    troca_url = """,
+              url = excluded.url,
+              STATUS_LINK   = CASE WHEN materiais.url != excluded.url THEN 'nao_verificado' ELSE materiais.STATUS_LINK END,
+              VERIFICADO_EM = CASE WHEN materiais.url != excluded.url THEN NULL ELSE materiais.VERIFICADO_EM END"""
+    con.executemany(
+        f"""INSERT INTO materiais (macromateria, material, modalidade, url, TIPO, FONTE, DESCRICAO)
+            VALUES (?,?,?,?,?,?,?)
+            ON CONFLICT (macromateria, material, modalidade) DO UPDATE SET
+              TIPO = excluded.TIPO,
+              FONTE = excluded.FONTE,
+              DESCRICAO = excluded.DESCRICAO,
+              ATIVO = 1{troca_url if atualizar else ""}""",
+        linhas)
+
+    # Esconde o que saiu do CSV (só quando o CSV tem linhas)
+    escondidos = 0
+    if linhas:
+        no_csv = {linha[:3] for linha in linhas}
+        ativos = con.execute(
+            "SELECT ID_MATERIAL, macromateria, material, modalidade FROM materiais WHERE ATIVO = 1").fetchall()
+        for id_material, macro, nome, modalidade in ativos:
+            if (macro, nome, modalidade) not in no_csv:
+                con.execute("UPDATE materiais SET ATIVO = 0 WHERE ID_MATERIAL = ?", (id_material,))
+                escondidos += 1
     con.commit()
     depois = con.execute("SELECT COUNT(*) FROM materiais").fetchone()[0]
-    return len(linhas), depois - antes
+    return len(linhas), depois - antes, escondidos
 
 
 def principal():
@@ -287,8 +327,10 @@ def principal():
     if convertidas:
         print(f"  senhas: {convertidas} conta(s) passaram a guardar o hash da senha")
 
-    lidas, novas = carregar_materiais(con, args.atualizar_materiais)
+    lidas, novas, escondidos = carregar_materiais(con, args.atualizar_materiais)
     print(f"  materiais: {lidas} no materiais.csv, {novas} novos no banco")
+    if escondidos:
+        print(f"  materiais: {escondidos} saíram do materiais.csv e foram escondidos do site")
 
     problemas = []
     if con.execute("PRAGMA integrity_check").fetchone()[0] != "ok":

@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-filtros');
     const todasMaterias = document.querySelector('input[name="todas_materias"]');
     const materias = Array.from(document.querySelectorAll('input[name="macromateria"]'));
-    const radiosModalidade = document.querySelectorAll('input[name="modalidade"]');
+    const radiosModalidade = document.querySelectorAll('input[name="modalidade"], input[name="tipo"]');
 
     if (!form || !todasMaterias) return;
 
@@ -70,9 +70,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    /* ---------- MODALIDADE: filtra automaticamente ---------- */
+    /* ---------- TIPO E MODALIDADE: filtram automaticamente ---------- */
 
-    // A modalidade refina a busca (não limpa o texto digitado).
+    // Refinam a busca (não limpam o texto digitado).
     radiosModalidade.forEach(radio => {
         radio.addEventListener('change', () => enviarFiltro());
     });

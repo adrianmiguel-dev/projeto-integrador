@@ -216,12 +216,26 @@ PALAVRAS_POR_MATERIA = {
         "portugues", "lingua portuguesa", "gramatica", "ortografia", "acentuacao",
         "crase", "pontuacao", "concordancia", "regencia", "verbo", "verbos",
         "sintaxe", "morfologia", "semantica", "fonetica", "coesao", "coerencia",
-        "interpretacao", "interpretacao de texto", "leitura", "redacao",
-        "dissertacao", "producao textual", "escrita", "texto", "textos",
-        "generos textuais", "tipos textuais", "figuras de linguagem", "linguagem",
-        "variacao linguistica", "funcoes da linguagem", "enem redacao",
-        "vocabulario", "sinonimos",
+        "interpretacao", "interpretacao de texto", "leitura", "escrita",
+        "texto", "textos", "generos textuais", "tipos textuais",
+        "figuras de linguagem", "linguagem", "variacao linguistica",
+        "funcoes da linguagem", "vocabulario", "sinonimos",
     ],
+    "Redação": [
+        "redacao", "redacao enem", "enem redacao", "dissertacao",
+        "texto dissertativo", "dissertativo argumentativo", "producao textual",
+        "proposta de intervencao", "repertorio", "competencias", "argumentacao",
+        "tema da redacao", "nota mil", "nota 1000",
+    ],
+    "Inglês": [
+        "ingles", "lingua inglesa", "english", "verb to be", "phrasal verbs",
+        "idioma", "idiomas", "lingua estrangeira",
+    ],
+    "Espanhol": [
+        "espanhol", "lingua espanhola", "espanol", "castelhano", "idioma",
+        "idiomas", "lingua estrangeira",
+    ],
+
     "Matemática": [
         "matematica", "calculo", "algebra", "geometria", "aritmetica",
         "trigonometria", "estatistica", "probabilidade", "funcao", "funcoes",

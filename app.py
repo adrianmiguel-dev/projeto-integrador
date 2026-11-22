@@ -436,6 +436,7 @@ def materiais():
     macromaterias = [m for m in request.args.getlist("macromateria") if m]
 
     modalidade = request.args.get("modalidade")
+    tipo = request.args.get("tipo") or None
 
     if request.args.get("todas_materias"):
         macromaterias = []
@@ -447,7 +448,8 @@ def materiais():
         todos = materiaisDAO.buscar(
             busca=None,
             macromateria=macromaterias,
-            modalidade=modalidade
+            modalidade=modalidade,
+            tipo=tipo
         )
 
         resultados = [
@@ -471,7 +473,8 @@ def materiais():
         resultados = materiaisDAO.buscar(
             busca=None,
             macromateria=macromaterias,
-            modalidade=modalidade
+            modalidade=modalidade,
+            tipo=tipo
         )
         macros_sel = macromaterias
 
@@ -480,6 +483,8 @@ def materiais():
         materiais=resultados,
         busca=busca,
         macros_sel=macros_sel,
+        tipos=materiaisDAO.listar_tipos(),
+        tipo_sel=tipo,
         favoritos=ids_favoritos("material"),
     )
 

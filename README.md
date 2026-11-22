@@ -28,7 +28,7 @@ Os dados de cursos e instituições vêm dos **microdados do Censo da Educação
 |---|---|
 | Cursos | **46.150** |
 | Instituições | **2.561** |
-| Materiais de estudo | lista própria, organizada por matéria |
+| Materiais de estudo | **29**, escolhidos à mão e organizados por matéria |
 
 <!--
   DEMONSTRAÇÃO (opcional)
@@ -48,7 +48,7 @@ Os dados de cursos e instituições vêm dos **microdados do Censo da Educação
 - 🎓 Página de cada curso, com vagas, inscritos, candidatos por vaga, matriculados, ingressantes e concluintes
 - 🏛️ Lista de instituições e página de cada uma, com os cursos separados por área
 - 🔁 "Outras instituições": quem mais oferece o mesmo curso
-- 📚 Materiais de estudo por matéria (Português, Matemática, Biologia, História e outras)
+- 📚 Materiais de estudo por matéria, incluindo Redação, Inglês e Espanhol, com descrição, tipo e fonte de cada um (MEC, IBGE, OBMEP, Khan Academy e outros)
 - 📱 Páginas adaptadas para celular
 
 **Com conta criada**

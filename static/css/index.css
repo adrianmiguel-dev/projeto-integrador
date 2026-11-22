@@ -278,6 +278,18 @@
 .card-sociologia svg { color: #e11d48; }
 .card-sociologia:hover { background-color: #fecdd3; }
 
+.card-redacao { background-color: #fde2d0; }
+.card-redacao svg { color: #c2410c; }
+.card-redacao:hover { background-color: #fed7aa; }
+
+.card-ingles { background-color: #dbeafe; }
+.card-ingles svg { color: #1d4ed8; }
+.card-ingles:hover { background-color: #bfdbfe; }
+
+.card-espanhol { background-color: #fef9c3; }
+.card-espanhol svg { color: #a16207; }
+.card-espanhol:hover { background-color: #fef08a; }
+
 .card-artes { background-color: #f4dbe9; }
 .card-artes svg { color: #db2777; }
 .card-artes:hover { background-color: #fbcfe8; }
