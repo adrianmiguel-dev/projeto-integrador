@@ -15,6 +15,7 @@
 
 {% set total_cursos = cursos_salvos|length %}
 {% set total_materiais = materiais_salvos|length %}
+{% set total_livros = livros_salvos|length %}
 
 <div class="page">
 
@@ -46,7 +47,7 @@
                 <span class="stat-l">Cursos salvos</span>
             </button>
             <button type="button" class="stat-card stat-blue" data-ir-aba="salvos">
-                <span class="stat-n" id="total-materiais">{{ total_materiais }}</span>
+                <span class="stat-n" id="total-materiais">{{ total_materiais + total_livros }}</span>
                 <span class="stat-l">Materiais salvos</span>
             </button>
             <button type="button" class="stat-card stat-green" data-ir-aba="teste">
@@ -66,6 +67,9 @@
                         {% if salvo.tipo == "curso" %}
                         <a href="{{ url_for('curso_detalhe', id_curso=salvo.item.ID_CURSO) }}">{{ salvo.item.nome_exibicao }}</a>
                         <span>Curso · {{ salvo.item.ies.SG_IES or salvo.item.ies.NOME_IES }}</span>
+                        {% elif salvo.tipo == "livro" %}
+                        <a href="{{ salvo.item.LINK }}" target="_blank" rel="noopener noreferrer">{{ salvo.item.TITULO }}</a>
+                        <span>Livro · {{ salvo.item.macromateria }}</span>
                         {% else %}
                         <a href="{{ salvo.item.url }}" target="_blank" rel="noopener noreferrer">{{ salvo.item.material }}</a>
                         <span>Material · {{ salvo.item.macromateria }}</span>
@@ -75,7 +79,7 @@
                 </ul>
                 <button type="button" class="visao-ver-tudo" data-ir-aba="salvos">Ver todos os salvos</button>
                 {% else %}
-                <p class="visao-vazio">Você ainda não salvou nada. Toque no coração em um <a href="{{ url_for('c_f') }}">curso</a> ou <a href="{{ url_for('materiais') }}">material</a>.</p>
+                <p class="visao-vazio">Você ainda não salvou nada. Toque no coração em um <a href="{{ url_for('c_f') }}">curso</a>, <a href="{{ url_for('materiais') }}">material ou livro</a>.</p>
                 {% endif %}
             </div>
 
@@ -152,7 +156,7 @@
         </div>
 
         <h2 class="section-title salvos-titulo-2">Materiais</h2>
-        <div class="salvos-lista" data-vazio="vazio-materiais">
+        <div class="salvos-lista" data-vazio="vazio-materiais" data-conta-materiais>
             {% for material in materiais_salvos %}
             <article class="salvo-item" data-item-salvo>
                 <div class="salvo-texto">
@@ -166,6 +170,23 @@
         <div class="salvos-vazio" id="vazio-materiais" {% if total_materiais %}hidden{% endif %}>
             <strong>Nenhum material salvo ainda</strong>
             <span>Toque no coração na <a href="{{ url_for('materiais') }}">página de materiais</a> para guardá-los aqui.</span>
+        </div>
+
+        <h2 class="section-title salvos-titulo-2">Livros</h2>
+        <div class="salvos-lista" data-vazio="vazio-livros" data-conta-materiais>
+            {% for livro in livros_salvos %}
+            <article class="salvo-item" data-item-salvo>
+                <div class="salvo-texto">
+                    <a class="salvo-titulo" href="{{ livro.LINK }}" target="_blank" rel="noopener noreferrer">{{ livro.TITULO }}</a>
+                    <p class="salvo-detalhe">{{ livro.macromateria }}{% if livro.AUTORES %} · {{ livro.AUTORES }}{% endif %}</p>
+                </div>
+                {{ botao_favorito("livro", livro.ID_LIVRO, true) }}
+            </article>
+            {% endfor %}
+        </div>
+        <div class="salvos-vazio" id="vazio-livros" {% if total_livros %}hidden{% endif %}>
+            <strong>Nenhum livro salvo ainda</strong>
+            <span>Toque no coração nos livros da <a href="{{ url_for('materiais') }}">página de materiais</a> para guardá-los aqui.</span>
         </div>
     </section>
 

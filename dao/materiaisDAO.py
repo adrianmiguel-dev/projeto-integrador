@@ -56,6 +56,8 @@ class MateriaisDAO:
             query = query.filter(Materiais.modalidade == modalidade)
 
         if tipo:
-            query = query.filter(Materiais.TIPO == tipo)
+            # aceita um tipo ("Curso") ou uma lista (["Curso", "Leitura"])
+            tipos = [tipo] if isinstance(tipo, str) else list(tipo)
+            query = query.filter(Materiais.TIPO.in_(tipos))
 
         return query.all()

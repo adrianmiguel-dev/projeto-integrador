@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Mantém a URL certa (/login ou /cadastro) sem recarregar a página
         try {
-            history.replaceState(null, '', url);
+            history.replaceState(history.state, '', url); // mantém a posição usada pelo "Voltar"
         } catch (e) { /* sem problema se o navegador não permitir */ }
     }
 

@@ -110,7 +110,7 @@
             </div>
             <div class="vitrine-texto">
                 <h3>Conheça a faculdade antes de escolher</h3>
-                <p>Veja o site oficial e todos os cursos de cada faculdade, separados por área e pela cidade onde acontecem.</p>
+                <p>Veja todos os cursos de cada faculdade, separados por área e pela cidade onde acontecem.</p>
                 <a href="{{ url_for('instituicoes') }}" class="botao botao-cheio">Ver faculdades</a>
             </div>
         </article>
@@ -158,7 +158,7 @@
             </div>
             <div class="vitrine-texto">
                 <h3>Estude para o ENEM e os vestibulares</h3>
-                <p>Encontre aulas e cursos separados por matéria e saiba na hora o que é gratuito e o que é pago.</p>
+                <p>Encontre cursos, videoaulas e livros indicados, separados por matéria, e saiba na hora o que é gratuito e o que é pago.</p>
                 <a href="{{ url_for('materiais') }}" class="botao botao-cheio">Ver materiais</a>
             </div>
         </article>
@@ -193,7 +193,7 @@
             </div>
             <div class="vitrine-texto">
                 <h3>Guarde o que chamou sua atenção</h3>
-                <p>Com uma conta grátis você salva cursos e materiais no coração e encontra tudo depois no seu perfil.</p>
+                <p>Com uma conta grátis você salva cursos, materiais e livros no coração e encontra tudo depois no seu perfil.</p>
                 {% if usuario_atual %}
                 <a href="{{ url_for('perfil', aba='salvos') }}" class="botao botao-cheio">Ver meus salvos</a>
                 {% else %}

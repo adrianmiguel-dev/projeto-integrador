@@ -309,12 +309,12 @@
 }
 
 /* Tipo: "Todos" em amarelo, como em Modalidade; o tipo escolhido em azul claro */
-.sea-filter-label input[name="tipo"][value=""]:checked + .sea-filter-btn {
+.sea-filter-label input[name="todos_tipos"]:checked + .sea-filter-btn {
     background: #ffcc33;
     font-weight: 700;
 }
 
-.sea-filter-label input[name="tipo"]:not([value=""]):checked + .sea-filter-btn {
+.sea-filter-label input[name="tipo"]:checked + .sea-filter-btn {
     background: #d3e1f4;
     color: var(--texto);
     font-weight: 700;
@@ -680,4 +680,133 @@
     .sea-title {
         font-size: 2.2rem;
     }
+}
+
+
+/* ---------- livros indicados (Google Books) ---------- */
+.livros {
+    margin-top: 2.5rem;
+}
+
+.livros-titulo {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+    color: var(--sea-marinho, #16263a);
+}
+
+.livros-materia {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1rem;
+    color: var(--sea-texto-suave);
+}
+
+.livros-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.livro {
+    display: flex;
+    gap: 0.9rem;
+    padding: 1rem;
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    box-shadow: 0 1px 3px rgba(22, 38, 58, 0.08);
+    transition: box-shadow 0.2s ease;
+}
+
+.livro:hover {
+    box-shadow: 0 8px 20px rgba(22, 38, 58, 0.12);
+}
+
+.livro-capa {
+    flex: none;
+    width: 72px;
+    height: 104px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #eef3f8;
+}
+
+.livro-sem-capa {
+    display: block;
+    background: linear-gradient(135deg, #eef3f8, #dbe7f3);
+}
+
+.livro-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.livro-nome {
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+
+.livro-autor {
+    color: var(--sea-texto-suave);
+    font-size: 0.82rem;
+}
+
+/* descrição em até 3 linhas */
+.livro-descricao {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--sea-texto-suave);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+/* coração + link ficam no pé do cartão */
+.livro-acoes {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    gap: 0.6rem;
+}
+
+.livro-acoes .btn-favorito {
+    width: 34px;
+    height: 34px;
+}
+
+.livro-link {
+    color: #1f6fa8;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.livro-link:hover,
+.livro-link:focus-visible {
+    text-decoration: underline;
+}
+
+.livros-fonte,
+.livros-dica {
+    margin: 1rem 0 0;
+    color: var(--sea-texto-suave);
+    font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .livro {
+        transition: none;
+    }
+}
+
+/* com "Todas" as matérias: o nome da matéria aparece no cartão do livro */
+.livro-materia {
+    color: #1f6fa8;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.livros .livros-dica {
+    margin: -0.5rem 0 1rem;
 }

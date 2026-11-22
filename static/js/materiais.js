@@ -6,7 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-filtros');
     const todasMaterias = document.querySelector('input[name="todas_materias"]');
     const materias = Array.from(document.querySelectorAll('input[name="macromateria"]'));
-    const radiosModalidade = document.querySelectorAll('input[name="modalidade"], input[name="tipo"]');
+    const radiosModalidade = document.querySelectorAll('input[name="modalidade"]');
+    const todosTipos = document.querySelector('input[name="todos_tipos"]');
+    const tipos = Array.from(document.querySelectorAll('input[name="tipo"]'));
 
     if (!form || !todasMaterias) return;
 
@@ -70,9 +72,41 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    /* ---------- TIPO E MODALIDADE: filtram automaticamente ---------- */
+    /* ---------- TIPO: igual à Matéria (vários ao mesmo tempo) ---------- */
 
-    // Refinam a busca (não limpam o texto digitado).
+    if (todosTipos) {
+        tipos.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) {
+                    todosTipos.checked = false;
+                    // marcou todos os tipos: volta para "Todos"
+                    if (tipos.every(cb => cb.checked)) {
+                        tipos.forEach(cb => cb.checked = false);
+                        todosTipos.checked = true;
+                    }
+                } else if (!tipos.some(cb => cb.checked)) {
+                    // desmarcou o último: volta para "Todos"
+                    todosTipos.checked = true;
+                }
+                enviarFiltro();
+            });
+        });
+
+        todosTipos.addEventListener('change', () => {
+            if (todosTipos.checked) {
+                tipos.forEach(cb => cb.checked = false);
+                enviarFiltro();
+            } else {
+                // "Todos" não pode ficar desmarcado sem outro tipo escolhido
+                todosTipos.checked = true;
+            }
+        });
+    }
+
+
+    /* ---------- MODALIDADE: filtra automaticamente ---------- */
+
+    // Refina a busca (não limpa o texto digitado).
     radiosModalidade.forEach(radio => {
         radio.addEventListener('change', () => enviarFiltro());
     });

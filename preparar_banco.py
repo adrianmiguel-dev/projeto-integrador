@@ -108,11 +108,51 @@ ALTER TABLE materiais ADD COLUMN FONTE TEXT;
 ALTER TABLE materiais ADD COLUMN DESCRICAO TEXT;
 """
 
+MIGRACAO_5 = """
+-- Livros indicados por matéria, trazidos do Google Books pelo importar_livros.py.
+-- O site só lê desta tabela: não chama o Google durante a navegação.
+CREATE TABLE livros (
+    ID_LIVRO      INTEGER PRIMARY KEY AUTOINCREMENT,
+    macromateria  TEXT NOT NULL,
+    GOOGLE_ID     TEXT NOT NULL,
+    TITULO        TEXT NOT NULL,
+    AUTORES       TEXT,
+    EDITORA       TEXT,
+    ANO           TEXT,
+    DESCRICAO     TEXT,
+    CAPA_URL      TEXT,
+    LINK          TEXT NOT NULL,
+    ATIVO         INTEGER NOT NULL DEFAULT 1 CHECK (ATIVO IN (0, 1)),
+    IMPORTADO_EM  TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (macromateria, GOOGLE_ID)
+);
+"""
+
+MIGRACAO_6 = """
+-- Favoritos: agora também dá para salvar livros (TIPO = 'livro').
+-- O SQLite não deixa trocar um CHECK: criamos a tabela nova, copiamos tudo e trocamos.
+CREATE TABLE favorito_novo (
+    ID_FAVORITO  INTEGER PRIMARY KEY AUTOINCREMENT,
+    ID_USER      INTEGER NOT NULL REFERENCES usuario (ID_USER) ON DELETE CASCADE,
+    TIPO         TEXT NOT NULL CHECK (TIPO IN ('curso', 'material', 'livro')),
+    ID_ITEM      INTEGER NOT NULL,
+    CRIADO_EM    TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (ID_USER, TIPO, ID_ITEM)
+);
+INSERT INTO favorito_novo (ID_FAVORITO, ID_USER, TIPO, ID_ITEM, CRIADO_EM)
+    SELECT ID_FAVORITO, ID_USER, TIPO, ID_ITEM, CRIADO_EM FROM favorito;
+DROP TABLE favorito;
+ALTER TABLE favorito_novo RENAME TO favorito;
+CREATE INDEX ix_favorito_user ON favorito (ID_USER, TIPO);
+"""
+
 MIGRACOES = [
     ("v1: usuários, materiais, favoritos e histórico", MIGRACAO_1),
     ("v2: foto de perfil", MIGRACAO_2),
     ("v3: resultados do teste vocacional", MIGRACAO_3),
     ("v4: tipo, fonte e descrição dos materiais", MIGRACAO_4),
+    ("v5: livros indicados (Google Books)", MIGRACAO_5),
+    ("v6: salvar livros nos favoritos", MIGRACAO_6),
 ]
 VERSAO_ESPERADA = len(MIGRACOES)
 
@@ -338,7 +378,7 @@ def principal():
     if con.execute("PRAGMA foreign_key_check").fetchall():
         problemas.append("foreign_key_check encontrou ligações quebradas")
     resumo = {}
-    tabelas = ("usuario", "materiais", "favorito", "acesso", "teste_vocacional")
+    tabelas = ("usuario", "materiais", "favorito", "acesso", "teste_vocacional", "livros")
     for tabela in tabelas:
         quantidade = con.execute(f"SELECT COUNT(*) FROM {tabela}" ).fetchone()[0]
         resumo[tabela] = quantidade

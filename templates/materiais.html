@@ -11,10 +11,9 @@
 
 {% block conteudo %}
 {% from "_voltar.html" import voltar %}
-{% from "_cards.html" import card_material with context %}
+{% from "_cards.html" import card_material, card_livro with context %}
 
-{# ordem pelas áreas do Enem: redação, linguagens, exatas, natureza, humanas #}
-{% set lista_materias = ['Redação', 'Português', 'Literatura', 'Inglês', 'Espanhol', 'Artes', 'Matemática', 'Física', 'Química', 'Biologia', 'História', 'Geografia', 'Filosofia', 'Sociologia'] %}
+{# lista_materias vem do app.py (ORDEM_MATERIAS): redação, linguagens, exatas, natureza, humanas #}
 
 <div class="sea-page">
 
@@ -100,7 +99,7 @@
 
                             </label>
 
-                            <!-- matérias na ordem de lista_materias (topo do arquivo) -->
+                            <!-- matérias na ordem de ORDEM_MATERIAS (app.py) -->
                             {% for materia in lista_materias %}
                             <label class="sea-filter-label">
 
@@ -125,14 +124,15 @@
 
                         <div class="sea-filter-list">
 
+                            {# igual a Matéria: vários ao mesmo tempo; "Todos" desmarca os outros #}
                             <label class="sea-filter-label">
-                                <input type="radio" name="tipo" value="" {% if not tipo_sel %}checked{% endif %}>
+                                <input type="checkbox" name="todos_tipos" value="1" {% if not tipos_sel %}checked{% endif %}>
                                 <span class="sea-filter-btn">Todos</span>
                             </label>
 
                             {% for tipo in tipos %}
                             <label class="sea-filter-label">
-                                <input type="radio" name="tipo" value="{{ tipo }}" {% if tipo == tipo_sel %}checked{% endif %}>
+                                <input type="checkbox" name="tipo" value="{{ tipo }}" {% if tipo in tipos_sel %}checked{% endif %}>
                                 <span class="sea-filter-btn">{{ tipo }}</span>
                             </label>
                             {% endfor %}
@@ -187,15 +187,7 @@
 
                     <h2>{% if busca %}Resultados da busca{% else %}Materiais disponíveis{% endif %}</h2>
                     <span>
-
-                        {{ materiais|length }}
-
-                        {% if materiais|length == 1 %}
-                            material
-                        {% else %}
-                            materiais
-                        {% endif %}
-
+                        {{ materiais|length }} {{ "material" if materiais|length == 1 else "materiais" }}{% if total_livros %} e {{ total_livros }} {{ "livro" if total_livros == 1 else "livros" }}{% endif %}
                     </span>
 
                 </div>
@@ -212,6 +204,32 @@
                         {% endfor %}
 
                     </div>
+
+                    {# Livros indicados — vêm do Google Books (importar_livros.py).
+                       Com matérias escolhidas: até 4 de cada, separados por matéria.
+                       Com "Todas": 1 de cada matéria, numa grade só, com o nome da matéria no cartão. #}
+                    {% if livros %}
+                    {% set por_materia = macros_sel and livros|length > 1 %}
+                    <section class="livros" aria-labelledby="titulo-livros">
+                        <h2 class="livros-titulo" id="titulo-livros">Livros para estudar</h2>
+                        {% if not macros_sel %}<p class="livros-dica">Um livro de cada matéria. Escolha uma matéria nos filtros para ver mais.</p>{% endif %}
+
+                        {% if not por_materia %}<div class="livros-grade">{% endif %}
+                        {% for materia, lista in livros %}
+                        {% if por_materia %}
+                        <h3 class="livros-materia">{{ materia }}</h3>
+                        <div class="livros-grade">
+                        {% endif %}
+                            {% for livro in lista %}
+                            {{ card_livro(livro, favoritos_livro, materia if not macros_sel else None) }}
+                            {% endfor %}
+                        {% if por_materia %}</div>{% endif %}
+                        {% endfor %}
+                        {% if not por_materia %}</div>{% endif %}
+
+                        <p class="livros-fonte">Dados e capas do Google Books.</p>
+                    </section>
+                    {% endif %}
 
                     <aside class="chamada-squad">
                         <img src="{{ url_for('static', filename='uploads/site/parcerias/squadunited.jpeg') }}" alt="Logo do Squad United" class="chamada-squad-logo">

@@ -7,7 +7,8 @@ Os dados foram separados em **dois arquivos, conforme quem escreve neles**:
 |---|---|---|---|---|
 | `dados/catalogo.db` | faculdades (com endereço) e cursos do INEP | ninguém; o site só **lê** | **Sim** | `python importar_dados.py` |
 | `dados/app.db` | usuários, materiais, favoritos, histórico | o **site** | **Não** | `python preparar_banco.py` |
-| `dados/materiais.csv` | lista inicial de materiais, editável | você, num editor | Sim | já existe |
+| `dados/materiais.csv` | lista de materiais, editável | você, num editor | Sim | já existe |
+| `dados/livros.csv` | livros escolhidos por matéria (ID do Google Books) | você, num editor | Sim | já existe |
 | `dados/fonte/*.CSV` | os 2 arquivos do INEP (450 MB) | — | Não (Drive) | baixar do INEP |
 
 Por que separar: o catálogo é refeito do zero pelo importador a cada atualização dos dados do INEP. Se os materiais morassem nele, qualquer edição feita pelo site seria apagada. E o `app.db` tem contas de usuários, que nunca devem ir para o git.
@@ -24,6 +25,7 @@ Por que separar: o catálogo é refeito do zero pelo importador a cada atualiza�
 - `materiais`: links de estudo, com `TIPO`, `FONTE` e `DESCRICAO` (migração 4). `ATIVO = 0` esconde do site o material que saiu do CSV, sem apagar (favoritos continuam funcionando). `STATUS_LINK` (`ativo`/`quebrado`/`nao_verificado`) ainda não é usado.
 - `favorito`: o usuário marca um `curso` ou um `material`.
 - `acesso`: histórico de itens abertos (e base das estatísticas do perfil).
+- `livros`: livros indicados por matéria (migração 5). Quem escolhe os livros é o `dados/livros.csv` (matéria + ID do Google Books); o `importar_livros.py` busca os dados de cada ID e grava aqui.
 - `teste_vocacional`: resultados do teste vocacional que o usuário salvou no perfil (migração 3).
 
 Não criei tabelas para plano de estudos, professores nem chat, porque ficaram fora do prazo. Quando voltarmos a elas, entram como uma migração nova (veja abaixo) e ninguém perde dados.

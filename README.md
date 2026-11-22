@@ -48,11 +48,12 @@ Os dados de cursos e instituições vêm dos **microdados do Censo da Educação
 - 🎓 Página de cada curso, com vagas, inscritos, candidatos por vaga, matriculados, ingressantes e concluintes
 - 🏛️ Lista de instituições e página de cada uma, com os cursos separados por área
 - 🔁 "Outras instituições": quem mais oferece o mesmo curso
-- 📚 Materiais de estudo por matéria, incluindo Redação, Inglês e Espanhol, com descrição, tipo e fonte de cada um (MEC, IBGE, OBMEP, Khan Academy e outros)
+- 📚 Materiais de estudo por matéria, incluindo Redação, Inglês e Espanhol, com descrição, tipo e fonte de cada um (MEC, IBGE, OBMEP, Khan Academy e outros), e filtros por matéria, tipo e modalidade
+- 📖 Livros indicados para cada matéria, com capa e descrição (dados do Google Books)
 - 📱 Páginas adaptadas para celular
 
 **Com conta criada**
-- ❤️ Salvar cursos e materiais nos favoritos
+- ❤️ Salvar cursos, materiais e livros nos favoritos
 - 🕘 Histórico dos cursos vistos por último
 - ⚖️ Comparar até três cursos lado a lado
 - 🧭 Teste vocacional, com o resultado salvo no perfil
@@ -82,11 +83,21 @@ pip install -r requirements.txt
 # 3. banco do site (contas, favoritos, histórico, materiais)
 python preparar_banco.py
 
-# 4. iniciar
+# 4. (opcional) livros indicados: precisa da chave do Google Books no .env
+#    copie .env.example para .env e preencha GOOGLE_BOOKS_KEY
+#    os livros escolhidos ficam em dados/livros.csv
+python importar_livros.py --previa   # confere sem salvar
+python importar_livros.py            # salva
+
+# 5. iniciar
 python app.py
+# ou, enquanto desenvolve (recarrega sozinho ao salvar e mostra os erros na página):
+flask run --debug
 ```
 
 Depois, abra **http://127.0.0.1:5000** no navegador.
+
+> Não use o `--debug` num servidor público: a página de erro dele permite rodar código.
 
 > O catálogo (`dados/catalogo_completo.db`) já vem no repositório. Para gerá-lo de novo a partir dos CSVs do INEP, use `python importar_dados.py` (veja `dados/LEIA-ME.md`).
 
@@ -101,6 +112,7 @@ projeto-integrador/
 ├── palavras_chave.py    # busca sem acento e por palavras parecidas
 ├── preparar_banco.py    # cria/atualiza dados/app.db (migrações)
 ├── importar_dados.py    # gera o catálogo a partir do INEP
+├── importar_livros.py   # traz livros do Google Books para o banco
 ├── conexao/             # conexão com o banco
 ├── modelo/              # tabelas (usuário, cursos, instituições...)
 ├── dao/                 # consultas ao banco
@@ -112,6 +124,7 @@ projeto-integrador/
 ## Segurança
 
 - Senhas guardadas como **hash**, nunca em texto puro
+- Chave da sessão gerada na primeira execução e guardada em `instance/` (fora do git), não escrita no código
 - Favoritos, comparação e perfil protegidos no servidor: só funcionam com login
 - Cada usuário só altera a própria foto, com formato e tamanho conferidos
 - Redirecionamentos depois do login só aceitam páginas do próprio site

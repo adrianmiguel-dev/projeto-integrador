@@ -123,11 +123,16 @@ formExcluir.addEventListener("submit", function (evento) {
 // ---------------- itens salvos ----------------
 // chamada pelo favoritos.js quando um item é removido da lista de salvos
 function aoRemoverSalvo(tipo, lista) {
-    const contador = document.getElementById(tipo === "curso" ? "total-cursos" : "total-materiais");
     const restantes = lista.querySelectorAll("[data-item-salvo]").length;
-
-    contador.textContent = restantes;
     if (restantes === 0) {
         document.getElementById(lista.dataset.vazio).hidden = false;
+    }
+
+    // o cartão "Materiais salvos" soma materiais e livros
+    if (tipo === "curso") {
+        document.getElementById("total-cursos").textContent = restantes;
+    } else {
+        const total = document.querySelectorAll("[data-conta-materiais] [data-item-salvo]").length;
+        document.getElementById("total-materiais").textContent = total;
     }
 }

@@ -1,3 +1,4 @@
+import secrets
 from pathlib import Path
 
 from flask import Flask
@@ -21,6 +22,17 @@ if not ARQ_CATALOGO.exists():
 ARQ_APP = PASTA_DADOS / "app.db"
 
 
+def _chave_secreta():
+    """Chave que protege a sessão (login, comparação, último teste).
+    É criada aleatória na primeira vez e guardada em instance/, que não vai
+    para o git. Assim ela não fica escrita no código."""
+    arquivo = RAIZ / "instance" / "chave_secreta.txt"
+    if not arquivo.exists():
+        arquivo.parent.mkdir(exist_ok=True)
+        arquivo.write_text(secrets.token_hex(32), encoding="utf-8")
+    return arquivo.read_text(encoding="utf-8").strip()
+
+
 def _uri(caminho):
     return "sqlite:///" + caminho.as_posix()
 
@@ -35,7 +47,7 @@ def estrutura():
     print("Catálogo em uso:", ARQ_CATALOGO.name)
 
     app = Flask(__name__)
-    app.secret_key = "chave-do-sea"
+    app.secret_key = _chave_secreta()
     app.config["SQLALCHEMY_DATABASE_URI"] = _uri(ARQ_APP)
     app.config["SQLALCHEMY_BINDS"] = {
         "app": _uri(ARQ_APP),

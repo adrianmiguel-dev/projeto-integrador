@@ -6,7 +6,7 @@ class Favorito(db.Model):
     __tablename__ = "favorito"
 
     __table_args__ = (
-        db.CheckConstraint("TIPO IN ('curso', 'material')"),
+        db.CheckConstraint("TIPO IN ('curso', 'material', 'livro')"),
         db.UniqueConstraint("ID_USER", "TIPO", "ID_ITEM"),
     )
 

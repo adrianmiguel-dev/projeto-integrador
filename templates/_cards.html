@@ -1,5 +1,5 @@
-{# Cards de material e de curso, usados em Materiais, Cursos e na página de pesquisa.
-   Uso: {% from "_cards.html" import card_material, card_curso with context %} #}
+{# Cards de material, livro e curso, usados em Materiais, Cursos e na página de pesquisa.
+   Uso: {% from "_cards.html" import card_material, card_livro, card_curso with context %} #}
 {% from "_favorito.html" import botao_favorito with context %}
 {% from "_ies.html" import logo_ies with context %}
 {% from "_comparar.html" import botao_comparar with context %}
@@ -43,6 +43,28 @@
                 <path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-5a.5.5 0 0 0-1 0v5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5h5a.5.5 0 0 0 0-1h-5z"/>
             </svg>
         </a>
+    </div>
+</article>
+{% endmacro %}
+
+{# Livro indicado (Google Books). `materia` aparece no topo do cartão quando
+   a lista mistura matérias (filtro "Todas"). #}
+{% macro card_livro(livro, favoritos, materia=None) %}
+<article class="livro">
+    {% if livro.CAPA_URL %}
+    <img class="livro-capa" src="{{ livro.CAPA_URL }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+    {% else %}
+    <span class="livro-capa livro-sem-capa" aria-hidden="true"></span>
+    {% endif %}
+    <div class="livro-info">
+        {% if materia %}<span class="livro-materia">{{ materia }}</span>{% endif %}
+        <strong class="livro-nome">{{ livro.TITULO }}</strong>
+        <span class="livro-autor">{{ livro.AUTORES }}{% if livro.ANO %} · {{ livro.ANO }}{% endif %}</span>
+        {% if livro.DESCRICAO %}<span class="livro-descricao">{{ livro.DESCRICAO }}</span>{% endif %}
+        <div class="favorito-acoes livro-acoes">
+            {{ botao_favorito("livro", livro.ID_LIVRO, livro.ID_LIVRO in favoritos) }}
+            <a class="livro-link" href="{{ livro.LINK }}" target="_blank" rel="noopener noreferrer">Ver no Google Books</a>
+        </div>
     </div>
 </article>
 {% endmacro %}

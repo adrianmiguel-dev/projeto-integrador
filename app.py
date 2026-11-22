@@ -8,6 +8,7 @@ from teste_vocacional import QUESTIONARIO, calcular_resultado
 from dao.favoritoDAO import FavoritoDAO
 from dao.acessoDAO import AcessoDAO
 from dao.testeVocacionalDAO import TesteVocacionalDAO
+from dao.livroDAO import LivroDAO
 import os
 import time
 
@@ -16,6 +17,7 @@ app, usuarioDAO, cursosDAO, materiaisDAO, iesDAO = estrutura()
 favoritoDAO = FavoritoDAO()
 acessoDAO = AcessoDAO()
 testeVocacionalDAO = TesteVocacionalDAO()
+livroDAO = LivroDAO()
 
 # Endereço da plataforma do parceiro. Enquanto estiver vazio, o site não mostra
 # nenhum botão que leve para fora (assim não existe link errado).
@@ -160,7 +162,7 @@ def numeros_de_pagina(atual, ultima):
 
 
 def ids_favoritos(tipo):
-    """Ids dos cursos (ou materiais) salvos por quem está logado; vazio para visitante."""
+    """Ids dos cursos, materiais ou livros salvos por quem está logado; vazio para visitante."""
     id_user = session.get("usuario_id")
     if not id_user:
         return set()
@@ -189,7 +191,8 @@ def inicio():
         "cursos": cursosDAO.contar(),
         "instituicoes": iesDAO.contar(),
         "estados": len(cursosDAO.listar_estados()),
-        "materiais": materiaisDAO.contar(),
+        # livros também são material de estudo: entram na mesma soma
+        "materiais": materiaisDAO.contar() + livroDAO.contar(),
     }
     return render_template("index.html", numeros=numeros, areas=cursosDAO.contar_por_area())
 
@@ -231,14 +234,18 @@ def perfil():
 
     cursos_salvos = cursosDAO.buscar_por_ids(ids_favoritos("curso"))
     materiais_salvos = materiaisDAO.buscar_por_ids(ids_favoritos("material"))
+    livros_salvos = livroDAO.buscar_por_ids(ids_favoritos("livro"))
 
-    # Itens salvos por último (junta cursos e materiais numa lista só)
+    # Itens salvos por último (junta cursos, materiais e livros numa lista só)
     cursos_por_id = {}
     for curso in cursos_salvos:
         cursos_por_id[curso.ID_CURSO] = curso
     materiais_por_id = {}
     for material in materiais_salvos:
         materiais_por_id[material.ID_MATERIAL] = material
+    livros_por_id = {}
+    for livro in livros_salvos:
+        livros_por_id[livro.ID_LIVRO] = livro
 
     salvos_recentes = []
     for favorito in favoritoDAO.recentes(usuario.ID_USER, 4):
@@ -246,6 +253,8 @@ def perfil():
             salvos_recentes.append({"tipo": "curso", "item": cursos_por_id[favorito.ID_ITEM]})
         elif favorito.TIPO == "material" and favorito.ID_ITEM in materiais_por_id:
             salvos_recentes.append({"tipo": "material", "item": materiais_por_id[favorito.ID_ITEM]})
+        elif favorito.TIPO == "livro" and favorito.ID_ITEM in livros_por_id:
+            salvos_recentes.append({"tipo": "livro", "item": livros_por_id[favorito.ID_ITEM]})
 
     # Cursos abertos por último, na ordem em que foram vistos
     ids_vistos = acessoDAO.ids_recentes(usuario.ID_USER, "curso", 4)
@@ -273,6 +282,7 @@ def perfil():
         usuario=usuario,
         cursos_salvos=cursos_salvos,
         materiais_salvos=materiais_salvos,
+        livros_salvos=livros_salvos,
         salvos_recentes=salvos_recentes,
         cursos_vistos=cursos_vistos,
         areas_de_interesse=areas_de_interesse,
@@ -374,12 +384,14 @@ def alternar_favorito():
     tipo = dados.get("tipo")
     id_item = dados.get("id")
 
-    if tipo not in ("curso", "material") or not isinstance(id_item, int) or isinstance(id_item, bool):
+    if tipo not in ("curso", "material", "livro") or not isinstance(id_item, int) or isinstance(id_item, bool):
         return {"erro": "Pedido inválido."}, 400
 
     # só dá para salvar um item que existe
     if tipo == "curso":
         item = cursosDAO.buscar_por_id(id_item)
+    elif tipo == "livro":
+        item = livroDAO.buscar_por_id(id_item)
     else:
         item = materiaisDAO.buscar_por_id(id_item)
     if item is None:
@@ -429,6 +441,14 @@ def parcerias():
     return render_template("parcerias.html", parceiros=PARCEIROS)
 
 
+# Ordem das matérias no site: redação, linguagens, exatas, natureza, humanas (como no Enem)
+ORDEM_MATERIAS = [
+    "Redação", "Português", "Literatura", "Inglês", "Espanhol", "Artes",
+    "Matemática", "Física", "Química", "Biologia",
+    "História", "Geografia", "Filosofia", "Sociologia",
+]
+
+
 @app.route("/materiais", methods=["GET"])
 def materiais():
 
@@ -436,10 +456,13 @@ def materiais():
     macromaterias = [m for m in request.args.getlist("macromateria") if m]
 
     modalidade = request.args.get("modalidade")
-    tipo = request.args.get("tipo") or None
+    # Tipo funciona como Matéria: dá para marcar vários; "Todos" = nenhum filtro
+    tipos_sel = [t for t in request.args.getlist("tipo") if t]
 
     if request.args.get("todas_materias"):
         macromaterias = []
+    if request.args.get("todos_tipos"):
+        tipos_sel = []
 
     # Todos os filtros valem juntos: o texto procura só dentro das matérias e da
     # modalidade escolhidas.
@@ -449,7 +472,7 @@ def materiais():
             busca=None,
             macromateria=macromaterias,
             modalidade=modalidade,
-            tipo=tipo
+            tipo=tipos_sel
         )
 
         resultados = [
@@ -474,18 +497,29 @@ def materiais():
             busca=None,
             macromateria=macromaterias,
             modalidade=modalidade,
-            tipo=tipo
+            tipo=tipos_sel
         )
         macros_sel = macromaterias
+
+    # Livros indicados (Google Books, ver importar_livros.py):
+    # com matérias escolhidas, até 4 de cada; com "Todas", 1 de cada matéria
+    if macros_sel:
+        livros = livroDAO.listar_por_materias(macros_sel, 4)
+    else:
+        livros = livroDAO.listar_por_materias(ORDEM_MATERIAS, 1)
 
     return render_template(
         "materiais.html",
         materiais=resultados,
         busca=busca,
         macros_sel=macros_sel,
+        lista_materias=ORDEM_MATERIAS,
         tipos=materiaisDAO.listar_tipos(),
-        tipo_sel=tipo,
+        tipos_sel=tipos_sel,
+        livros=livros,
+        total_livros=sum(len(lista) for _, lista in livros),
         favoritos=ids_favoritos("material"),
+        favoritos_livro=ids_favoritos("livro"),
     )
 
 

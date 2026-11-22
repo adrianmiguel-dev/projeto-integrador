@@ -195,26 +195,91 @@ botaoTopo.addEventListener("click", function () {
 
 
 // ---------- links "Voltar" ----------
-// Se a pessoa veio de outra página do site, volta no histórico: assim a página
-// anterior reaparece com os filtros e a rolagem como estavam. Se abriu o link
-// direto (sem página anterior do site), o link segue para o endereço de reserva.
+// O "Voltar" leva para a PÁGINA anterior do site, e não para o filtro anterior.
+// Trocar um filtro abre o mesmo endereço (/materiais, /cursos_facul...) com
+// outros parâmetros, e cada troca vira um passo no histórico do navegador.
+// Por isso cada página anota a sua posição no histórico (history.state) e o
+// sessionStorage guarda o caminho de cada posição. Ao clicar em "Voltar",
+// procuramos para trás a primeira posição com outro caminho e pulamos direto
+// até ela: a página reaparece com os filtros e a rolagem como estavam.
+// Sem página anterior do site (link aberto direto), segue o endereço de reserva.
+const TRILHA = "sea_trilha";
+const POSICAO = "sea_posicao";
+// depois de entrar ou criar conta, voltar para o formulário não faz sentido
+const TELAS_DE_CONTA = ["/login", "/cadastro"];
+
+function lerTrilha() {
+    try {
+        return JSON.parse(sessionStorage.getItem(TRILHA)) || [];
+    } catch (erro) {
+        return [];
+    }
+}
+
+function lerPosicaoGuardada() {
+    try {
+        const valor = sessionStorage.getItem(POSICAO);
+        return valor === null ? null : Number(valor);
+    } catch (erro) {
+        return null;
+    }
+}
+
+function marcarPosicao() {
+    const estado = history.state || {};
+    let posicao = estado.seaPosicao;
+    const trilha = lerTrilha();
+
+    if (typeof posicao !== "number") {
+        // página nova no histórico: fica logo depois da última que foi aberta
+        const anterior = lerPosicaoGuardada();
+        posicao = anterior === null || !Number.isFinite(anterior) ? 0 : anterior + 1;
+        trilha.length = posicao; // o que estava "à frente" deixou de existir
+        history.replaceState(Object.assign({}, estado, { seaPosicao: posicao }), "");
+    }
+
+    trilha[posicao] = location.pathname;
+    try {
+        sessionStorage.setItem(TRILHA, JSON.stringify(trilha));
+        sessionStorage.setItem(POSICAO, String(posicao));
+    } catch (erro) {
+        // navegação privada sem armazenamento: o "Voltar" usa o link de reserva
+    }
+}
+
+marcarPosicao();
+// página que volta do cache do navegador (botão voltar/avançar)
+window.addEventListener("pageshow", function (evento) {
+    if (evento.persisted) {
+        marcarPosicao();
+    }
+});
+// link com # também cria um passo no histórico
+window.addEventListener("hashchange", marcarPosicao);
+
 document.querySelectorAll("a[data-voltar]").forEach(function (link) {
     link.addEventListener("click", function (evento) {
-        let anterior = null;
-        try {
-            anterior = new URL(document.referrer);
-        } catch (erro) {
+        const posicao = (history.state || {}).seaPosicao;
+        if (typeof posicao !== "number") {
             return;
         }
 
-        const mesmoSite = anterior.origin === location.origin;
-        const outraPagina = anterior.href !== location.href;
-        // depois de entrar ou criar conta, voltar para o formulário não faz sentido
-        const telaDeConta = anterior.pathname === "/login" || anterior.pathname === "/cadastro";
-
-        if (mesmoSite && outraPagina && !telaDeConta && history.length > 1) {
+        const trilha = lerTrilha();
+        for (let i = posicao - 1; i >= 0; i--) {
+            const caminho = trilha[i];
+            if (!caminho) {
+                return; // sem registro dessa posição: vai para o link de reserva
+            }
+            if (caminho === location.pathname || TELAS_DE_CONTA.includes(caminho)) {
+                continue; // mesma página com outro filtro, ou tela de login
+            }
+            const passos = posicao - i;
+            if (passos >= history.length) {
+                return; // a aba não tem esse passo (ex.: aba nova)
+            }
             evento.preventDefault();
-            history.back();
+            history.go(-passos);
+            return;
         }
     });
 });
