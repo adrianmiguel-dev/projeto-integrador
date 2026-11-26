@@ -32,6 +32,7 @@ RAIZ = Path(__file__).resolve().parent
 PASTA_DADOS = RAIZ / "dados"
 ARQ_APP = PASTA_DADOS / "app.db"
 ARQ_MATERIAIS = PASTA_DADOS / "materiais.csv"
+ARQ_LIVROS = PASTA_DADOS / "livros_dados.csv"   # gerado pelo importar_livros.py
 
 # ---------------------------------------------------------------------------
 # MIGRAÇÕES  (nunca edite uma que já foi usada; crie a próxima no fim da lista)
@@ -340,6 +341,35 @@ def carregar_materiais(con, atualizar):
     return len(linhas), depois - antes, escondidos
 
 
+def carregar_livros(con):
+    """Leva o livros_dados.csv para a tabela livros, para o clone já vir com os
+    livros sem precisar da chave do Google. Igual ao importar_livros.py: o livro
+    que continua mantém o mesmo número (não some dos salvos) e o que saiu do
+    CSV fica escondido (ATIVO = 0)."""
+    if not ARQ_LIVROS.exists():
+        return 0
+    with open(ARQ_LIVROS, newline="", encoding="utf-8") as arquivo:
+        livros = [{coluna: (valor or None) for coluna, valor in linha.items()}
+                  for linha in csv.DictReader(arquivo)]
+    if not livros:
+        return 0
+    con.execute("UPDATE livros SET ATIVO = 0")
+    for livro in livros:
+        con.execute(
+            """INSERT INTO livros (macromateria, GOOGLE_ID, TITULO, AUTORES, EDITORA, ANO,
+                                   DESCRICAO, CAPA_URL, LINK)
+               VALUES (:macromateria, :GOOGLE_ID, :TITULO, :AUTORES, :EDITORA, :ANO,
+                       :DESCRICAO, :CAPA_URL, :LINK)
+               ON CONFLICT (macromateria, GOOGLE_ID) DO UPDATE SET
+                   TITULO = excluded.TITULO, AUTORES = excluded.AUTORES,
+                   EDITORA = excluded.EDITORA, ANO = excluded.ANO,
+                   DESCRICAO = excluded.DESCRICAO, CAPA_URL = excluded.CAPA_URL,
+                   LINK = excluded.LINK, ATIVO = 1""",
+            livro)
+    con.commit()
+    return len(livros)
+
+
 def principal():
     p = argparse.ArgumentParser(description="Cria/atualiza dados/app.db (usuários, materiais, favoritos, histórico).")
     p.add_argument("--saida", type=Path, default=ARQ_APP)
@@ -371,6 +401,10 @@ def principal():
     print(f"  materiais: {lidas} no materiais.csv, {novas} novos no banco")
     if escondidos:
         print(f"  materiais: {escondidos} saíram do materiais.csv e foram escondidos do site")
+
+    livros = carregar_livros(con)
+    print(f"  livros: {livros} carregados do {ARQ_LIVROS.name}" if livros
+          else f"  livros: {ARQ_LIVROS.name} não encontrado (a seção de livros fica vazia)")
 
     problemas = []
     if con.execute("PRAGMA integrity_check").fetchone()[0] != "ok":

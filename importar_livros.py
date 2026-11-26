@@ -19,6 +19,11 @@ Uso:
 Para trocar um livro: ache o ID com --buscar, troque a linha no livros.csv
 e rode o script de novo.
 
+Depois de salvar, o script também grava dados/livros_dados.csv (título, autores,
+capa, link...). Esse arquivo vai para o git: o preparar_banco.py carrega os livros
+dele, então quem clonar o projeto vê os livros sem precisar da chave do Google.
+    python importar_livros.py --exportar            # só regrava o livros_dados.csv
+
 Só usa a biblioteca padrão do Python.
 """
 
@@ -38,6 +43,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 BANCO = RAIZ / "dados" / "app.db"
 ARQ_LISTA = RAIZ / "dados" / "livros.csv"
+ARQ_DADOS = RAIZ / "dados" / "livros_dados.csv"
+COLUNAS_DADOS = ["macromateria", "GOOGLE_ID", "TITULO", "AUTORES", "EDITORA", "ANO",
+                 "DESCRICAO", "CAPA_URL", "LINK"]
 ARQ_ENV = RAIZ / ".env"
 API = "https://www.googleapis.com/books/v1/volumes"
 VERSAO_MINIMA = 5  # a tabela livros vem da migração 5 do preparar_banco.py
@@ -237,6 +245,17 @@ def salvar_tudo(con, por_materia):
     return total
 
 
+def exportar(con):
+    """Copia os livros visíveis do banco para dados/livros_dados.csv (vai para o git)."""
+    linhas = con.execute(
+        f"SELECT {', '.join(COLUNAS_DADOS)} FROM livros WHERE ATIVO = 1 ORDER BY ID_LIVRO").fetchall()
+    with open(ARQ_DADOS, "w", newline="", encoding="utf-8") as arquivo:
+        escritor = csv.writer(arquivo)
+        escritor.writerow(COLUNAS_DADOS)
+        escritor.writerows(linhas)
+    return len(linhas)
+
+
 def mostrar(titulo, livros):
     print(f"\n== {titulo} ({len(livros)})")
     for n, livro in enumerate(livros, start=1):
@@ -274,6 +293,7 @@ def importar(previa):
     else:
         total = salvar_tudo(con, por_materia)
         print(f"\nPronto: {total} livro(s) salvos em {BANCO.name}.")
+        print(f"{exportar(con)} livro(s) copiados para dados/{ARQ_DADOS.name} (commite esse arquivo).")
 
 
 def buscar_candidatos(materia, texto):
@@ -305,10 +325,14 @@ def principal():
     parser.add_argument("--buscar", metavar="MATÉRIA", help="procura candidatos para uma matéria (não salva)")
     parser.add_argument("--texto", help="com --buscar: o texto da busca no Google Books")
     parser.add_argument("--listar", action="store_true", help="mostra os livros já salvos")
+    parser.add_argument("--exportar", action="store_true",
+                        help="copia os livros do banco para dados/livros_dados.csv (não precisa de chave)")
     args = parser.parse_args()
 
     if args.listar:
         listar()
+    elif args.exportar:
+        print(f"{exportar(abrir_banco())} livro(s) copiados para dados/{ARQ_DADOS.name}.")
     elif args.buscar:
         buscar_candidatos(args.buscar, args.texto)
     else:
