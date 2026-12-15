@@ -24,11 +24,10 @@ O S.E.A. é uma aplicação web que reúne, em um só lugar, **cursos superiores
 
 Os dados de cursos e instituições vêm dos **microdados do Censo da Educação Superior 2024 (INEP)**:
 
-| | |
-|---|---|
-| Cursos | **46.150** |
-| Instituições | **2.561** |
-| Materiais de estudo | **29**, escolhidos à mão e organizados por matéria |
+- **46.150** cursos
+- **2.561** instituições
+
+Além disso, o site traz **29 materiais de estudo** e **36 livros indicados**, escolhidos à mão e organizados por matéria.
 
 <!--
   DEMONSTRAÇÃO (opcional)
@@ -50,6 +49,8 @@ Os dados de cursos e instituições vêm dos **microdados do Censo da Educação
 - 🔁 "Outras instituições": quem mais oferece o mesmo curso
 - 📚 Materiais de estudo por matéria, incluindo Redação, Inglês e Espanhol, com descrição, tipo e fonte de cada um (MEC, IBGE, OBMEP, Khan Academy e outros), e filtros por matéria, tipo e modalidade
 - 📖 Livros indicados para cada matéria, com capa e descrição (dados do Google Books)
+- 📍 Endereço e mapa da instituição na página de cada curso
+- 🤝 Página de parcerias, com a Squad United (plataforma de estudos para o ensino médio)
 - 📱 Páginas adaptadas para celular
 
 **Com conta criada**
@@ -57,17 +58,14 @@ Os dados de cursos e instituições vêm dos **microdados do Censo da Educação
 - 🕘 Histórico dos cursos vistos por último
 - ⚖️ Comparar até três cursos lado a lado
 - 🧭 Teste vocacional, com o resultado salvo no perfil
-- 📍 Endereço e mapa da instituição
 - 👤 Perfil com foto, itens salvos e resultados do teste
 
 ## Tecnologias
 
-| Parte | Tecnologia |
-|---|---|
-| Servidor | Python + Flask |
-| Banco de dados | SQLite, acessado pelo Flask-SQLAlchemy |
-| Páginas | HTML (Jinja), CSS e JavaScript puro |
-| Senhas | hash com o Werkzeug (vem com o Flask) |
+- **Servidor:** Python + Flask
+- **Banco de dados:** SQLite, acessado pelo Flask-SQLAlchemy
+- **Páginas:** HTML (Jinja), CSS e JavaScript puro
+- **Senhas:** hash com o Werkzeug (vem com o Flask)
 
 ## Como rodar
 
